@@ -1,0 +1,21 @@
+Productos más vendidos
+======================
+
+Producto	Total vendido
+------------------------------------------------------------
+Queso Fresco Vita 500g	17
+Mantequilla Toni 200g	13
+Leche Vita Deslactosada 1L	11
+Crema de Leche Vita 200ml	8
+Queso Maduro 500g	8
+Leche en Polvo Toni 400g	8
+Queso Mozzarella Toni 500g	5
+Mantequilla Vita 200g	5
+Leche Toni Entera 1L	5
+Leche Vita Entera 1L	2
+Crema de Leche Toni 200ml	2
+Yogurt Toni Durazno 1L	2
+Yogurt Vita Tropical 1L	1
+Queso Mozzarella Vita 500g	1
+Yogurt Toni Fresa 1L	1
+Yogurt Vita Natural 1L	1

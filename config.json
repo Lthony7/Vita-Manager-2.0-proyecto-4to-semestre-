@@ -1,0 +1,9 @@
+{
+  "umbral_stock_bajo": 10,
+  "modo_impuestos": "IVA",
+  "iva": 0.12,
+  "caja_hora_inicio": "08:00",
+  "caja_hora_fin": "17:00",
+  "sidebar_ancho": 250,
+  "sidebar_ancho_colapsado": 100
+}

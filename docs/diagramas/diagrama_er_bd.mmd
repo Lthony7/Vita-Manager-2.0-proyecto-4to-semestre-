@@ -1,0 +1,107 @@
+%% Modelo Entidad-Relación - Base de datos VITA MANAGER (PostgreSQL)
+%% Esquema: vita_manager_bd. PKs descriptivas: id_usuario, id_cliente, id_producto, id_factura, id_venta, etc.
+
+erDiagram
+    usuario {
+        int id_usuario PK
+        varchar username UK "UNIQUE NOT NULL"
+        varchar password "NOT NULL"
+        varchar rol "NOT NULL"
+        varchar nombres "NOT NULL"
+        varchar apellidos "NULL"
+    }
+
+    cliente {
+        int id_cliente PK
+        varchar cedula "NOT NULL"
+        varchar nombres "NOT NULL"
+        varchar apellidos "NULL"
+        varchar telefono "NULL"
+        varchar direccion "NULL"
+    }
+
+    producto {
+        int id_producto PK
+        varchar marca "NOT NULL"
+        int stock "NOT NULL DEFAULT 0"
+        decimal precio "NOT NULL"
+    }
+
+    factura {
+        int id_factura PK
+        varchar codigo UK "UNIQUE NOT NULL FAC-AAAA-NNNN"
+        int cliente_id FK "NOT NULL"
+        timestamp fecha "DEFAULT CURRENT_TIMESTAMP"
+        decimal total "NOT NULL"
+        varchar estado "DEFAULT pendiente_pago"
+        varchar metodo_pago "NULL"
+        text observaciones "NULL"
+        varchar comprobante_ruta "NULL"
+        int vendedor_id FK "NULL"
+    }
+
+    venta {
+        int id_venta PK
+        int id_factura FK "NOT NULL"
+        int id_producto FK "NOT NULL"
+        int cantidad "NOT NULL"
+        decimal total "NOT NULL"
+        timestamp fecha "DEFAULT CURRENT_TIMESTAMP"
+    }
+
+    abono {
+        int id_abono PK
+        varchar codigo "UNIQUE NOT NULL"
+        int cliente_id FK "NOT NULL"
+        decimal monto "NOT NULL"
+        timestamp fecha "DEFAULT"
+        int vendedor_id FK "NULL"
+    }
+
+    inventario {
+        int id_inventario PK
+        int id_producto FK "NOT NULL"
+        int id_usuario FK "NOT NULL"
+        timestamp fecha_ingreso "NOT NULL"
+        int cantidad "NOT NULL"
+        decimal costo_unitario "NOT NULL"
+        varchar tipo_movimiento "entrada/salida/ajuste"
+    }
+
+    caja {
+        int id_caja PK
+        date fecha "UNIQUE NOT NULL"
+        int usuario_id FK "NULL"
+        decimal caja_inicial "NOT NULL"
+        decimal total_ingresos "DEFAULT 0"
+        decimal total_egresos "DEFAULT 0"
+        varchar estado "abierta/cerrada"
+    }
+
+    movimiento_caja {
+        int id_movimiento PK
+        int id_caja FK "NOT NULL"
+        int id_usuario FK "NULL"
+        varchar tipo_movimiento "INGRESO/EGRESO"
+        decimal monto "NOT NULL"
+        text descripcion "NULL"
+        timestamp fecha "DEFAULT"
+    }
+
+    auditoria {
+        int id_auditoria PK
+        int id_usuario FK "NOT NULL"
+        timestamp fecha "DEFAULT"
+        text detalle "NOT NULL"
+        varchar modulo "NOT NULL"
+    }
+
+    usuario ||--o{ factura : "vendedor_id"
+    usuario ||--o{ caja : "usuario_id"
+    usuario ||--o{ auditoria : "id_usuario"
+    cliente ||--o{ factura : "cliente_id"
+    cliente ||--o{ abono : "cliente_id"
+    producto ||--o{ venta : "id_producto"
+    producto ||--o{ inventario : "id_producto"
+    factura ||--o{ venta : "id_factura"
+    caja ||--o{ movimiento_caja : "id_caja"

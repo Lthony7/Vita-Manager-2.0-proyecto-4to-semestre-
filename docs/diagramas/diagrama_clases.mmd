@@ -1,0 +1,199 @@
+%% Diagrama de Clases - VITA MANAGER
+%% Generado a partir del codebase. Visualizar en Mermaid (GitHub, mermaid.live, etc.)
+
+classDiagram
+    direction TB
+
+    %% ========== Capa Conexión ==========
+    class ConexionDB {
+        +obtener_conexion() Connection
+    }
+
+    %% ========== Capa Modelo (Modulo) ==========
+    class Login {
+        -usuario: str
+        -password: str
+        +validar() dict
+    }
+
+    class Usuarios {
+        -rol_actual: str
+        +listar() list
+        +nuevo_usuario(username, password, rol, nombres, apellidos) bool
+        +actualizar(id_usuario, username, rol) bool
+        +eliminar(id_usuario) void
+        +cambiar_password(usuario_id, password_actual, password_nueva) bool
+    }
+
+    class Clientes {
+        +listar() list
+        +nuevo_cliente(cedula, nombres, apellidos, telefono, direccion) bool
+        +actualizar(id_cliente, ...) bool
+        +eliminar(id_cliente) void
+        +buscar(termino) list
+    }
+
+    class Productos {
+        +listar() list
+        +guardar(marca, stock, precio) bool
+        +actualizar(id_producto, marca, stock, precio) bool
+        +eliminar(id_producto) bool
+        +registrar_ingreso(producto_id, cantidad) bool
+    }
+
+    class Ventas {
+        +obtener_cliente_por_codigo(codigo) tuple
+        +stock_disponible(producto_id) int
+        +registrar(cliente_id, producto_id, cantidad) float
+        +listar() list
+        +registrar_con_factura(cliente_id, lineas, vendedor_id) tuple
+    }
+
+    class Facturas {
+        -_generar_codigo() str
+        +crear(cliente_id, total, vendedor_id) tuple
+        +marcar_pagada(factura_id, metodo_pago, comprobante_ruta) bool
+        +anular(factura_id) bool
+        +listar(filtro_estado) list
+        +facturas_por_vendedor(vendedor_id) list
+    }
+
+    class Reportes {
+        +estadisticas_dashboard() dict
+        +ventas_por_fecha(fecha) list
+        +productos_mas_vendidos() list
+        +clientes_frecuentes() list
+        +facturas_por_vendedor(vendedor_id) list
+    }
+
+    class Config {
+        -archivo: str
+        +cargar() dict
+        +guardar(datos) bool
+    }
+
+    %% ========== Capa Presentación (Formularios) ==========
+    class FormLoginDesigner {
+        -ventana: Tk
+        -usuario_var: StringVar
+        -password_var: StringVar
+        -_configurar_ventana() void
+        -_crear_widgets() void
+        -_eventos() void
+        -_login() void
+    }
+
+    class MainMenu {
+        -parent: Tk
+        -usuario: str
+        -rol: str
+        -usuario_id: int
+        -module_routes: dict
+        -permisos: dict
+        +show_view(nombre) void
+        -_build_sidebar() void
+        -_build_inicio() void
+        -cerrar() void
+    }
+
+    class ClientesView {
+        -modelo: Clientes
+        -var_id: StringVar
+        -var_cedula: StringVar
+        -tree: Treeview
+        +cargar_todos() void
+        +actualizar() void
+        +eliminar() void
+        -_crear_campo(parent, label_text, variable) Entry
+    }
+
+    class UsuariosView {
+        -modelo: Usuarios
+        -var_id: StringVar
+        -var_usuario: StringVar
+        -var_rol: StringVar
+        -tree: Treeview
+        +cargar_todos() void
+        +actualizar_usuario() void
+        +eliminar_usuario() void
+    }
+
+    class ProductosView {
+        -modelo: Productos
+        -tree: Treeview
+        +cargar_todos() void
+        +guardar() void
+        +actualizar() void
+        +eliminar() void
+    }
+
+    class VentasView {
+        -modelo_ventas: Ventas
+        -modelo_facturas: Facturas
+        -modelo_clientes: Clientes
+        -modelo_productos: Productos
+        +registrar_venta() void
+        +generar_factura() void
+    }
+
+    class FacturasView {
+        -modelo: Facturas
+        -tree: Treeview
+        +cargar_facturas() void
+        +marcar_pagada() void
+        +anular() void
+    }
+
+    class InventarioView {
+        -modelo: Productos
+        +cargar_inventario() void
+        +registrar_ingreso() void
+    }
+
+    class ReportesView {
+        -modelo: Reportes
+        +generar_reporte_ventas_fecha() void
+        +generar_reporte_productos_vendidos() void
+        +generar_reporte_mis_ventas() void
+    }
+
+    class ConfigView {
+        -var_umbral: StringVar
+        -_guardar_umbral() void
+        -_cambiar_password() void
+        -_exportar_respaldo() void
+    }
+
+    %% ========== Relaciones: Modelo usa Conexión ==========
+    Login --> ConexionDB : usa
+    Usuarios --> ConexionDB : usa
+    Clientes --> ConexionDB : usa
+    Productos --> ConexionDB : usa
+    Ventas --> ConexionDB : usa
+    Facturas --> ConexionDB : usa
+    Reportes --> ConexionDB : usa
+
+    %% ========== Relaciones: Vista usa Modelo ==========
+    FormLoginDesigner --> Login : usa
+    FormLoginDesigner ..> MainMenu : crea
+    MainMenu *-- ClientesView : contiene
+    MainMenu *-- UsuariosView : contiene
+    MainMenu *-- ProductosView : contiene
+    MainMenu *-- VentasView : contiene
+    MainMenu *-- FacturasView : contiene
+    MainMenu *-- InventarioView : contiene
+    MainMenu *-- ReportesView : contiene
+    MainMenu *-- ConfigView : contiene
+
+    ClientesView --> Clientes : modelo
+    UsuariosView --> Usuarios : modelo
+    ProductosView --> Productos : modelo
+    VentasView --> Ventas : usa
+    VentasView --> Facturas : usa
+    VentasView --> Clientes : usa
+    VentasView --> Productos : usa
+    FacturasView --> Facturas : modelo
+    InventarioView --> Productos : modelo
+    ReportesView --> Reportes : modelo
+    ConfigView ..> Usuarios : cambiar_password
+    ConfigView ..> ConexionDB : exportar respaldo

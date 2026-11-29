@@ -1,0 +1,50 @@
+%% Diagrama de Casos de Uso - VITA MANAGER
+%% Actores: Administrador, Vendedor, Bodega. Sistema: VITA MANAGER.
+
+flowchart LR
+    subgraph Actores
+        A[Administrador]
+        V[Vendedor]
+        B[Bodega]
+    end
+
+    subgraph Sistema["Sistema VITA MANAGER"]
+        UC1[Iniciar sesión]
+        UC2[Gestionar usuarios]
+        UC3[Gestionar clientes]
+        UC4[Gestionar productos]
+        UC5[Registrar venta]
+        UC6[Gestionar facturas]
+        UC7[Consultar inventario]
+        UC8[Ver reportes]
+        UC9[Configuración]
+        UC10[Cambiar contraseña]
+        UC11[Exportar respaldo]
+        UC12[Ver Mis ventas]
+    end
+
+    A --> UC1
+    A --> UC2
+    A --> UC3
+    A --> UC4
+    A --> UC5
+    A --> UC6
+    A --> UC7
+    A --> UC8
+    A --> UC9
+    A --> UC10
+    A --> UC11
+
+    V --> UC1
+    V --> UC3
+    V --> UC4
+    V --> UC5
+    V --> UC6
+    V --> UC8
+    V --> UC10
+    V --> UC12
+
+    B --> UC1
+    B --> UC7
+    B --> UC8
+    B --> UC10
