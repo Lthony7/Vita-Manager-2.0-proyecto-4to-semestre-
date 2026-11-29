@@ -23,10 +23,33 @@ def readiness(db: Session = Depends(get_db)) -> dict[str, str]:
     except (SQLAlchemyError, RuntimeError) as exc:
         driver_error = getattr(exc, "orig", exc)
         sqlstate = getattr(driver_error, "sqlstate", None) or "unavailable"
+        message = str(driver_error).casefold()
+        if sqlstate == "28P01" or "password authentication failed" in message:
+            failure_reason = "authentication_rejected"
+        elif sqlstate == "3D000" or "database does not exist" in message:
+            failure_reason = "database_not_found"
+        elif any(
+            phrase in message
+            for phrase in (
+                "could not translate host name",
+                "name or service not known",
+                "temporary failure in name resolution",
+            )
+        ):
+            failure_reason = "dns_resolution_failed"
+        elif any(phrase in message for phrase in ("timed out", "timeout expired")):
+            failure_reason = "connection_timed_out"
+        elif any(phrase in message for phrase in ("connection refused", "actively refused")):
+            failure_reason = "connection_refused"
+        elif "network is unreachable" in message or "no route to host" in message:
+            failure_reason = "network_unreachable"
+        else:
+            failure_reason = "connection_failed"
         logger.warning(
-            "Database readiness check failed: driver_error=%s sqlstate=%s",
+            "Database readiness check failed: driver_error=%s sqlstate=%s reason=%s",
             type(driver_error).__name__,
             sqlstate,
+            failure_reason,
         )
         raise HTTPException(
             status_code=503,
