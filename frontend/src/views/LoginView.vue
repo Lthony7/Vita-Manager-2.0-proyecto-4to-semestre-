@@ -21,6 +21,9 @@
     <section class="login-form-panel">
       <form class="login-card" @submit.prevent="submit">
         <template v-if="!auth.memberships.length">
+          <p v-if="setupComplete" class="form-message is-success" role="status">
+            {{ setupComplete }}
+          </p>
           <p class="eyebrow login-eyebrow">BIENVENIDO</p>
           <h2>Iniciar sesión</h2>
           <p class="login-description">
@@ -58,6 +61,13 @@
             {{ auth.loading ? "Verificando acceso…" : "Continuar" }}
             <span aria-hidden="true">→</span>
           </button>
+          <RouterLink
+            v-if="setupAvailable"
+            class="setup-link"
+            :to="{ name: 'initial-setup' }"
+          >
+            Configurar las tres cuentas propietarias
+          </RouterLink>
         </template>
 
         <template v-else>
@@ -106,10 +116,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { onMounted, ref } from "vue";
+import { RouterLink, useRouter } from "vue-router";
 
 import { ApiError } from "../services/apiClient";
+import { getInitialSetupStatus } from "../services/authService";
 import { useAuthStore } from "../stores/authStore";
 
 const auth = useAuthStore();
@@ -117,6 +128,20 @@ const router = useRouter();
 const email = ref("");
 const password = ref("");
 const errorMessage = ref("");
+const setupAvailable = ref(false);
+const setupComplete = ref(
+  new URLSearchParams(window.location.search).get("setup") === "complete"
+    ? "Las cuentas están creadas. Ya pueden iniciar sesión."
+    : "",
+);
+
+onMounted(async () => {
+  try {
+    setupAvailable.value = (await getInitialSetupStatus()).available;
+  } catch {
+    setupAvailable.value = false;
+  }
+});
 
 async function submit(): Promise<void> {
   errorMessage.value = "";

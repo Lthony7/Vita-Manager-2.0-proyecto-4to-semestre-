@@ -38,3 +38,46 @@ class TenantProfile(BaseModel):
     role_codes: list[str]
     permissions: list[str]
     branch_ids: list[UUID]
+
+
+class InitialOwner(BaseModel):
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=180)
+    password: str = Field(min_length=12, max_length=256)
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, value: object) -> object:
+        return value.strip().lower() if isinstance(value, str) else value
+
+    @field_validator("full_name")
+    @classmethod
+    def trim_full_name(cls, value: str) -> str:
+        normalized = value.strip()
+        if len(normalized) < 2:
+            raise ValueError("El nombre debe tener al menos dos caracteres")
+        return normalized
+
+
+class InitialSetupRequest(BaseModel):
+    setup_key: str = Field(min_length=32, max_length=256)
+    company_name: str = Field(min_length=2, max_length=180)
+    branch_name: str = Field(min_length=2, max_length=160)
+    branch_code: str = Field(min_length=1, max_length=40)
+    owners: tuple[InitialOwner, InitialOwner, InitialOwner]
+
+    @field_validator("company_name", "branch_name", "branch_code")
+    @classmethod
+    def trim_fields(cls, value: str) -> str:
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("Este campo es obligatorio")
+        return normalized
+
+
+class InitialSetupStatus(BaseModel):
+    available: bool
+
+
+class InitialSetupResponse(BaseModel):
+    message: str

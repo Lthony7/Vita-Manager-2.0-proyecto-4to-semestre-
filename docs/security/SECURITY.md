@@ -16,4 +16,4 @@ La aplicación heredada contiene credenciales de PostgreSQL y ejemplos de contra
 
 ## No incluido; no declarar listo para producción
 
-La salida web descarta el JWT solo en memoria del cliente. No hay revocación inmediata del token emitido, alta/reset de usuarios, administración web de usuarios/roles, rate limit/brute force, MFA, refresh tokens, cookies HttpOnly/CSRF, gestión de secretos de nube, auditoría persistente, pruebas externas, TLS/proxy, hardening de PostgreSQL ni row-level security. Antes de publicación se deben definir, implementar y probar estos controles con threat model.
+La salida web descarta el JWT solo en memoria del cliente. Se implementó un alta inicial de una sola vez protegida por clave de entorno para la empresa y sus tres propietarios; no hay alta general ni recuperación de contraseñas, administración web continua de usuarios/roles, revocación inmediata de JWT, rate limit/brute force, MFA, refresh tokens, cookies HttpOnly/CSRF, auditoría persistente, pruebas externas, hardening de PostgreSQL ni row-level security. Antes de usar datos reales se deben definir, implementar y probar los controles faltantes con threat model.

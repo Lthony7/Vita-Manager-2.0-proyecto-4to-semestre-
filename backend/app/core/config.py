@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     app_environment: str = "development"
     database_url: str | None = None
     jwt_secret_key: SecretStr | None = None
+    initial_admin_setup_key: SecretStr | None = None
     jwt_algorithm: str = "HS256"
     jwt_issuer: str = "vita-manager-api"
     access_token_expire_minutes: int = 15
@@ -29,6 +30,13 @@ class Settings(BaseSettings):
     def validate_jwt_secret(cls, value: SecretStr | None) -> SecretStr | None:
         if value is not None and len(value.get_secret_value()) < 32:
             raise ValueError("JWT_SECRET_KEY debe tener al menos 32 caracteres")
+        return value
+
+    @field_validator("initial_admin_setup_key")
+    @classmethod
+    def validate_initial_admin_setup_key(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None and len(value.get_secret_value()) < 32:
+            raise ValueError("INITIAL_ADMIN_SETUP_KEY debe tener al menos 32 caracteres")
         return value
 
     @field_validator("jwt_algorithm")

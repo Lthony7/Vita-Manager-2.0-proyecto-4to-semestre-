@@ -24,6 +24,30 @@ export interface TenantProfile {
   branch_ids: string[];
 }
 
+export interface InitialOwnerInput {
+  email: string;
+  full_name: string;
+  password: string;
+}
+
+export interface InitialSetupInput {
+  setup_key: string;
+  company_name: string;
+  branch_name: string;
+  branch_code: string;
+  owners: [InitialOwnerInput, InitialOwnerInput, InitialOwnerInput];
+}
+
+export function getInitialSetupStatus(): Promise<{ available: boolean }> {
+  return apiRequest("/auth/initial-setup");
+}
+
+export function createInitialOwners(
+  payload: InitialSetupInput,
+): Promise<{ message: string }> {
+  return apiRequest("/auth/initial-setup", { method: "POST", body: payload });
+}
+
 export type LoginResult = TokenResponse | MembershipOption[];
 
 export function login(

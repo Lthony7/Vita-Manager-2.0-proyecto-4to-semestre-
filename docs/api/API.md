@@ -10,7 +10,9 @@ Prefijo: `/api/v1`. FastAPI publica OpenAPI/Swagger en `/docs` y ReDoc en `/redo
 | `POST /api/v1/auth/token` | Público | Valida correo/contraseña Argon2 y emite token para membresía propia; si hay varias, devuelve opciones para selección |
 | `GET /api/v1/auth/me` | Bearer JWT y membresía activa | Perfil y contexto empresa/sucursales/roles/permisos calculado en backend |
 
-La aplicación web ofrece el formulario `/iniciar-sesion`, selección del comercio y salida local. El token permanece en memoria de la pestaña; al recargar se solicita autenticarse de nuevo. El `POST /auth/token` recibe email y password, y opcionalmente `membership_id` al escoger comercio. No existen todavía endpoints para alta/administración de usuarios o empresas, por lo que deben ser provisionados fuera de la aplicación.
+La aplicación web ofrece el formulario `/iniciar-sesion`, selección del comercio y salida local. El token permanece en memoria de la pestaña; al recargar se solicita autenticarse de nuevo. El `POST /auth/token` recibe email y password, y opcionalmente `membership_id` al escoger comercio.
+
+El aprovisionamiento inicial está disponible una sola vez mediante `GET /auth/initial-setup` y `POST /auth/initial-setup`. Requiere `INITIAL_ADMIN_SETUP_KEY` (secreto de al menos 32 caracteres), y crea la empresa, sucursal y exactamente tres cuentas propietarias con claves individuales. Solo se habilita mientras no haya usuarios en la base y una vez completado queda cerrado. El secreto debe retirarse del entorno tras el alta. Esto no reemplaza la futura administración de usuarios/empresas desde el panel.
 
 ## Selección tenant en login
 

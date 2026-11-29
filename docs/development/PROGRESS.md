@@ -50,7 +50,7 @@ La conexión directa de FastAPI a Supabase sigue pendiente porque falta configur
 - Pruebas API: 14 pasaron; una integración de PostgreSQL quedó omitida por falta de `TEST_DATABASE_URL`.
 - Ruff, formato, mypy, typecheck/build web pasaron.
 
-**Pendiente para completar identidad y usuarios:** provisión inicial segura de empresa/sucursal/administrador, administración de usuarios, roles y permisos desde endpoints/interfaz, recuperación de credenciales y política de sesión web. Los permisos/roles y la membresía de empresa ya están en el modelo base, pero no hay seed ni panel para gestionarlos.
+**Identidad y usuarios:** implementado el aprovisionamiento inicial protegido de una empresa/sucursal y tres propietarios, solo cuando la base no contiene usuarios y con `INITIAL_ADMIN_SETUP_KEY` temporal. Sigue pendiente la administración continua de usuarios, roles y permisos desde el panel, recuperación de credenciales y política de sesión web. Los permisos/roles y la membresía de empresa ya están en el modelo base, pero todavía no hay panel para gestionarlos.
 
 ## Entrega documental — documentación automática y académica
 

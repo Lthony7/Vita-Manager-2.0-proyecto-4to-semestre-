@@ -1,0 +1,50 @@
+# Despliegue en Render
+
+## Servicios publicados
+
+| Servicio | URL | Tipo |
+| --- | --- | --- |
+| Web | <https://vita-manager-web.onrender.com> | Render Static Site |
+| API | <https://vita-manager-2-0.onrender.com> | Render Web Service (FastAPI) |
+
+La aplicación web utiliza la API mediante `/api/v1`. El endpoint `/api/v1/system/health/ready` confirma la disponibilidad de la aplicación y la conexión de base de datos.
+
+## Sitio estático (frontend)
+
+- Repositorio: `Lthony7/Vita-Manager-2.0-proyecto-4to-semestre-`
+- Rama: `main`
+- Directorio raíz: `frontend`
+- Comando de compilación: `npm ci && npm run build`
+- Directorio publicado: `dist`
+- Variable de compilación: `VITE_API_BASE_URL=https://vita-manager-2-0.onrender.com/api/v1`
+- Reescritura SPA: `/*` → `/index.html` (acción `Rewrite`), para que las rutas del cliente como `/iniciar-sesion` funcionen al abrirse directamente.
+
+## API (backend)
+
+- Variable CORS: `CORS_ORIGINS=["https://vita-manager-web.onrender.com"]`.
+- `DATABASE_URL` debe contener la URI PostgreSQL de Supabase en formato compatible con SQLAlchemy/Psycopg. Configurarla como secreto en Render, sin guardarla en Git ni copiarla a esta documentación. El pooler de transacciones de Supabase requiere el modo de conexión apropiado para conexiones preparadas; usar la URI y parámetros recomendados por Supabase para el cliente Python/PostgreSQL.
+- Para habilitar temporalmente el alta única de tres propietarios, definir `INITIAL_ADMIN_SETUP_KEY` en Render con un secreto aleatorio de al menos 32 caracteres. Tras el alta exitosa de los tres usuarios, retirar esta variable y volver a desplegar. El endpoint se cierra también automáticamente cuando ya existe cualquier usuario.
+- La API debe mantener sus otras variables requeridas (por ejemplo, entorno y clave de firma JWT) definidas en el panel de Render. No documentar aquí los valores secretos.
+
+## Cambios y verificación
+
+Los servicios están conectados a la rama `main`. Al publicar un cambio de código en esa rama, Render puede construir y desplegar los servicios según la configuración del servicio. Tras cualquier cambio de variables de entorno, confirmar que el nuevo despliegue haya finalizado correctamente.
+
+Comprobar:
+
+1. Abrir <https://vita-manager-web.onrender.com/> y confirmar que muestra el acceso.
+2. Abrir <https://vita-manager-web.onrender.com/iniciar-sesion> directamente para verificar la reescritura SPA.
+3. Abrir <https://vita-manager-2-0.onrender.com/api/v1/system/health/live> para revisar liveness.
+4. Abrir <https://vita-manager-2-0.onrender.com/api/v1/system/health/ready> para revisar readiness y conectividad PostgreSQL.
+
+El acceso visual se verificó y readiness devolvió `{"status":"ready","database":"connected"}`. No se verificó el inicio de sesión con credenciales de usuario: hace falta una cuenta válida previamente provisionada. La aplicación todavía es una base funcional de autenticación, no el ERP comercial completo.
+
+### Crear el primer comercio y sus tres propietarios
+
+1. Generar una clave de alta aleatoria de al menos 32 caracteres y configurarla como `INITIAL_ADMIN_SETUP_KEY` en las variables del servicio de API en Render; no usar ni guardar una contraseña de usuario como esta clave.
+2. Desplegar esta versión de la aplicación y abrir <https://vita-manager-web.onrender.com/configurar-propietarios>.
+3. Ingresar la clave temporal, el nombre del comercio y sucursal, y los nombres, correos únicos y contraseñas individuales de los tres propietarios.
+4. Cuando se confirme el alta, retirar `INITIAL_ADMIN_SETUP_KEY` en Render y desplegar de nuevo. El endpoint deja de admitir altas después del primer usuario creado.
+5. Los tres pueden entrar en <https://vita-manager-web.onrender.com/iniciar-sesion> usando su correo y contraseña individual.
+
+Si ya existe alguna fila de usuario en `users`, la configuración inicial se mantiene cerrada; no editar la base para eludir esa protección. En ese caso hace falta un procedimiento de invitación/administración autenticada.

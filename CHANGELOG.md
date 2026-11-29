@@ -6,6 +6,10 @@ Los cambios relevantes se registran por fecha. No implica que el sistema heredad
 
 ### Plataforma
 
+- Añadido el aprovisionamiento inicial protegido y de un solo uso para crear el comercio/sucursal y tres cuentas propietarias con contraseñas individuales protegidas por Argon2.
+- Añadida la pantalla `/configurar-propietarios`, disponible solo cuando el backend habilita el alta y la base todavía no contiene usuarios.
+- Publicada la aplicación Vue en Render y conectada con la API FastAPI desplegada; verificada la ruta de acceso directa y la readiness con PostgreSQL conectado.
+- Configurado CORS de producción para el dominio web y documentado el despliegue sin incluir secretos.
 - Añadidos los fundamentos backend FastAPI, SQLAlchemy 2, Alembic, JWT/Argon2 y contexto multiempresa.
 - Añadida la shell web Vue 3/TypeScript con Router, Pinia y estado de conectividad de API.
 - Añadida configuración inicial PostgreSQL local, pruebas y documentación de arquitectura/API/seguridad/desarrollo.

@@ -13,7 +13,16 @@ Fundamentos de una plataforma SaaS para pequeños comercios. El legado Tkinter p
 
 ## Estado actual
 
-La API incluye salud, sesiones SQLAlchemy, autenticación usuario/membresía y contexto tenant derivado en servidor; la web incluye login, selección de membresía y cierre de sesión local. Los modelos base cubren empresa/sucursal/usuario/membresía/rol/permiso y la migración inicial está aplicada en Supabase. Aún no hay administración de empresas/usuarios, módulos comerciales ni despliegue productivo; Render ya está enlazado a GitHub y falta publicar la versión web y configurar sus variables.
+La API incluye salud, sesiones SQLAlchemy, autenticación usuario/membresía y contexto tenant derivado en servidor; la web incluye login, selección de membresía y cierre de sesión local. Los modelos base cubren empresa/sucursal/usuario/membresía/rol/permiso y la migración inicial está aplicada en Supabase. La web y la API están desplegadas en Render; todavía faltan la administración de empresas/usuarios y los módulos comerciales.
+
+## Despliegue público
+
+- Aplicación web: [vita-manager-web.onrender.com](https://vita-manager-web.onrender.com)
+- API: [vita-manager-2-0.onrender.com](https://vita-manager-2-0.onrender.com)
+- Verificación de API y base de datos: [/api/v1/system/health/ready](https://vita-manager-2-0.onrender.com/api/v1/system/health/ready)
+- Configuración, variables y publicación: [Guía de despliegue Render](docs/deployment/RENDER.md).
+
+La interfaz de acceso está publicada. El aprovisionamiento inicial permite crear un comercio y exactamente tres propietarios, una sola vez, usando una clave temporal definida en el entorno del backend. Consulta [los pasos de Render](docs/deployment/RENDER.md). Todavía no hay administración continua de usuarios.
 
 ## Inicio rápido
 

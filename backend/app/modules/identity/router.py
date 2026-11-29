@@ -6,14 +6,39 @@ from app.db.models import User
 from app.db.session import get_db
 from app.modules.identity.context import TenantContext, get_current_tenant_context
 from app.modules.identity.schemas import (
+    InitialSetupRequest,
+    InitialSetupResponse,
+    InitialSetupStatus,
     MembershipOption,
     TenantProfile,
     TokenRequest,
     TokenResponse,
 )
-from app.modules.identity.service import issue_user_token
+from app.modules.identity.service import (
+    create_initial_owners,
+    initial_setup_available,
+    issue_user_token,
+)
 
 router = APIRouter(prefix="/auth", tags=["Autenticación base"])
+
+
+@router.get("/initial-setup", response_model=InitialSetupStatus)
+def get_initial_setup_status(
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> InitialSetupStatus:
+    return InitialSetupStatus(available=initial_setup_available(db, settings))
+
+
+@router.post("/initial-setup", response_model=InitialSetupResponse, status_code=201)
+def create_initial_setup(
+    payload: InitialSetupRequest,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> InitialSetupResponse:
+    create_initial_owners(payload, db, settings)
+    return InitialSetupResponse(message="Se crearon los tres propietarios y el comercio inicial.")
 
 
 @router.post("/token", response_model=TokenResponse | list[MembershipOption])

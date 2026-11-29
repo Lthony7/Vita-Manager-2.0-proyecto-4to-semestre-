@@ -63,6 +63,6 @@ Las migraciones operativas son solo de backend nuevo y jamás alteran automátic
 
 ## Estado y límites
 
-La web incluye login real contra la API con elección de membresía y cierre de sesión local. La cuenta debe existir previamente en la base de datos; no hay todavía provisión de empresas/usuarios ni gestión de roles desde la web. El JWT se mantiene solo en memoria, por lo que recargar requiere iniciar sesión de nuevo.
+La web incluye login real contra la API con elección de membresía y cierre de sesión local. La web y la API están publicadas en Render; los detalles reproducibles están en [la guía de despliegue](../deployment/RENDER.md). La API de producción informa disponibilidad y conexión con PostgreSQL en Supabase. Se agregó un aprovisionamiento inicial de un solo uso para una empresa y exactamente tres propietarios; requiere configurar temporalmente `INITIAL_ADMIN_SETUP_KEY`. No hay todavía administración continua de empresas/usuarios ni gestión de roles desde la web. El JWT se mantiene solo en memoria, por lo que recargar requiere iniciar sesión de nuevo.
 
 Esta es una base para seguir desarrollando, no una plataforma SaaS de producción. Faltan provisión y administración de usuarios/empresas, refresh-token seguro, rate limiting, auditoría persistente, controles PostgreSQL RLS, despliegue TLS y módulos comerciales. No publicar datos reales hasta resolver también las credenciales antiguas que permanecen en Git.

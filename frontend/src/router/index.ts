@@ -12,6 +12,12 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: "/configurar-propietarios",
+      name: "initial-setup",
+      component: () => import("../views/InitialSetupView.vue"),
+      meta: { public: true },
+    },
+    {
       path: "/",
       component: () => import("../layouts/AppShell.vue"),
       meta: { requiresAuth: true },
