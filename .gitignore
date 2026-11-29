@@ -8,6 +8,16 @@ __pycache__/
 .venv/
 venv/
 env/
+backend/.venv/
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+*.egg-info/
 
 # Archivos locales y temporales
 .env
@@ -17,6 +27,7 @@ env/
 *.sqlite
 *.sqlite3
 *.db
+supabase/.temp/
 
 # IDE y sistema operativo
 .idea/

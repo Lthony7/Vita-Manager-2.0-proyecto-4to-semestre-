@@ -1,0 +1,36 @@
+{
+  "generated_at": "2026-11-28T22:43:11-05:00",
+  "python_runtime": "3.14.7",
+  "checks": {
+    "backend_pytest_coverage": {
+      "command": ".\\backend\\.venv\\Scripts\\python.exe -m pytest -q --cov=app --cov-report=term-missing",
+      "exit_code": 0,
+      "output": "........s......                                                          [100%]\n============================== warnings summary ===============================\n.venv\\Lib\\site-packages\\fastapi\\testclient.py:1\n  .\\backend\\.venv\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n=============================== tests coverage ================================\n_______________ coverage: platform win32, python 3.14.7-final-0 _______________\n\nName                                                                     Stmts   Miss  Cover   Missing\n------------------------------------------------------------------------------------------------------\napp\\__init__.py                                                              0      0   100%\napp\\api\\__init__.py                                                          0      0   100%\napp\\api\\router.py                                                            6      0   100%\napp\\core\\__init__.py                                                         0      0   100%\napp\\core\\config.py                                                          30      2    93%   31, 38\napp\\core\\errors.py                                                          22      4    82%   19, 30, 43-44\napp\\core\\logging.py                                                          4      0   100%\napp\\core\\security.py                                                        33      4    88%   16, 22, 63-64\napp\\db\\__init__.py                                                           0      0   100%\napp\\db\\base.py                                                               5      0   100%\napp\\db\\migrations\\__init__.py                                                0      0   100%\napp\\db\\migrations\\env.py                                                    27     27     0%   1-48\napp\\db\\migrations\\versions\\20261128_0001_identity_tenant_foundation.py      35     35     0%   8-175\napp\\db\\migrations\\versions\\__init__.py                                       0      0   100%\napp\\db\\models\\__init__.py                                                    2      0   100%\napp\\db\\models\\identity.py                                                   90      0   100%\napp\\db\\session.py                                                           19      9    53%   12-15, 24, 28-32\napp\\main.py                                                                 28      2    93%   26, 54\napp\\modules\\__init__.py                                                      0      0   100%\napp\\modules\\identity\\__init__.py                                             0      0   100%\napp\\modules\\identity\\context.py                                             37      3    92%   44-45, 66\napp\\modules\\identity\\router.py                                              17      0   100%\napp\\modules\\identity\\schemas.py                                             14      0   100%\napp\\modules\\identity\\service.py                                             23      3    87%   51, 73-76\napp\\modules\\system\\__init__.py                                               0      0   100%\napp\\modules\\system\\router.py                                                19      6    68%   21-29\n------------------------------------------------------------------------------------------------------\nTOTAL                                                                      411     95    77%\n=========================== short test summary info ===========================\nSKIPPED [1] tests\\test_postgres_connection.py:11: Define TEST_DATABASE_URL para probar PostgreSQL real\n14 passed, 1 skipped, 1 warning in 2.61s\n"
+    },
+    "ruff": {
+      "command": ".\\backend\\.venv\\Scripts\\python.exe -m ruff check .",
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    "ruff_format": {
+      "command": ".\\backend\\.venv\\Scripts\\python.exe -m ruff format --check .",
+      "exit_code": 0,
+      "output": "32 files already formatted\n"
+    },
+    "mypy": {
+      "command": ".\\backend\\.venv\\Scripts\\python.exe -m mypy app",
+      "exit_code": 0,
+      "output": "Success: no issues found in 26 source files\n"
+    },
+    "frontend_build": {
+      "command": "cmd.exe /c npm run build",
+      "exit_code": 0,
+      "output": "\n> vita-manager-web@0.1.0 build\n> npm run typecheck && vite build\n\n\n> vita-manager-web@0.1.0 typecheck\n> vue-tsc --noEmit\n\nvite v8.4.0 building client environment for production...\ntransforming...\nâœ“ 43 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                            0.56 kB â”‚ gzip:  0.33 kB\ndist/assets/index-C5q-iWmt.css            11.23 kB â”‚ gzip:  3.33 kB\ndist/assets/useApi-A8c8Zi5P-C9iva7P3.js    0.08 kB â”‚ gzip:  0.09 kB\ndist/assets/NotFoundView-uu-fETFK.js       0.50 kB â”‚ gzip:  0.38 kB\ndist/assets/AppShell-DdyLzzAi.js           1.74 kB â”‚ gzip:  0.93 kB\ndist/assets/HomeView-DZ6xDD9h.js           3.61 kB â”‚ gzip:  1.64 kB\ndist/assets/LoginView-CrxGqDdQ.js          3.79 kB â”‚ gzip:  1.70 kB\ndist/assets/index-9UjAkajK.js            101.10 kB â”‚ gzip: 39.46 kB\n\nâœ“ built in 372ms\n"
+    },
+    "frontend_format": {
+      "command": "cmd.exe /c npm run format:check",
+      "exit_code": 0,
+      "output": "\n> vita-manager-web@0.1.0 format:check\n> prettier --check .\n\nChecking formatting...\nAll matched files use Prettier code style!\n"
+    }
+  }
+}

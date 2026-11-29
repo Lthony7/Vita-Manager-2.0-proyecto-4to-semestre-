@@ -1,0 +1,38 @@
+flowchart LR
+    User[Usuario del comercio]
+    Web[Frontend web<br/>Vue 3 + TypeScript]
+    API[API REST<br/>Python + FastAPI]
+
+    subgraph Backend[Monolito modular]
+        Router[Routers]
+        Auth[Autenticación<br/>JWT + Argon2]
+        Permission[Permisos y alcance<br/>empresa / sucursal]
+        Schema[Schemas<br/>Pydantic]
+        Service[Services<br/>reglas de negocio]
+        Repo[Repositories]
+        Model[Models\nSQLAlchemy 2]
+        Migration[Alembic<br/>migraciones versionadas]
+    end
+
+    DB[(PostgreSQL<br/>datos aislados por tenant)]
+    Ops[Infraestructura futura<br/>Docker / observabilidad / backups]
+    Flutter[Flutter<br/>etapa posterior]
+    AI[VITA INTELLIGENCE<br/>fuera de alcance]
+
+    User --> Web
+    Web <-->|HTTPS / JSON| API
+    API --> Router
+    Router --> Auth
+    Router --> Permission
+    Router --> Schema
+    Schema --> Service
+    Permission --> Service
+    Auth --> Service
+    Service --> Repo
+    Repo --> Model
+    Model --> DB
+    Migration -.gestiona esquema.-> DB
+    Ops -.opera backend y base.-> API
+    Ops -.opera.-> DB
+    Flutter -.fase posterior: consume la misma API.-> API
+    AI -.sin integración en esta fase.-> Backend

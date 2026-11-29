@@ -1,5 +1,7 @@
 # Diseño — VITA MANAGER
 
+> **Diseño del sistema de escritorio legado.** Se conserva como referencia; no describe la arquitectura implementada en la plataforma web.
+
 **Proyecto:** VITA MANAGER - Sistema de Gestión  
 **Versión:** 1.0  
 **Rol:** Arquitectura de Software

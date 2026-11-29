@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=75,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vita-manager-api"
+version = "0.1.0"
+description = "Fundamentos API para Vita Manager 2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.141.1",
+    "uvicorn[standard]==0.41.0",
+    "sqlalchemy==2.0.58",
+    "alembic==1.20.1",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.15.0",
+    "email-validator>=2.2,<3",
+    "psycopg[binary]==3.3.9",
+    "argon2-cffi==25.1.0",
+    "PyJWT==2.10.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx>=0.28,<1",
+    "mypy>=1.19,<2",
+    "pytest>=9,<10",
+    "pytest-cov>=7,<8",
+    "ruff>=0.14,<1",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["integration: requiere un servicio PostgreSQL externo configurado"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "."
+plugins = ["pydantic.mypy"]
+

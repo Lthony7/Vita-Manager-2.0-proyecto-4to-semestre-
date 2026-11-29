@@ -1,5 +1,7 @@
 # Reporte de Implementación - VITA MANAGER
 
+> **Reporte del sistema de escritorio legado.** No representa la implementación actual web; consulte [estado del desarrollo](development/PROGRESS.md) y [pruebas ejecutadas](09_PRUEBAS/PRUEBAS.md).
+
 **Proyecto:** VITA MANAGER - Sistema de Gestión  
 **Versión:** 1.0  
 **Fecha:** Febrero 2026

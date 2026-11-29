@@ -1,0 +1,64 @@
+erDiagram
+    COMPANIES ||--o{ BRANCHES : owns
+    COMPANIES ||--o{ MEMBERSHIPS : grants
+    USERS ||--o{ MEMBERSHIPS : joins
+    COMPANIES ||--o{ ROLES : defines
+    MEMBERSHIPS ||--o{ MEMBERSHIP_ROLES : receives
+    ROLES ||--o{ MEMBERSHIP_ROLES : assigned
+    ROLES ||--o{ ROLE_PERMISSIONS : contains
+    PERMISSIONS ||--o{ ROLE_PERMISSIONS : grants
+    MEMBERSHIPS ||--o{ MEMBERSHIP_BRANCHES : scoped
+    BRANCHES ||--o{ MEMBERSHIP_BRANCHES : available
+
+    COMPANIES {
+        uuid id PK
+        string legal_name
+        string trade_name
+        string tax_id UK
+        string status
+    }
+    BRANCHES {
+        uuid id PK
+        uuid company_id FK
+        string code
+        string name
+        string status
+    }
+    USERS {
+        uuid id PK
+        string email UK
+        string full_name
+        string password_hash
+        boolean is_active
+    }
+    MEMBERSHIPS {
+        uuid id PK
+        uuid company_id FK
+        uuid user_id FK
+        string status
+    }
+    ROLES {
+        uuid id PK
+        uuid company_id FK
+        string code
+        string name
+    }
+    PERMISSIONS {
+        uuid id PK
+        string code UK
+        string name
+    }
+    MEMBERSHIP_ROLES {
+        uuid membership_id PK, FK
+        uuid role_id PK, FK
+        uuid company_id FK
+    }
+    ROLE_PERMISSIONS {
+        uuid role_id PK, FK
+        uuid permission_id PK, FK
+    }
+    MEMBERSHIP_BRANCHES {
+        uuid membership_id PK, FK
+        uuid branch_id PK, FK
+        uuid company_id FK
+    }

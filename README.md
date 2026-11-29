@@ -1,0 +1,82 @@
+# Vita Manager 2.0
+
+Fundamentos de una plataforma SaaS para pequeños comercios. El legado Tkinter permanece en la raíz; el trabajo nuevo vive en `backend/`, `frontend/`, `database/`, `docs/`, `scripts/` e `infrastructure/`.
+
+## Stack
+
+- Backend: Python 3.12+, FastAPI, SQLAlchemy 2, Alembic y Pydantic.
+- Persistencia: PostgreSQL mediante Psycopg 3.
+- Seguridad base: JWT bearer, Argon2 y permisos vinculados a membresías.
+- Web: Vue 3, TypeScript, Vite, Vue Router y Pinia.
+- Calidad: Pytest, Ruff y mypy; vue-tsc y Prettier.
+- Flutter queda para una fase posterior.
+
+## Estado actual
+
+La API incluye salud, sesiones SQLAlchemy, autenticación usuario/membresía y contexto tenant derivado en servidor; la web incluye login, selección de membresía y cierre de sesión local. Los modelos base cubren empresa/sucursal/usuario/membresía/rol/permiso y la migración inicial está aplicada en Supabase. Aún no hay administración de empresas/usuarios, módulos comerciales ni despliegue productivo; Render ya está enlazado a GitHub y falta publicar la versión web y configurar sus variables.
+
+## Inicio rápido
+
+1. Crear entorno e instalar backend:
+
+   ```powershell
+   cd backend
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -e ".[dev]"
+   ```
+
+2. Copiar `.env.example` a `.env`, sustituir el secreto y configurar la conexión. Los valores de ejemplo solo sirven localmente.
+
+3. Iniciar PostgreSQL opcional vía Docker Compose desde la raíz:
+
+   ```powershell
+   docker compose --env-file .env -f infrastructure/compose.yaml up -d db
+   ```
+
+4. Aplicar migraciones e iniciar API:
+
+   ```powershell
+   cd backend
+   alembic upgrade head
+   uvicorn app.main:app --reload
+   ```
+
+   OpenAPI: `http://127.0.0.1:8000/docs`. Salud: `/api/v1/system/health/live` y `/api/v1/system/health/ready`.
+
+5. Iniciar web en otra terminal: `cd frontend`, `npm ci`, `npm run dev`.
+
+6. Backend: `pytest`, `ruff check .`, `ruff format --check .`, `mypy app`. Frontend: `npm run build`, `npm run format:check`.
+
+## Seguridad y documentación
+
+La API obtiene el tenant desde la membresía autenticada; no autoriza por `empresa_id` del navegador. No versionar `.env`. Las credenciales heredadas expuestas en el historial público deben rotarse antes de conectar datos reales.
+
+- [Arquitectura](docs/architecture/ARCHITECTURE.md)
+- [Base de datos](docs/database/DATABASE.md)
+- [API](docs/api/API.md)
+- [Seguridad](docs/security/SECURITY.md)
+- [Desarrollo y progreso](docs/development/DEVELOPMENT.md)
+- [Auditoría heredada](docs/auditoria/INFORME_AUDITORIA.md)
+- [Instrucciones permanentes](AGENTS.md)
+- [Índice académico/técnico](docs/00_INDICE.md)
+
+## Documentación automática
+
+Desde la raíz, genere inventario de dependencias, rutas, modelos, estructura y estado documental:
+
+```powershell
+python scripts/generate_docs.py
+```
+
+Para ejecutar además pruebas con cobertura, Ruff, mypy y build/formato web, y registrar los resultados ejecutados:
+
+```powershell
+python scripts/generate_docs.py --run-checks
+```
+
+El generador actualiza solo secciones entre marcadores `BEGIN/END GENERATED CONTENT`; el texto manual fuera de ellas se conserva. La salida de verificaciones queda en `docs/_generated/verification.json`. Revise los cambios generados antes de incorporarlos a Git.
+
+El workflow `.github/workflows/quality-docs.yml` ejecuta las mismas verificaciones en push a `main` y en solicitudes de extracción, regenera y después valida que los bloques generados estén sincronizados. Para regenerar documentación localmente tras cambios importantes, use `python scripts/generate_docs.py` y confirme los archivos de salida.
+
+Los scripts de `sql/` pertenecen al legado; no ejecutarlos contra bases reales como parte de esta base nueva.

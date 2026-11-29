@@ -1,5 +1,7 @@
 # Manual de Usuario — VITA MANAGER
 
+> **Manual del cliente de escritorio legado (versión 1.0).** No describe la nueva web. Para el acceso actual consulte [Manual web](10_MANUALES/MANUAL_USUARIO.md).
+
 **Sistema de Gestión — Versión 1.0**
 
 Bienvenido al manual de VITA MANAGER. Este documento te guía para instalar, usar y resolver problemas habituales de la aplicación. Si es tu primera vez, te recomendamos leer la **Introducción** y la **Instalación** antes de pasar a la **Guía de uso**.

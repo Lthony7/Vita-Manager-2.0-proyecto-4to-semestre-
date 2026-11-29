@@ -1,0 +1,68 @@
+# Desarrollo local
+
+## Versiones elegidas
+
+Python `>=3.12` (el entorno inspeccionado cuenta con Python 3.14; se deja 3.12 como base ampliamente compatible). Las dependencias directas del backend quedan fijadas en `backend/pyproject.toml`; el frontend fija las directas en `frontend/package.json` y resuelve el árbol transitivo en `package-lock.json`.
+
+Backend base: FastAPI 0.141.1, SQLAlchemy 2.0.58, Alembic 1.20.1, Pydantic 2.14.4 + pydantic-settings 2.15.0, Psycopg 3.3.9, argon2-cffi 25.1.0 y PyJWT 2.10.1. Desarrollo: Pytest, Ruff y mypy.
+
+Web base: Vue 3.5.46, Vue Router 5.5.3, Pinia 4.1.0, Vite 8.4.0, plugin Vue 6.0.11, TypeScript 5.9.3, vue-tsc 3.3.14 y Prettier 3.7.4. Requiere Node `>=22.12` (entorno inspeccionado: Node 24.21.0; npm 11.19.0).
+
+Versiones escogidas por rangos de compatibilidad y releases estables consultadas el 2026-11-28. Consultar la documentación oficial al actualizar: [FastAPI](https://fastapi.tiangolo.com/release-notes/), [SQLAlchemy 2.0](https://docs.sqlalchemy.org/en/20/), [Alembic](https://alembic.sqlalchemy.org/en/latest/), [Pydantic Settings](https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/), [Vue](https://vuejs.org/about/releases), [Vite](https://vite.dev/guide/) y [Psycopg 3](https://www.psycopg.org/psycopg3/docs/).
+
+## Configuración inicial (PowerShell)
+
+```powershell
+Copy-Item .env.example .env
+# Edita .env: define JWT_SECRET_KEY aleatoria y cambia los valores de desarrollo si corresponde.
+docker compose --env-file .env -f infrastructure/compose.yaml up -d db
+
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+Otra terminal:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Vite sirve en `http://127.0.0.1:5173` y proxy `/api` a `http://127.0.0.1:8000`. Se pueden iniciar API/web sin Docker para revisar shell/liveness; readiness requiere PostgreSQL.
+
+## Verificaciones
+
+Desde `backend/`:
+
+```powershell
+pytest
+pytest --cov=app --cov-report=term-missing
+ruff check .
+ruff format --check .
+mypy app
+```
+
+La prueba PostgreSQL real se omite a menos que `TEST_DATABASE_URL` apunte a una base de prueba desechable. El resto usa SQLite aislada en memoria.
+
+Desde `frontend/`:
+
+```powershell
+npm run typecheck
+npm run build
+npm run format:check
+```
+
+## Migraciones
+
+Las migraciones operativas son solo de backend nuevo y jamás alteran automáticamente el esquema legado. Revisar una revisión autogenerada antes de aplicarla. El downgrade de la migración inicial elimina todo su esquema de identidad; no ejecutarlo sobre datos a conservar.
+
+## Estado y límites
+
+La web incluye login real contra la API con elección de membresía y cierre de sesión local. La cuenta debe existir previamente en la base de datos; no hay todavía provisión de empresas/usuarios ni gestión de roles desde la web. El JWT se mantiene solo en memoria, por lo que recargar requiere iniciar sesión de nuevo.
+
+Esta es una base para seguir desarrollando, no una plataforma SaaS de producción. Faltan provisión y administración de usuarios/empresas, refresh-token seguro, rate limiting, auditoría persistente, controles PostgreSQL RLS, despliegue TLS y módulos comerciales. No publicar datos reales hasta resolver también las credenciales antiguas que permanecen en Git.

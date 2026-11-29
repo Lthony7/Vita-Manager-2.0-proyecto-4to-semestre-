@@ -1,0 +1,115 @@
+from collections.abc import Generator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.core.config import Settings, get_settings
+from app.core.security import hash_password
+from app.db.base import Base
+from app.db.models import (
+    Branch,
+    Company,
+    Membership,
+    MembershipBranch,
+    MembershipRole,
+    Permission,
+    Role,
+    RolePermission,
+    User,
+)
+from app.db.session import get_db
+from app.main import app
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(
+        _env_file=None,
+        database_url="sqlite+pysqlite:///:memory:",
+        jwt_secret_key="test-only-secret-with-more-than-32-characters",
+    )
+
+
+@pytest.fixture
+def db_factory() -> Generator[sessionmaker[Session], None, None]:
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(dbapi_connection, connection_record) -> None:
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    yield factory
+    Base.metadata.drop_all(engine)
+    engine.dispose()
+
+
+@pytest.fixture
+def client(
+    settings: Settings, db_factory: sessionmaker[Session]
+) -> Generator[TestClient, None, None]:
+    def override_db() -> Generator[Session, None, None]:
+        session = db_factory()
+        try:
+            yield session
+        finally:
+            session.close()
+
+    app.dependency_overrides[get_db] = override_db
+    app.dependency_overrides[get_settings] = lambda: settings
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def identity_data(db_factory: sessionmaker[Session]):
+    with db_factory() as db:
+        company_a = Company(legal_name="Comercio Norte", tax_id="1790000000001")
+        company_b = Company(legal_name="Comercio Sur", tax_id="1790000000002")
+        user = User(
+            email="owner@example.com",
+            full_name="Comercio Owner",
+            password_hash=hash_password("correct-horse-21"),
+        )
+        db.add_all([company_a, company_b, user])
+        db.flush()
+
+        branch_a = Branch(company_id=company_a.id, code="MAIN", name="Principal")
+        branch_b = Branch(company_id=company_b.id, code="MAIN", name="Principal")
+        membership_a = Membership(company_id=company_a.id, user_id=user.id, status="active")
+        membership_b = Membership(company_id=company_b.id, user_id=user.id, status="active")
+        role_a = Role(company_id=company_a.id, code="owner", name="Propietario")
+        permission = Permission(code="company:read", name="Leer comercio")
+        db.add_all([branch_a, branch_b, membership_a, membership_b, role_a, permission])
+        db.flush()
+        db.add_all(
+            [
+                MembershipBranch(
+                    membership_id=membership_a.id, branch_id=branch_a.id, company_id=company_a.id
+                ),
+                MembershipRole(
+                    membership_id=membership_a.id, role_id=role_a.id, company_id=company_a.id
+                ),
+                RolePermission(role_id=role_a.id, permission_id=permission.id),
+            ]
+        )
+        db.commit()
+        return {
+            "user_id": user.id,
+            "company_a": company_a.id,
+            "company_b": company_b.id,
+            "membership_a": membership_a.id,
+            "membership_b": membership_b.id,
+            "branch_a": branch_a.id,
+        }

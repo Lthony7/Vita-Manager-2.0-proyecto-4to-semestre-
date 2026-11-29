@@ -1,4 +1,5 @@
 # Especificación de Requisitos de Software (SRS)
+> **SRS del sistema de escritorio legado.** Sus requisitos describen la versión Tkinter y no acreditan funciones de VITA MANAGER 2.0 web. Consulte la matriz vigente en [docs/02_REQUISITOS/REQUISITOS.md](02_REQUISITOS/REQUISITOS.md).
 ## VITA MANAGER – Sistema de Gestión
 
 **Norma de referencia:** ISO/IEC/IEEE 29148:2018 (Systems and software engineering — Life cycle processes — Requirements engineering)  

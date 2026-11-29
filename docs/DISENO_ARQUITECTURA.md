@@ -1,5 +1,7 @@
 # Diseño de Arquitectura - VITA MANAGER
 
+> **Diseño de la versión de escritorio legado.** La arquitectura objetivo vigente está en [docs/04_ARQUITECTURA/ARQUITECTURA.md](04_ARQUITECTURA/ARQUITECTURA.md).
+
 **Proyecto:** VITA MANAGER - Sistema de Gestión  
 **Versión:** 1.0  
 **Fecha:** Febrero 2026
