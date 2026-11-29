@@ -21,7 +21,13 @@ def readiness(db: Session = Depends(get_db)) -> dict[str, str]:
     try:
         db.execute(text("SELECT 1"))
     except (SQLAlchemyError, RuntimeError) as exc:
-        logger.warning("Database readiness check failed: %s", type(exc).__name__)
+        driver_error = getattr(exc, "orig", exc)
+        sqlstate = getattr(driver_error, "sqlstate", None) or "unavailable"
+        logger.warning(
+            "Database readiness check failed: driver_error=%s sqlstate=%s",
+            type(driver_error).__name__,
+            sqlstate,
+        )
         raise HTTPException(
             status_code=503,
             detail={"code": "database_unavailable", "message": "Base de datos no disponible."},
