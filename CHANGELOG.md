@@ -6,6 +6,7 @@ Los cambios relevantes se registran por fecha. No implica que el sistema heredad
 
 ### Plataforma
 
+- Corregida la URL de Alembic: `str(SQLAlchemy URL)` ocultaba la contraseña como `***`, por lo que las migraciones fallaban aunque `DATABASE_URL` de Render tuviera la clave vigente. Se conserva la credencial solo en la configuración en memoria; para el Transaction pooler se desactivan prepared statements y el pool cliente.
 - Añadidos módulos web de Ventas/Facturas, pagos, caja y Compras/Cuentas por pagar. Las operaciones son tenant/sucursal scoped, monetarias `NUMERIC`, con idempotencia y actualización transaccional del kardex/caja.
 - Añadidas revisiones Alembic `20261130_0004` (ventas/caja) y `20261130_0005` (compras/pagos a proveedor); SQL offline comprobado hasta `head`, pendientes de aplicar en Supabase/Render.
 - Añadidas pantallas de ventas y caja; la pantalla de compras registra recepción, kardex y pagos a proveedor usando el catálogo real.

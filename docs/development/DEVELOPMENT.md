@@ -61,6 +61,8 @@ npm run format:check
 
 Las migraciones operativas son solo de backend nuevo y jamás alteran automáticamente el esquema legado. Revisar una revisión autogenerada antes de aplicarla. El downgrade de la migración inicial elimina todo su esquema de identidad; no ejecutarlo sobre datos a conservar.
 
+La configuración interna de Alembic debe renderizar `DATABASE_URL` con la contraseña sin ocultar, escapando `%` para ConfigParser; SQLAlchemy oculta contraseñas al convertir un objeto `URL` con `str(url)`. Este valor se mantiene solo en memoria y nunca debe registrarse. Para Supabase Transaction pooler (`*.pooler.supabase.com:6543`), el backend usa `NullPool` y `prepare_threshold=None` con Psycopg 3.
+
 ## Estado y límites
 
 La web incluye login real contra la API con elección de membresía y cierre de sesión local. La web y la API están publicadas en Render; los detalles reproducibles están en [la guía de despliegue](../deployment/RENDER.md). La API de producción informa disponibilidad y conexión con PostgreSQL en Supabase. Se agregó un aprovisionamiento inicial de un solo uso para una empresa y exactamente tres propietarios; requiere configurar temporalmente `INITIAL_ADMIN_SETUP_KEY`. No hay todavía administración continua de empresas/usuarios ni gestión de roles desde la web. El JWT se mantiene solo en memoria, por lo que recargar requiere iniciar sesión de nuevo.

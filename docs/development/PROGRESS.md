@@ -84,5 +84,6 @@ La conexión directa de FastAPI a Supabase sigue pendiente porque falta configur
 - Gastos: categoría, descripción, valor `NUMERIC`, método, referencia de comprobante opcional, vínculo a caja, y reintentos idempotentes.
 - Dashboard: ventas del día/mes, cuentas pendientes, stock bajo y clientes activos calculados en backend desde el tenant y sucursales permitidas.
 - Pruebas a la fecha: 26 aprobadas y 1 omitida (PostgreSQL de integración sin `TEST_DATABASE_URL`); Ruff, mypy, SQL offline Alembic, typecheck, formato y build web pasan.
+- Diagnóstico de despliegue: Alembic serializaba la URL de SQLAlchemy con `str(url)`, que sustituye la contraseña por `***`; así el arranque rechazaba cualquier clave aunque Render tuviera una nueva. Se corrigió el renderizado interno y se añadió compatibilidad Psycopg con Transaction pooler; falta confirmar el siguiente despliegue y `alembic current` en producción.
 - Pendiente de ejecutar `alembic upgrade head` en Render/Supabase; el código nuevo no debe usarse en producción antes de aplicar y verificar las revisiones 0002–0005.
 - Próximas fases: anulaciones compensatorias, administración continua de usuarios/roles, reportes ampliados y planes/suscripciones.

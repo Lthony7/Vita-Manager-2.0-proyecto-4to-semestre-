@@ -22,13 +22,16 @@ La aplicación web utiliza la API mediante `/api/v1`. El endpoint `/api/v1/syste
 ## API (backend)
 
 - Variable CORS: `CORS_ORIGINS=["https://vita-manager-web.onrender.com"]`.
-- `DATABASE_URL` debe contener la URI PostgreSQL de Supabase en formato compatible con SQLAlchemy/Psycopg. Configurarla como secreto en Render, sin guardarla en Git ni copiarla a esta documentación. El pooler de transacciones de Supabase requiere el modo de conexión apropiado para conexiones preparadas; usar la URI y parámetros recomendados por Supabase para el cliente Python/PostgreSQL.
+- `DATABASE_URL` debe ser la URI PostgreSQL completa de Supabase, copiada desde **Connect** y guardada como secreto únicamente en el servicio API de Render. Para el pooler compartido, el usuario lleva la referencia del proyecto (`postgres.<project-ref>`); reemplaza solo el marcador de contraseña y codifica los caracteres reservados de URL. Nunca publiques la URI.
+- Si se usa el Transaction pooler (puerto `6543`), el backend selecciona `NullPool` y Psycopg desactiva las sentencias preparadas. Alembic conserva la contraseña al renderizar la URL en su configuración interna; no la registra en logs.
 - Para habilitar temporalmente el alta única de tres propietarios, definir `INITIAL_ADMIN_SETUP_KEY` en Render con un secreto aleatorio de al menos 32 caracteres. Tras el alta exitosa de los tres usuarios, retirar esta variable y volver a desplegar. El endpoint se cierra también automáticamente cuando ya existe cualquier usuario.
 - La API debe mantener sus otras variables requeridas (por ejemplo, entorno y clave de firma JWT) definidas en el panel de Render. No documentar aquí los valores secretos.
 
 ## Cambios y verificación
 
 Los servicios están conectados a la rama `main`. Al publicar un cambio de código en esa rama, Render puede construir y desplegar los servicios según la configuración del servicio. Tras cualquier cambio de variables de entorno, confirmar que el nuevo despliegue haya finalizado correctamente.
+
+El último intento antes de la corrección de conexión falló antes de iniciar FastAPI al ejecutar Alembic. La revisión actual preserva la contraseña al configurar Alembic; verificar en el nuevo despliegue que las migraciones terminen antes de declarar sincronizada la API.
 
 Los módulos comerciales requieren aplicar las revisiones Alembic `20261130_0002` a `20261130_0006` usando el mismo `DATABASE_URL` de la API, desde un entorno que tenga instaladas las dependencias del backend. Hacerlo antes de abrir las rutas nuevas; el proceso es aditivo y conserva las tablas de identidad existentes:
 

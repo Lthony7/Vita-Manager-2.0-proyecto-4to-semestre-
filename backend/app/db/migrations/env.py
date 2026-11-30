@@ -1,21 +1,19 @@
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
-from sqlalchemy.engine import make_url
+from sqlalchemy import create_engine, pool
 
 from app.core.config import get_settings
 from app.db import models  # noqa: F401
 from app.db.base import Base
+from app.db.connection import alembic_config_url, normalize_database_url, psycopg_connect_args
 
 config = context.config
 database_url_value = get_settings().database_url
 if not database_url_value:
     raise RuntimeError("DATABASE_URL debe configurarse para administrar migraciones")
-database_url = make_url(database_url_value)
-if database_url.drivername in {"postgres", "postgresql"}:
-    database_url = database_url.set(drivername="postgresql+psycopg")
-config.set_main_option("sqlalchemy.url", str(database_url).replace("%", "%%"))
+database_url = normalize_database_url(database_url_value)
+config.set_main_option("sqlalchemy.url", alembic_config_url(database_url))
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
@@ -35,10 +33,10 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
+    connectable = create_engine(
+        database_url,
         poolclass=pool.NullPool,
+        connect_args=psycopg_connect_args(database_url),
     )
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)

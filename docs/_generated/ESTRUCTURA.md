@@ -1,5 +1,5 @@
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-11-30T10:28:58-05:00** · Fuente: archivos presentes en el checkout; se excluyen artefactos de entorno, dependencias instaladas y caches.
+Generado: **2026-11-30T13:45:20-05:00** · Fuente: archivos presentes en el checkout; se excluyen artefactos de entorno, dependencias instaladas y caches.
 
 ```text
 .env
@@ -19,6 +19,7 @@ backend/app/core/logging.py
 backend/app/core/security.py
 backend/app/db/__init__.py
 backend/app/db/base.py
+backend/app/db/connection.py
 backend/app/db/migrations/__init__.py
 backend/app/db/migrations/env.py
 backend/app/db/migrations/script.py.mako
@@ -60,6 +61,7 @@ backend/tests/conftest.py
 backend/tests/test_authorization.py
 backend/tests/test_catalog_api.py
 backend/tests/test_clients_api.py
+backend/tests/test_database_connection_config.py
 backend/tests/test_identity_api.py
 backend/tests/test_postgres_connection.py
 backend/tests/test_sales_cash_api.py
