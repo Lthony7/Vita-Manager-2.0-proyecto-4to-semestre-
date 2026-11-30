@@ -1,12 +1,12 @@
 <template>
   <main class="login-page">
-    <section class="login-brand-panel" aria-label="Vita Manager">
+    <section class="login-brand-panel" aria-label="TraceFlow">
       <div class="login-brand-content">
         <div class="brand-lockup login-brand-lockup">
           <img
             class="login-brand-logo"
-            src="/brand/icono_vita.png"
-            alt="Vita Manager"
+            src="/brand/traceflow-logo.svg"
+            alt="TraceFlow"
           />
         </div>
         <div class="login-brand-copy">
@@ -18,7 +18,7 @@
           </p>
         </div>
       </div>
-      <p class="login-brand-footer">Vita Manager 2.0 · Plataforma comercial</p>
+      <p class="login-brand-footer">TraceFlow · Plataforma comercial</p>
     </section>
 
     <section class="login-form-panel">

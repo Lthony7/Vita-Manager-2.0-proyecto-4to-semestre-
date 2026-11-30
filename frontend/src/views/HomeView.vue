@@ -7,12 +7,12 @@
         </p>
         <h1>La gestión de {{ auth.profile?.company_name }} empieza aquí.</h1>
         <p class="welcome-copy">
-          Vita Manager reúne las operaciones del comercio en un espacio
-          conectado a tus datos reales.
+          TraceFlow reúne las operaciones del comercio en un espacio conectado a
+          tus datos reales.
         </p>
       </div>
       <div class="welcome-brand-art">
-        <img src="/brand/icono_vita.png" alt="" />
+        <img src="/brand/traceflow-logo.svg" alt="" />
       </div>
     </section>
 

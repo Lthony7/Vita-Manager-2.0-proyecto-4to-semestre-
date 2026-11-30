@@ -188,24 +188,24 @@ async function submit(): Promise<void> {
   align-content: start;
   gap: 16px;
   padding: 24px;
-  border: 1px solid #dce9e3;
+  border: 1px solid var(--tf-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--tf-surface);
 }
 .role-card h2 {
   margin: 12px 0 6px;
 }
 .role-card p,
 .role-lock {
-  color: #648078;
+  color: var(--tf-muted);
 }
 .role-card ul {
   margin: 0;
   padding-left: 20px;
-  color: #33584d;
+  color: var(--tf-ink);
 }
 .role-badge {
-  color: #148676;
+  color: var(--tf-teal-700);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -216,7 +216,7 @@ async function submit(): Promise<void> {
   gap: 12px;
   max-height: 300px;
   overflow: auto;
-  border: 1px solid #dce9e3;
+  border: 1px solid var(--tf-line);
   border-radius: 12px;
   padding: 12px;
 }
@@ -231,6 +231,6 @@ async function submit(): Promise<void> {
 }
 .permissions-list small {
   display: block;
-  color: #648078;
+  color: var(--tf-muted);
 }
 </style>

@@ -15,7 +15,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "Vita Manager API"
+    app_name: str = "TraceFlow API"
     app_environment: str = "development"
     database_url: str | None = None
     jwt_secret_key: SecretStr | None = None

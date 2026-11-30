@@ -1,4 +1,4 @@
-# Índice documental — Vita Manager 2.0
+# Índice documental — TraceFlow (antes Vita Manager 2.0)
 
 ## Documentos de presentación y alcance
 

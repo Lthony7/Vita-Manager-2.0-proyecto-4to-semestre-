@@ -1,4 +1,4 @@
-# Expediente académico — VITA MANAGER 2.0
+# Expediente académico — TraceFlow (antes VITA MANAGER 2.0)
 
 > Documento de apoyo para tutores. Los campos dependientes del contexto institucional o de una investigación de campo están marcados **PENDIENTE DE DEFINIR**; las capacidades del producto se contrastan con el repositorio actual.
 
@@ -20,7 +20,7 @@ Una arquitectura web modular centraliza reglas y controles en la API, separa la 
 
 ### General
 
-Desarrollar progresivamente VITA MANAGER 2.0 como plataforma web multiempresa para gestionar operaciones comerciales con reglas centralizadas, seguridad y persistencia íntegra.
+Desarrollar progresivamente TraceFlow como plataforma web multiempresa para gestionar operaciones comerciales con reglas centralizadas, seguridad y persistencia íntegra.
 
 ### Específicos
 

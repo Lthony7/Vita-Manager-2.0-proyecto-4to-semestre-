@@ -251,10 +251,10 @@ async function toggle(user: UserRecord): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  border: 1px solid #dce9e3;
+  border: 1px solid var(--tf-line);
   border-radius: 12px;
   padding: 12px;
-  color: #33584d;
+  color: var(--tf-ink);
 }
 .access-options legend {
   padding: 0 6px;

@@ -17,7 +17,7 @@ settings = get_settings()
 
 app = FastAPI(
     title=settings.app_name,
-    description="API base multiempresa para Vita Manager 2.0.",
+    description="API multiempresa para TraceFlow, plataforma de gestión y trazabilidad comercial.",
     version="0.1.0",
     docs_url="/docs",
     redoc_url="/redoc",

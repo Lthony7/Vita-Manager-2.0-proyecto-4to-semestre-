@@ -1,4 +1,4 @@
-# Arquitectura inicial de Vita Manager 2.0
+# Arquitectura inicial de TraceFlow (antes Vita Manager 2.0)
 
 ## Objetivo y límites
 

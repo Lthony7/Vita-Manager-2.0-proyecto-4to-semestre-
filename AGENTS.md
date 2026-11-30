@@ -1,8 +1,8 @@
-# Instrucciones permanentes para Vita Manager 2.0
+# Instrucciones permanentes para TraceFlow (antes Vita Manager 2.0)
 
 ## Objetivo y alcance
 
-Construir por fases un ERP SaaS para comercios de Ecuador. El frontend web es Vue 3 + TypeScript; la API es Python + FastAPI; la persistencia es PostgreSQL mediante SQLAlchemy 2 y Alembic. Flutter es posterior. VITA INTELLIGENCE, modelos predictivos, asistentes e integraciones LLM están fuera de alcance. No desarrollar Android ni módulos comerciales hasta que una fase lo autorice expresamente.
+Construir por fases TraceFlow, un ERP SaaS para comercios de Ecuador. El frontend web es Vue 3 + TypeScript; la API es Python + FastAPI; la persistencia es PostgreSQL mediante SQLAlchemy 2 y Alembic. Flutter es posterior. VITA INTELLIGENCE, modelos predictivos, asistentes e integraciones LLM están fuera de alcance. No desarrollar Android ni módulos comerciales hasta que una fase lo autorice expresamente.
 
 ## Reglas obligatorias
 

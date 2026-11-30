@@ -1,4 +1,6 @@
-# Vita Manager 2.0
+# TraceFlow
+
+TraceFlow es el nuevo nombre e identidad visual de Vita Manager 2.0. El proyecto conserva el sistema heredado y evoluciona su plataforma web usando el logotipo SVG oficial y una paleta centralizada en `frontend/src/styles.css`.
 
 Fundamentos de una plataforma SaaS para pequeños comercios. El legado Tkinter permanece en la raíz; el trabajo nuevo vive en `backend/`, `frontend/`, `database/`, `docs/`, `scripts/` e `infrastructure/`.
 
@@ -13,7 +15,7 @@ Fundamentos de una plataforma SaaS para pequeños comercios. El legado Tkinter p
 
 ## Estado actual
 
-La API incluye autenticación por membresía y contexto tenant derivado en servidor. La web conserva el logo original, se adapta a escritorio/tablet/móvil y ya incluye Clientes, Proveedores, Categorías, Productos y kardex. Las revisiones Alembic `20261130_0002` y `20261130_0003` deben aplicarse en cada base antes de usar esos módulos. Ventas, compras, caja y demás flujos Tkinter se migrarán por entregas; Flutter permanece para una etapa posterior.
+La API incluye autenticación por membresía y contexto tenant derivado en servidor. La web usa la identidad visual TraceFlow, se adapta a escritorio/tablet/móvil y ya incluye Clientes, Proveedores, Categorías, Productos y kardex. Las revisiones Alembic `20261130_0002` y `20261130_0003` deben aplicarse en cada base antes de usar esos módulos. Ventas, compras, caja y demás flujos Tkinter se migrarán por entregas; Flutter permanece para una etapa posterior.
 
 ## Despliegue público
 

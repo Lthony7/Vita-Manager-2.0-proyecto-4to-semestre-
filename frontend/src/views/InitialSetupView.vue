@@ -1,11 +1,11 @@
 <template>
   <main class="login-page">
-    <section class="login-brand-panel" aria-label="Vita Manager">
+    <section class="login-brand-panel" aria-label="TraceFlow">
       <div class="brand-lockup login-brand-lockup">
         <img
           class="login-brand-logo"
-          src="/brand/logo.png"
-          alt="Vita Manager"
+          src="/brand/traceflow-logo.svg"
+          alt="TraceFlow"
         />
       </div>
       <div class="login-brand-copy">
@@ -15,9 +15,7 @@
           El alta crea un comercio y tres cuentas propietarias individuales.
         </p>
       </div>
-      <p class="login-brand-footer">
-        Vita Manager 2.0 · Acceso de propietarios
-      </p>
+      <p class="login-brand-footer">TraceFlow · Acceso de propietarios</p>
     </section>
 
     <section class="login-form-panel setup-panel">

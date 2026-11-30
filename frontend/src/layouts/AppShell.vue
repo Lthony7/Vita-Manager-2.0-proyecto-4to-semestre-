@@ -5,11 +5,11 @@
         <RouterLink
           class="brand-home"
           :to="{ name: 'home' }"
-          aria-label="Vita Manager, inicio"
+          aria-label="TraceFlow, inicio"
           ><img
             class="brand-logo"
-            src="/brand/icono_vita.png"
-            alt="Vita Manager"
+            src="/brand/traceflow-logo.svg"
+            alt="TraceFlow"
         /></RouterLink>
       </div>
 
@@ -107,7 +107,7 @@
         <RouterView />
       </main>
       <footer class="app-footer">
-        Vita Manager 2.0 <span>•</span> Espacio de trabajo
+        TraceFlow <span>•</span> Espacio de trabajo
       </footer>
     </div>
   </div>
