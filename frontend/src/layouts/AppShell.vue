@@ -43,6 +43,24 @@
           <span class="nav-icon" aria-hidden="true">−</span>
           <span>Gastos</span>
         </RouterLink>
+        <RouterLink
+          v-if="auth.hasPermission('users:manage')"
+          class="nav-link"
+          to="/usuarios"
+          active-class="is-active"
+        >
+          <span class="nav-icon" aria-hidden="true">♙</span>
+          <span>Usuarios</span>
+        </RouterLink>
+        <RouterLink
+          v-if="auth.hasPermission('roles:manage')"
+          class="nav-link"
+          to="/roles"
+          active-class="is-active"
+        >
+          <span class="nav-icon" aria-hidden="true">⚿</span>
+          <span>Roles y permisos</span>
+        </RouterLink>
       </nav>
 
       <div class="sidebar-bottom">
@@ -68,7 +86,11 @@
                       ? "Compras y proveedores"
                       : $route.name === "expenses"
                         ? "Gastos"
-                        : "Inicio"
+                        : $route.name === "users"
+                          ? "Usuarios"
+                          : $route.name === "roles"
+                            ? "Roles y permisos"
+                            : "Inicio"
           }}
         </div>
         <div class="topbar-meta">

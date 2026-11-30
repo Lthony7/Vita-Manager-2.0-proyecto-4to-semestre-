@@ -1,3 +1,4 @@
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
@@ -81,3 +82,40 @@ class InitialSetupStatus(BaseModel):
 
 class InitialSetupResponse(BaseModel):
     message: str
+
+
+class MembershipCreate(BaseModel):
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=180)
+    password: str = Field(min_length=12, max_length=256)
+    role_ids: list[UUID] = Field(min_length=1, max_length=10)
+    branch_ids: list[UUID] = Field(min_length=1, max_length=50)
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, value: object) -> object:
+        return value.strip().lower() if isinstance(value, str) else value
+
+    @field_validator("full_name")
+    @classmethod
+    def trim_name(cls, value: str) -> str:
+        normalized = value.strip()
+        if len(normalized) < 2:
+            raise ValueError("El nombre debe tener al menos dos caracteres")
+        return normalized
+
+
+class MembershipUpdate(BaseModel):
+    status: Literal["active", "suspended"] | None = None
+    role_ids: list[UUID] | None = Field(default=None, min_length=1, max_length=10)
+    branch_ids: list[UUID] | None = Field(default=None, min_length=1, max_length=50)
+
+
+class RoleCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    description: str | None = Field(default=None, max_length=255)
+    permission_codes: list[str] = Field(default_factory=list, max_length=50)
+
+
+class RoleUpdate(RoleCreate):
+    pass

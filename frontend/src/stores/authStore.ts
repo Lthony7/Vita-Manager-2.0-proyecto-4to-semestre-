@@ -15,6 +15,14 @@ export const useAuthStore = defineStore("auth", () => {
   const memberships = ref<MembershipOption[]>([]);
   const loading = ref(false);
 
+  function hasPermission(code: string): boolean {
+    return Boolean(
+      profile.value?.role_codes.includes("owner") ||
+      profile.value?.role_codes.includes("administrador") ||
+      profile.value?.permissions.includes(code),
+    );
+  }
+
   async function signIn(
     email: string,
     password: string,
@@ -47,5 +55,13 @@ export const useAuthStore = defineStore("auth", () => {
     memberships.value = [];
   }
 
-  return { accessToken, profile, memberships, loading, signIn, signOut };
+  return {
+    accessToken,
+    profile,
+    memberships,
+    loading,
+    signIn,
+    signOut,
+    hasPermission,
+  };
 });

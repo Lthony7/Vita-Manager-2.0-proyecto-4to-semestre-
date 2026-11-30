@@ -12,7 +12,9 @@ from app.db.models import (
     Membership,
     MembershipBranch,
     MembershipRole,
+    Permission,
     Role,
+    RolePermission,
     User,
 )
 from app.modules.identity.schemas import (
@@ -82,6 +84,12 @@ def create_initial_owners(payload: InitialSetupRequest, db: Session, settings: S
         role = Role(company_id=company.id, code="owner", name="Propietario")
         db.add_all([branch, role])
         db.flush()
+
+        permissions = list(db.scalars(select(Permission)))
+        db.add_all(
+            RolePermission(role_id=role.id, permission_id=permission.id)
+            for permission in permissions
+        )
 
         for owner in payload.owners:
             user = User(

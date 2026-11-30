@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -8,20 +8,13 @@ from sqlalchemy.orm import Session
 from app.db.models import Client
 from app.db.session import get_db
 from app.modules.clients.schemas import ClientCreate, ClientPage, ClientRead, ClientUpdate
-from app.modules.identity.context import TenantContext, get_current_tenant_context
+from app.modules.identity.context import (
+    TenantContext,
+    get_current_tenant_context,
+    require_permission,
+)
 
 router = APIRouter(prefix="/clients", tags=["Clientes"])
-
-
-def require_owner(context: TenantContext) -> None:
-    if not context.role_codes.intersection({"owner", "administrador"}):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail={
-                "code": "permission_denied",
-                "message": "No tienes permiso para gestionar clientes.",
-            },
-        )
 
 
 def find_client(db: Session, company_id: UUID, client_id: UUID) -> Client:
@@ -44,7 +37,7 @@ def list_clients(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> ClientPage:
-    require_owner(context)
+    require_permission("clients:manage")(context)
     conditions = [Client.company_id == context.company_id, Client.is_active.is_(True)]
     term = search.strip() if search else ""
     if term:
@@ -64,7 +57,12 @@ def list_clients(
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()
-    return ClientPage(items=list(items), total=total, page=page, page_size=page_size)
+    return ClientPage(
+        items=[ClientRead.model_validate(item) for item in items],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.post("", response_model=ClientRead, status_code=201)
@@ -73,7 +71,7 @@ def create_client(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> Client:
-    require_owner(context)
+    require_permission("clients:manage")(context)
     client = Client(company_id=context.company_id, **payload.model_dump())
     db.add(client)
     try:
@@ -97,7 +95,7 @@ def get_client(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> Client:
-    require_owner(context)
+    require_permission("clients:manage")(context)
     client = find_client(db, context.company_id, client_id)
     if not client.is_active:
         raise HTTPException(
@@ -114,7 +112,7 @@ def update_client(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> Client:
-    require_owner(context)
+    require_permission("clients:manage")(context)
     client = find_client(db, context.company_id, client_id)
     if not client.is_active:
         raise HTTPException(
@@ -144,7 +142,7 @@ def deactivate_client(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> None:
-    require_owner(context)
+    require_permission("clients:manage")(context)
     client = find_client(db, context.company_id, client_id)
     if not client.is_active:
         raise HTTPException(

@@ -58,6 +58,18 @@ const router = createRouter({
           component: () => import("../views/ExpensesView.vue"),
         },
         {
+          path: "usuarios",
+          name: "users",
+          component: () => import("../views/UsersView.vue"),
+          meta: { permission: "users:manage" },
+        },
+        {
+          path: "roles",
+          name: "roles",
+          component: () => import("../views/RolesView.vue"),
+          meta: { permission: "roles:manage" },
+        },
+        {
           path: ":pathMatch(.*)*",
           name: "not-found",
           component: () => import("../views/NotFoundView.vue"),
@@ -70,6 +82,9 @@ const router = createRouter({
 router.beforeEach((to) => {
   const auth = useAuthStore();
   if (to.meta.requiresAuth && !auth.accessToken) return { name: "login" };
+  const permission = to.meta.permission;
+  if (typeof permission === "string" && !auth.hasPermission(permission))
+    return { name: "home" };
   if (to.name === "login" && auth.accessToken) return { name: "home" };
 });
 

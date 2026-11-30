@@ -6,6 +6,12 @@ Los cambios relevantes se registran por fecha. No implica que el sistema heredad
 
 ### Plataforma
 
+- Añadida la migración Alembic `20261130_0007` con catálogo de permisos para módulos, asignación automática a propietarios existentes y alta inicial.
+- Añadida administración tenant scoped de usuarios y roles, asignación validada de roles/sucursales, contraseñas Argon2 y protección de membresías propietarias.
+- Aplicación de permisos por módulo a las rutas de clientes, catálogo, inventario, ventas, caja, compras, gastos y dashboard.
+- Añadidas vistas web de Usuarios y Roles y permisos, con navegación y guardia de acceso según el perfil autenticado.
+- Validación entrega 3: Ruff, mypy, formato Python, TypeScript, Prettier y migraciones Alembic sobre SQLite pasan; pruebas HTTP/build de producción requieren repetirse en CI/Linux por bloqueos EPERM/TestClient de este entorno Windows.
+
 - Recuperada la paleta heredada menta/celeste con acento turquesa; el logo se muestra centrado y con mayor escala en acceso y navegación, usando el isotipo oficial sobre una superficie blanca para asegurar contraste.
 - Corregida la URL de Alembic: `str(SQLAlchemy URL)` ocultaba la contraseña como `***`, por lo que las migraciones fallaban aunque `DATABASE_URL` de Render tuviera la clave vigente. Se conserva la credencial solo en la configuración en memoria; para el Transaction pooler se desactivan prepared statements y el pool cliente.
 - Añadidos módulos web de Ventas/Facturas, pagos, caja y Compras/Cuentas por pagar. Las operaciones son tenant/sucursal scoped, monetarias `NUMERIC`, con idempotencia y actualización transaccional del kardex/caja.

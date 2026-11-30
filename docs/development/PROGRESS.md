@@ -65,6 +65,18 @@ La conexión directa de FastAPI a Supabase sigue pendiente porque falta configur
 
 **Pendiente académico:** completar institución, asignatura, equipo, tutor, calendario y validación del problema con usuarios. Se identifican como **PENDIENTE DE DEFINIR** en el expediente, sin datos institucionales inventados.
 
+## Entrega funcional 3 — usuarios, roles y permisos
+
+**Estado:** endpoints y vistas web de administración implementados; validación local parcial completada.
+
+- Se añadió la migración aditiva `20261130_0007`, con permisos del catálogo para gestión de usuarios/roles, clientes, catálogo, inventario, ventas, caja, compras, gastos y reportes. El rol propietario existente recibe todos los permisos sin perder acceso; el alta inicial también asocia los permisos disponibles.
+- API tenant scoped bajo `/api/v1/administration`: lista sucursales accesibles, crea usuarios con Argon2, lista y actualiza estado/roles/sucursales de membresías; lista permisos, crea roles personalizados y actualiza permisos.
+- Las nuevas cuentas solo aceptan roles de la misma empresa que no sean propietarios y sucursales activas ya autorizadas para el propietario autenticado. Se preservan las membresías propietarias y no se permite auto suspenderse. Emails globales existentes se rechazan con mensaje genérico.
+- Las rutas comerciales ahora evalúan permisos por módulo; el backend conserva acceso para owner/administrador. Se mantiene el filtro de empresa/sucursal de cada operación.
+- La web añade páginas **Usuarios** y **Roles y permisos**, enlaces según permisos y guardia de ruta. Las páginas usan API real, sin datos simulados.
+- Pendiente en esta entrega: invitación por correo/recuperación de contraseña, asignación delegada de sucursales que el actor no tenga, edición de datos de usuario y baja administrativa final.
+- Validaciones ejecutadas: Ruff, formato Python, mypy, TypeScript, Prettier, generación SQL offline y upgrade completo de Alembic a `head` sobre SQLite temporal pasaron. `test_authorization.py`: 4 pasaron. Las pruebas HTTP de TestClient no terminaron en el entorno Windows (incluidas pruebas de login existentes); el build Vite no terminó por `EPERM` resolviendo un archivo en `node_modules`. Quedan pendientes CI/Linux y deploy con migración `0007`.
+
 ## Entrega funcional 2 — identidad heredada y primeros módulos comerciales
 
 **Estado:** identidad visual recuperada y módulos Clientes, Catálogo, Proveedores, Inventario, Ventas, Facturas/Pagos, Caja, Compras/Cuentas por pagar y Gastos implementados en frontend/API; resumen inicial del dashboard consume datos reales. Las migraciones aditivas están escritas y su aplicación en la base desplegada sigue pendiente.

@@ -15,8 +15,11 @@ from app.db.models import (
     SalePayment,
 )
 from app.db.session import get_db
-from app.modules.identity.context import TenantContext, get_current_tenant_context
-from app.modules.transactions.router import require_owner
+from app.modules.identity.context import (
+    TenantContext,
+    get_current_tenant_context,
+    require_permission,
+)
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard y reportes"])
 
@@ -30,7 +33,7 @@ def dashboard_summary(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, Decimal | int]:
-    require_owner(context)
+    require_permission("reports:read")(context)
     now = datetime.now(UTC)
     today_start = datetime.combine(now.date(), time.min, tzinfo=UTC)
     next_day = today_start + timedelta(days=1)

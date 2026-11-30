@@ -23,20 +23,13 @@ from app.modules.catalog.schemas import (
     SupplierRead,
     SupplierWrite,
 )
-from app.modules.identity.context import TenantContext, get_current_tenant_context
+from app.modules.identity.context import (
+    TenantContext,
+    get_current_tenant_context,
+    require_permission,
+)
 
 router = APIRouter(tags=["Catálogo e inventario"])
-
-
-def require_owner(context: TenantContext) -> None:
-    if not context.role_codes.intersection({"owner", "administrador"}):
-        raise HTTPException(
-            status_code=403,
-            detail={
-                "code": "permission_denied",
-                "message": "No tienes permiso para administrar el catálogo.",
-            },
-        )
 
 
 def not_found(entity: str) -> HTTPException:
@@ -142,7 +135,7 @@ def list_categories(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[ProductCategory]:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     return list(
         db.scalars(
             select(ProductCategory)
@@ -161,7 +154,7 @@ def create_category(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> ProductCategory:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     category = ProductCategory(company_id=context.company_id, name=payload.name)
     db.add(category)
     try:
@@ -180,7 +173,7 @@ def update_category(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> ProductCategory:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     category = db.scalar(
         select(ProductCategory).where(
             ProductCategory.id == category_id,
@@ -206,7 +199,7 @@ def deactivate_category(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> None:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     category = db.scalar(
         select(ProductCategory).where(
             ProductCategory.id == category_id,
@@ -226,7 +219,7 @@ def list_suppliers(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[Supplier]:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     query = select(Supplier).where(
         Supplier.company_id == context.company_id, Supplier.is_active.is_(True)
     )
@@ -244,7 +237,7 @@ def create_supplier(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> Supplier:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     supplier = Supplier(company_id=context.company_id, **payload.model_dump())
     db.add(supplier)
     try:
@@ -263,7 +256,7 @@ def update_supplier(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> Supplier:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     supplier = db.scalar(
         select(Supplier).where(
             Supplier.id == supplier_id,
@@ -290,7 +283,7 @@ def deactivate_supplier(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> None:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     supplier = db.scalar(
         select(Supplier).where(
             Supplier.id == supplier_id,
@@ -311,7 +304,7 @@ def list_products(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     if branch_id is not None and branch_id not in context.branch_ids:
         raise HTTPException(
             status_code=403,
@@ -376,7 +369,7 @@ def create_product(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     ensure_related_records(db, context, payload)
     product = Product(company_id=context.company_id, **payload.model_dump())
     db.add(product)
@@ -396,7 +389,7 @@ def update_product(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     product = db.scalar(
         select(Product).where(
             Product.id == product_id,
@@ -424,7 +417,7 @@ def deactivate_product(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> None:
-    require_owner(context)
+    require_permission("catalog:manage")(context)
     product = db.scalar(
         select(Product).where(
             Product.id == product_id,
@@ -447,7 +440,7 @@ def create_inventory_movement(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> InventoryMovement:
-    require_owner(context)
+    require_permission("inventory:manage")(context)
     if payload.branch_id not in context.branch_ids:
         raise HTTPException(
             status_code=403,
@@ -512,7 +505,7 @@ def list_inventory_movements(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[InventoryMovement]:
-    require_owner(context)
+    require_permission("inventory:manage")(context)
     if (
         db.scalar(
             select(Product.id).where(

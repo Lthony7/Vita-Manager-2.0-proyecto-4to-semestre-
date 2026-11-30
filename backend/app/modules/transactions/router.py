@@ -24,7 +24,11 @@ from app.db.models import (
     Supplier,
 )
 from app.db.session import get_db
-from app.modules.identity.context import TenantContext, get_current_tenant_context
+from app.modules.identity.context import (
+    TenantContext,
+    get_current_tenant_context,
+    require_permission,
+)
 from app.modules.transactions.schemas import (
     CashMovementCreate,
     CashMovementRead,
@@ -55,7 +59,7 @@ def list_expenses(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[Expense]:
-    require_owner(context)
+    require_permission("expenses:manage")(context)
     branches = [ensure_branch(db, context, branch_id).id] if branch_id else list(context.branch_ids)
     return list(
         db.scalars(
@@ -74,7 +78,7 @@ def create_expense(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> Expense:
-    require_owner(context)
+    require_permission("expenses:manage")(context)
     existing = db.scalar(
         select(Expense).where(
             Expense.company_id == context.company_id,
@@ -149,17 +153,6 @@ def create_expense(
         ) from exc
     db.refresh(expense)
     return expense
-
-
-def require_owner(context: TenantContext) -> None:
-    if not context.role_codes.intersection({"owner", "administrador"}):
-        raise HTTPException(
-            status_code=403,
-            detail={
-                "code": "permission_denied",
-                "message": "No tienes permiso para esta operación.",
-            },
-        )
 
 
 def ensure_branch(db: Session, context: TenantContext, branch_id: UUID) -> Branch:
@@ -367,7 +360,7 @@ def list_sales(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
-    require_owner(context)
+    require_permission("sales:manage")(context)
     if branch_id is not None:
         ensure_branch(db, context, branch_id)
         branches = [branch_id]
@@ -411,7 +404,7 @@ def create_sale(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("sales:manage")(context)
     existing = db.scalar(
         select(SaleInvoice).where(
             SaleInvoice.company_id == context.company_id,
@@ -554,7 +547,7 @@ def get_sale(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("sales:manage")(context)
     return invoice_response(db, context, invoice_or_404(db, context, invoice_id))
 
 
@@ -564,7 +557,7 @@ def list_sale_payments(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[SalePayment]:
-    require_owner(context)
+    require_permission("sales:manage")(context)
     invoice_or_404(db, context, invoice_id)
     return list(
         db.scalars(
@@ -585,7 +578,7 @@ def create_sale_payment(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("sales:manage")(context)
     existing_payment = db.scalar(
         select(SalePayment).where(
             SalePayment.company_id == context.company_id,
@@ -712,7 +705,7 @@ def list_purchases(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
-    require_owner(context)
+    require_permission("purchases:manage")(context)
     branches = [ensure_branch(db, context, branch_id).id] if branch_id else list(context.branch_ids)
     purchases = db.scalars(
         select(Purchase)
@@ -749,7 +742,7 @@ def create_purchase(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("purchases:manage")(context)
     existing = db.scalar(
         select(Purchase).where(
             Purchase.company_id == context.company_id,
@@ -878,7 +871,7 @@ def get_purchase(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("purchases:manage")(context)
     return purchase_response(db, context, purchase_or_404(db, context, purchase_id))
 
 
@@ -890,7 +883,7 @@ def create_purchase_payment(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("purchases:manage")(context)
     existing_payment = db.scalar(
         select(PurchasePayment).where(
             PurchasePayment.company_id == context.company_id,
@@ -1034,7 +1027,7 @@ def open_cash_session(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("cash:manage")(context)
     branch = ensure_branch(db, context, payload.branch_id)
     active = db.scalar(
         select(CashSession).where(
@@ -1079,7 +1072,7 @@ def current_cash_session(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object] | None:
-    require_owner(context)
+    require_permission("cash:manage")(context)
     branch = ensure_branch(db, context, branch_id)
     session = db.scalar(
         select(CashSession).where(
@@ -1097,7 +1090,7 @@ def list_cash_movements(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[CashMovement]:
-    require_owner(context)
+    require_permission("cash:manage")(context)
     session = db.scalar(
         select(CashSession).where(
             CashSession.id == session_id,
@@ -1129,7 +1122,7 @@ def create_cash_movement(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> CashMovement:
-    require_owner(context)
+    require_permission("cash:manage")(context)
     existing = db.scalar(
         select(CashMovement).where(
             CashMovement.company_id == context.company_id,
@@ -1208,7 +1201,7 @@ def close_cash_session(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
-    require_owner(context)
+    require_permission("cash:manage")(context)
     session = db.scalar(
         select(CashSession)
         .where(
