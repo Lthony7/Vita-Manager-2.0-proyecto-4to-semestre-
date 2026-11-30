@@ -28,6 +28,36 @@ const router = createRouter({
           component: () => import("../views/HomeView.vue"),
         },
         {
+          path: "clientes",
+          name: "clients",
+          component: () => import("../views/ClientsView.vue"),
+        },
+        {
+          path: "catalogo",
+          name: "catalog",
+          component: () => import("../views/CatalogView.vue"),
+        },
+        {
+          path: "ventas",
+          name: "sales",
+          component: () => import("../views/SalesView.vue"),
+        },
+        {
+          path: "caja",
+          name: "cash",
+          component: () => import("../views/CashView.vue"),
+        },
+        {
+          path: "compras",
+          name: "purchases",
+          component: () => import("../views/PurchasesView.vue"),
+        },
+        {
+          path: "gastos",
+          name: "expenses",
+          component: () => import("../views/ExpensesView.vue"),
+        },
+        {
           path: ":pathMatch(.*)*",
           name: "not-found",
           component: () => import("../views/NotFoundView.vue"),

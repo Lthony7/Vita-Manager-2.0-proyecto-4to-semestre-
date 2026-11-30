@@ -6,6 +6,18 @@ Los cambios relevantes se registran por fecha. No implica que el sistema heredad
 
 ### Plataforma
 
+- Añadidos módulos web de Ventas/Facturas, pagos, caja y Compras/Cuentas por pagar. Las operaciones son tenant/sucursal scoped, monetarias `NUMERIC`, con idempotencia y actualización transaccional del kardex/caja.
+- Añadidas revisiones Alembic `20261130_0004` (ventas/caja) y `20261130_0005` (compras/pagos a proveedor); SQL offline comprobado hasta `head`, pendientes de aplicar en Supabase/Render.
+- Añadidas pantallas de ventas y caja; la pantalla de compras registra recepción, kardex y pagos a proveedor usando el catálogo real.
+- Añadido registro clasificado de gastos con comprobante opcional ligado a caja y endpoint de resumen real del dashboard; revisión Alembic `20261130_0006`.
+- Añadidas pantallas de compras y gastos; el inicio muestra ventas reales, cuentas pendientes, alertas de stock y clientes.
+- Pruebas locales: 26 passed, 1 skipped (PostgreSQL de integración requiere `TEST_DATABASE_URL`); Ruff, mypy, TypeScript, formato, build y generación SQL de migraciones pasan.
+
+- Recuperados el logo y el icono del legado y añadidos a la web en cabecera/inicio de sesión; el inicio ahora presenta el comercio y los módulos realmente disponibles.
+- Implementado el primer módulo comercial web: Clientes, con búsqueda, alta, edición, baja lógica, validación Pydantic, aislamiento por membresía y unicidad de identificación por comercio.
+- Añadida revisión Alembic aditiva `20261130_0002` para la tabla `clients` y los endpoints REST protegidos; pendiente aplicar esta migración a las bases desplegadas.
+- Añadidos Proveedores, Categorías, Productos y kardex multiempresa/multisucursal, con precios `NUMERIC`, unicidad tenant-aware, controles de stock negativo y registro de operador/motivo.
+- Añadida revisión Alembic `20261201_0003` para catálogo y movimientos de inventario; pruebas de API para las rutas de catálogo e inventario.
 - Añadido el aprovisionamiento inicial protegido y de un solo uso para crear el comercio/sucursal y tres cuentas propietarias con contraseñas individuales protegidas por Argon2.
 - Añadida la pantalla `/configurar-propietarios`, disponible solo cuando el backend habilita el alta y la base todavía no contiene usuarios.
 - Publicada la aplicación Vue en Render y conectada con la API FastAPI desplegada; verificada la ruta de acceso directa y la readiness con PostgreSQL conectado.

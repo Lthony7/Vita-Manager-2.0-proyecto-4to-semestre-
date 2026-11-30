@@ -13,7 +13,7 @@ Fundamentos de una plataforma SaaS para pequeños comercios. El legado Tkinter p
 
 ## Estado actual
 
-La API incluye salud, sesiones SQLAlchemy, autenticación usuario/membresía y contexto tenant derivado en servidor; la web incluye login, selección de membresía y cierre de sesión local. Los modelos base cubren empresa/sucursal/usuario/membresía/rol/permiso y la migración inicial está aplicada en Supabase. La web y la API están desplegadas en Render; todavía faltan la administración de empresas/usuarios y los módulos comerciales.
+La API incluye autenticación por membresía y contexto tenant derivado en servidor. La web conserva el logo original, se adapta a escritorio/tablet/móvil y ya incluye Clientes, Proveedores, Categorías, Productos y kardex. Las revisiones Alembic `20261130_0002` y `20261130_0003` deben aplicarse en cada base antes de usar esos módulos. Ventas, compras, caja y demás flujos Tkinter se migrarán por entregas; Flutter permanece para una etapa posterior.
 
 ## Despliegue público
 

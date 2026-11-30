@@ -3,10 +3,15 @@
 Este inventario se obtiene de las clases SQLAlchemy nuevas. El DDL efectivo debe verificarse en las migraciones versionadas. El modelo histórico en `sql/` pertenece al sistema Tkinter y no es el esquema de la API.
 
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-11-28T22:43:31-05:00** · Fuente: clases declarativas SQLAlchemy de `backend/app/db/models/`.
+Generado: **2026-11-30T10:28:58-05:00** · Fuente: clases declarativas SQLAlchemy de `backend/app/db/models/`.
 
 | Clase | Tabla | Columnas mapeadas | Relaciones ORM declaradas | Archivo |
 |---|---|---|---|---|
+| `ProductCategory` | `product_categories` | `id PK`, `company_id FK`, `name`, `is_active`, `created_at` | — | `backend/app/db/models/catalog.py` |
+| `Supplier` | `suppliers` | `id PK`, `company_id FK`, `tax_id`, `name`, `email`, `phone`, `address`, `is_active`, `created_at` | — | `backend/app/db/models/catalog.py` |
+| `Product` | `products` | `id PK`, `company_id FK`, `category_id`, `supplier_id`, `sku`, `name`, `unit`, `sale_price`, `cost_price`, `minimum_stock`, `is_active`, `created_at` | — | `backend/app/db/models/catalog.py` |
+| `InventoryMovement` | `inventory_movements` | `id PK`, `company_id FK`, `branch_id`, `product_id`, `user_id`, `movement_type`, `quantity_delta`, `reason`, `source_type`, `source_id`, `reversal_of_id FK`, `created_at` | — | `backend/app/db/models/catalog.py` |
+| `Client` | `clients` | `id PK`, `company_id FK`, `document_number`, `full_name`, `email`, `phone`, `address`, `is_active`, `created_at`, `updated_at` | — | `backend/app/db/models/client.py` |
 | `Company` | `companies` | `id PK`, `legal_name`, `trade_name`, `tax_id`, `status`, `created_at` | `branches → Branch`, `memberships → Membership`, `roles → Role` | `backend/app/db/models/identity.py` |
 | `Branch` | `branches` | `id PK`, `company_id FK`, `code`, `name`, `status`, `created_at` | `membership_links → MembershipBranch` | `backend/app/db/models/identity.py` |
 | `User` | `users` | `id PK`, `email`, `full_name`, `password_hash`, `is_active`, `created_at` | `memberships → Membership` | `backend/app/db/models/identity.py` |
@@ -16,9 +21,76 @@ Generado: **2026-11-28T22:43:31-05:00** · Fuente: clases declarativas SQLAlchem
 | `MembershipRole` | `membership_roles` | `membership_id PK`, `role_id PK`, `company_id` | — | `backend/app/db/models/identity.py` |
 | `RolePermission` | `role_permissions` | `role_id PK FK`, `permission_id PK FK` | — | `backend/app/db/models/identity.py` |
 | `MembershipBranch` | `membership_branches` | `membership_id PK`, `branch_id PK`, `company_id` | — | `backend/app/db/models/identity.py` |
+| `SaleInvoice` | `sale_invoices` | `id PK`, `company_id FK`, `branch_id`, `client_id`, `user_id`, `code`, `idempotency_key`, `subtotal`, `tax_total`, `total`, `status`, `notes`, `created_at`, `updated_at` | — | `backend/app/db/models/transactions.py` |
+| `SaleLine` | `sale_lines` | `id PK`, `company_id`, `invoice_id`, `product_id`, `product_name`, `quantity`, `unit_price`, `line_total` | — | `backend/app/db/models/transactions.py` |
+| `CashSession` | `cash_sessions` | `id PK`, `company_id FK`, `branch_id`, `opened_by`, `closed_by`, `opening_cash`, `counted_cash`, `expected_cash`, `status`, `opened_at`, `closed_at` | — | `backend/app/db/models/transactions.py` |
+| `CashMovement` | `cash_movements` | `id PK`, `company_id FK`, `session_id`, `branch_id`, `user_id`, `movement_type`, `amount`, `method`, `affects_cash`, `description`, `source_type`, `source_id`, `idempotency_key`, `created_at` | — | `backend/app/db/models/transactions.py` |
+| `SalePayment` | `sale_payments` | `id PK`, `company_id FK`, `invoice_id`, `branch_id`, `user_id`, `cash_movement_id`, `amount`, `method`, `idempotency_key`, `created_at` | — | `backend/app/db/models/transactions.py` |
+| `Purchase` | `purchases` | `id PK`, `company_id FK`, `branch_id`, `supplier_id`, `user_id`, `code`, `idempotency_key`, `subtotal`, `total`, `status`, `notes`, `created_at` | — | `backend/app/db/models/transactions.py` |
+| `PurchaseLine` | `purchase_lines` | `id PK`, `company_id`, `purchase_id`, `product_id`, `product_name`, `quantity`, `unit_cost`, `line_total` | — | `backend/app/db/models/transactions.py` |
+| `PurchasePayment` | `purchase_payments` | `id PK`, `company_id FK`, `purchase_id`, `branch_id`, `user_id`, `cash_movement_id`, `amount`, `method`, `idempotency_key`, `created_at` | — | `backend/app/db/models/transactions.py` |
+| `Expense` | `expenses` | `id PK`, `company_id FK`, `branch_id`, `session_id`, `user_id`, `cash_movement_id`, `category`, `description`, `amount`, `payment_method`, `receipt_reference`, `idempotency_key`, `created_at` | — | `backend/app/db/models/transactions.py` |
 
 ```mermaid
 erDiagram
+  PRODUCT_CATEGORIES {
+    uuid id PK
+    uuid company_id FK
+    string name
+    boolean is_active
+    datetime created_at
+  }
+  SUPPLIERS {
+    uuid id PK
+    uuid company_id FK
+    string tax_id
+    string name
+    string email
+    string phone
+    string address
+    boolean is_active
+    datetime created_at
+  }
+  PRODUCTS {
+    uuid id PK
+    uuid company_id FK
+    uuid category_id
+    uuid supplier_id
+    string sku
+    string name
+    string unit
+    decimal sale_price
+    decimal cost_price
+    int minimum_stock
+    boolean is_active
+    datetime created_at
+  }
+  INVENTORY_MOVEMENTS {
+    uuid id PK
+    uuid company_id FK
+    uuid branch_id
+    uuid product_id
+    uuid user_id
+    string movement_type
+    int quantity_delta
+    string reason
+    string source_type
+    uuid source_id
+    uuid reversal_of_id FK
+    datetime created_at
+  }
+  CLIENTS {
+    uuid id PK
+    uuid company_id FK
+    string document_number
+    string full_name
+    string email
+    string phone
+    string address
+    boolean is_active
+    datetime created_at
+    datetime updated_at
+  }
   COMPANIES {
     uuid id PK
     string legal_name
@@ -76,6 +148,124 @@ erDiagram
     uuid membership_id PK
     uuid branch_id PK
     uuid company_id
+  }
+  SALE_INVOICES {
+    uuid id PK
+    uuid company_id FK
+    uuid branch_id
+    uuid client_id
+    uuid user_id
+    string code
+    string idempotency_key
+    decimal subtotal
+    decimal tax_total
+    decimal total
+    string status
+    string notes
+    datetime created_at
+    datetime updated_at
+  }
+  SALE_LINES {
+    uuid id PK
+    uuid company_id
+    uuid invoice_id
+    uuid product_id
+    string product_name
+    int quantity
+    decimal unit_price
+    decimal line_total
+  }
+  CASH_SESSIONS {
+    uuid id PK
+    uuid company_id FK
+    uuid branch_id
+    uuid opened_by
+    uuid closed_by
+    decimal opening_cash
+    decimal counted_cash
+    decimal expected_cash
+    string status
+    datetime opened_at
+    datetime closed_at
+  }
+  CASH_MOVEMENTS {
+    uuid id PK
+    uuid company_id FK
+    uuid session_id
+    uuid branch_id
+    uuid user_id
+    string movement_type
+    decimal amount
+    string method
+    boolean affects_cash
+    string description
+    string source_type
+    uuid source_id
+    string idempotency_key
+    datetime created_at
+  }
+  SALE_PAYMENTS {
+    uuid id PK
+    uuid company_id FK
+    uuid invoice_id
+    uuid branch_id
+    uuid user_id
+    uuid cash_movement_id
+    decimal amount
+    string method
+    string idempotency_key
+    datetime created_at
+  }
+  PURCHASES {
+    uuid id PK
+    uuid company_id FK
+    uuid branch_id
+    uuid supplier_id
+    uuid user_id
+    string code
+    string idempotency_key
+    decimal subtotal
+    decimal total
+    string status
+    string notes
+    datetime created_at
+  }
+  PURCHASE_LINES {
+    uuid id PK
+    uuid company_id
+    uuid purchase_id
+    uuid product_id
+    string product_name
+    int quantity
+    decimal unit_cost
+    decimal line_total
+  }
+  PURCHASE_PAYMENTS {
+    uuid id PK
+    uuid company_id FK
+    uuid purchase_id
+    uuid branch_id
+    uuid user_id
+    uuid cash_movement_id
+    decimal amount
+    string method
+    string idempotency_key
+    datetime created_at
+  }
+  EXPENSES {
+    uuid id PK
+    uuid company_id FK
+    uuid branch_id
+    uuid session_id
+    uuid user_id
+    uuid cash_movement_id
+    string category
+    string description
+    decimal amount
+    string payment_method
+    string receipt_reference
+    string idempotency_key
+    datetime created_at
   }
   COMPANIES ||--o{ BRANCHES : branches
   COMPANIES ||--o{ MEMBERSHIPS : memberships

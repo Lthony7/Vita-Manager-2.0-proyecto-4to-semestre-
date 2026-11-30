@@ -2,70 +2,177 @@
   <div class="home-view">
     <section class="welcome-block">
       <div>
-        <p class="eyebrow">BASE DE LA PLATAFORMA</p>
-        <h1>Una base clara para crecer con tu negocio.</h1>
+        <p class="eyebrow">
+          ESPACIO DE TRABAJO · {{ auth.profile?.company_name }}
+        </p>
+        <h1>La gestión de {{ auth.profile?.company_name }} empieza aquí.</h1>
         <p class="welcome-copy">
-          Vita Manager 2.0 está preparando su plataforma web multiempresa. Esta
-          etapa establece sus cimientos de API, seguridad y datos.
+          Vita Manager reúne las operaciones del comercio en un espacio
+          conectado a tus datos reales.
         </p>
       </div>
-      <div class="welcome-art" aria-hidden="true">
-        <div class="art-ring ring-one"></div>
-        <div class="art-ring ring-two"></div>
-        <div class="art-leaf">v</div>
+      <div class="welcome-brand-art">
+        <img src="/brand/icono_vita.png" alt="" />
       </div>
     </section>
 
     <ReadinessCard />
 
-    <section class="foundation-section" aria-labelledby="foundation-heading">
+    <section class="dashboard-metrics" aria-label="Resumen del comercio">
+      <article>
+        <span>Ventas de hoy</span
+        ><strong>{{ summary ? money(summary.today_sales) : "—" }}</strong>
+      </article>
+      <article>
+        <span>Ventas del mes</span
+        ><strong>{{ summary ? money(summary.month_sales) : "—" }}</strong>
+      </article>
+      <article>
+        <span>Cuentas por cobrar</span
+        ><strong>{{ summary ? money(summary.receivables) : "—" }}</strong>
+      </article>
+      <article>
+        <span>Cuentas por pagar</span
+        ><strong>{{ summary ? money(summary.payables) : "—" }}</strong>
+      </article>
+      <article>
+        <span>Productos con stock bajo</span
+        ><strong>{{ summary?.low_stock_products ?? "—" }}</strong>
+      </article>
+      <article>
+        <span>Clientes activos</span
+        ><strong>{{ summary?.active_clients ?? "—" }}</strong>
+      </article>
+    </section>
+    <p v-if="summaryError" class="client-message is-error" role="status">
+      {{ summaryError }}
+    </p>
+
+    <section class="workspace-section" aria-labelledby="workspace-heading">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">ALCANCE DE ESTA ETAPA</p>
-          <h2 id="foundation-heading">Fundamentos en preparación</h2>
+          <p class="eyebrow">OPERACIÓN COMERCIAL</p>
+          <h2 id="workspace-heading">Tu espacio de trabajo</h2>
         </div>
-        <span class="section-note">Sin módulos comerciales todavía</span>
+        <span class="section-note">Módulos disponibles en esta entrega</span>
       </div>
-
-      <div class="foundation-grid">
-        <article class="foundation-card">
-          <div class="card-symbol symbol-api" aria-hidden="true">↔</div>
-          <h3>API central</h3>
+      <RouterLink class="workspace-card" to="/clientes">
+        <div class="workspace-card-icon" aria-hidden="true">♧</div>
+        <div class="workspace-card-copy">
+          <h3>Clientes</h3>
           <p>
-            Un único servicio valida solicitudes y controla el acceso a los
-            datos.
+            Consulta, busca y mantiene actualizado el directorio de clientes de
+            tu comercio.
           </p>
-          <span class="card-tag">FastAPI</span>
-        </article>
-        <article class="foundation-card">
-          <div class="card-symbol symbol-tenant" aria-hidden="true">⌂</div>
-          <h3>Contexto por comercio</h3>
+        </div>
+        <span class="workspace-card-action"
+          >Abrir módulo <span aria-hidden="true">→</span></span
+        >
+      </RouterLink>
+      <RouterLink class="workspace-card" to="/catalogo">
+        <div class="workspace-card-icon" aria-hidden="true">▦</div>
+        <div class="workspace-card-copy">
+          <h3>Productos, categorías e inventario</h3>
           <p>
-            La empresa y sucursales autorizadas salen de la membresía validada
-            por el servidor.
+            Administra el catálogo, proveedores y movimientos de existencias por
+            sucursal.
           </p>
-          <span class="card-tag">Multiempresa</span>
-        </article>
-        <article class="foundation-card">
-          <div class="card-symbol symbol-security" aria-hidden="true">◇</div>
-          <h3>Seguridad base</h3>
+        </div>
+        <span class="workspace-card-action"
+          >Abrir módulo <span aria-hidden="true">→</span></span
+        >
+      </RouterLink>
+      <RouterLink class="workspace-card" to="/ventas">
+        <div class="workspace-card-icon" aria-hidden="true">＄</div>
+        <div class="workspace-card-copy">
+          <h3>Ventas y facturas</h3>
           <p>
-            Tokens firmados, contraseñas con Argon2 y permisos revisados en
-            backend.
+            Registra ventas con control de existencias, saldos pendientes y
+            pagos.
           </p>
-          <span class="card-tag">Acceso protegido</span>
-        </article>
-      </div>
+        </div>
+        <span class="workspace-card-action"
+          >Abrir módulo <span aria-hidden="true">→</span></span
+        >
+      </RouterLink>
+      <RouterLink class="workspace-card" to="/caja">
+        <div class="workspace-card-icon" aria-hidden="true">▣</div>
+        <div class="workspace-card-copy">
+          <h3>Caja</h3>
+          <p>
+            Abre la caja por sucursal, registra movimientos y realiza el cierre.
+          </p>
+        </div>
+        <span class="workspace-card-action"
+          >Abrir módulo <span aria-hidden="true">→</span></span
+        >
+      </RouterLink>
+      <RouterLink class="workspace-card" to="/compras">
+        <div class="workspace-card-icon" aria-hidden="true">▤</div>
+        <div class="workspace-card-copy">
+          <h3>Compras y proveedores</h3>
+          <p>
+            Registra compras, recibe inventario con trazabilidad y controla los
+            saldos pendientes a proveedores.
+          </p>
+        </div>
+        <span class="workspace-card-action"
+          >Abrir módulo <span aria-hidden="true">→</span></span
+        >
+      </RouterLink>
+      <RouterLink class="workspace-card" to="/gastos">
+        <div class="workspace-card-icon" aria-hidden="true">−</div>
+        <div class="workspace-card-copy">
+          <h3>Gastos</h3>
+          <p>
+            Clasifica egresos por sucursal y deja el comprobante enlazado a la
+            caja.
+          </p>
+        </div>
+        <span class="workspace-card-action"
+          >Abrir módulo <span aria-hidden="true">→</span></span
+        >
+      </RouterLink>
+      <p class="migration-note">
+        La administración de usuarios y roles, las anulaciones con reversa, los
+        reportes ampliados y la suscripción se incorporarán en las siguientes
+        entregas.
+      </p>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted } from "vue";
-
+import { onMounted, ref } from "vue";
+import { RouterLink } from "vue-router";
 import ReadinessCard from "../components/ReadinessCard.vue";
+import { useAuthStore } from "../stores/authStore";
 import { useSystemStore } from "../stores/systemStore";
+import {
+  getDashboardSummary,
+  type DashboardSummary,
+} from "../services/reportsService";
 
+const auth = useAuthStore();
 const system = useSystemStore();
-onMounted(() => void system.refreshReadiness());
+const summary = ref<DashboardSummary | null>(null);
+const summaryError = ref("");
+const money = (value: string) =>
+  new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(
+    Number(value),
+  );
+onMounted(() => {
+  void system.refreshReadiness();
+  if (auth.accessToken)
+    void getDashboardSummary(auth.accessToken)
+      .then((data) => {
+        summary.value = data;
+      })
+      .catch((error: unknown) => {
+        summaryError.value =
+          error instanceof Error
+            ? error.message
+            : "No se pudo cargar el resumen.";
+      });
+});
 </script>

@@ -30,6 +30,16 @@ La aplicación web utiliza la API mediante `/api/v1`. El endpoint `/api/v1/syste
 
 Los servicios están conectados a la rama `main`. Al publicar un cambio de código en esa rama, Render puede construir y desplegar los servicios según la configuración del servicio. Tras cualquier cambio de variables de entorno, confirmar que el nuevo despliegue haya finalizado correctamente.
 
+Los módulos comerciales requieren aplicar las revisiones Alembic `20261130_0002` a `20261130_0006` usando el mismo `DATABASE_URL` de la API, desde un entorno que tenga instaladas las dependencias del backend. Hacerlo antes de abrir las rutas nuevas; el proceso es aditivo y conserva las tablas de identidad existentes:
+
+```powershell
+cd backend
+alembic upgrade head
+alembic current
+```
+
+No abrir los módulos comerciales en producción hasta confirmar que `alembic current` informa `20261130_0006`.
+
 Comprobar:
 
 1. Abrir <https://vita-manager-web.onrender.com/> y confirmar que muestra el acceso.
@@ -37,7 +47,7 @@ Comprobar:
 3. Abrir <https://vita-manager-2-0.onrender.com/api/v1/system/health/live> para revisar liveness.
 4. Abrir <https://vita-manager-2-0.onrender.com/api/v1/system/health/ready> para revisar readiness y conectividad PostgreSQL.
 
-El acceso visual se verificó y readiness devolvió `{"status":"ready","database":"connected"}`. No se verificó el inicio de sesión con credenciales de usuario: hace falta una cuenta válida previamente provisionada. La aplicación todavía es una base funcional de autenticación, no el ERP comercial completo.
+El acceso visual y readiness se verificaron previamente. Esta entrega local añade operaciones comerciales; hace falta aplicar la migración hasta `20261130_0006` y publicar el código en Render antes de que estén disponibles en producción. La administración de usuarios/roles, las anulaciones compensatorias, reportes ampliados y suscripciones siguen pendientes.
 
 ### Crear el primer comercio y sus tres propietarios
 

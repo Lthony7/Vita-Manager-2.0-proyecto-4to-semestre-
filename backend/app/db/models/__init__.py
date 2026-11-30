@@ -1,3 +1,5 @@
+from app.db.models.catalog import InventoryMovement, Product, ProductCategory, Supplier
+from app.db.models.client import Client
 from app.db.models.identity import (
     Branch,
     Company,
@@ -9,9 +11,34 @@ from app.db.models.identity import (
     RolePermission,
     User,
 )
+from app.db.models.transactions import (
+    CashMovement,
+    CashSession,
+    Expense,
+    Purchase,
+    PurchaseLine,
+    PurchasePayment,
+    SaleInvoice,
+    SaleLine,
+    SalePayment,
+)
 
 __all__ = [
     "Branch",
+    "Client",
+    "CashMovement",
+    "CashSession",
+    "Expense",
+    "InventoryMovement",
+    "Product",
+    "ProductCategory",
+    "Purchase",
+    "PurchaseLine",
+    "PurchasePayment",
+    "Supplier",
+    "SaleInvoice",
+    "SaleLine",
+    "SalePayment",
     "Company",
     "Membership",
     "MembershipBranch",

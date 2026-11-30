@@ -1,0 +1,53 @@
+erDiagram
+    COMPANIES ||--o{ SALE_INVOICES : owns
+    BRANCHES ||--o{ SALE_INVOICES : issues
+    CLIENTS ||--o{ SALE_INVOICES : billed_to
+    SALE_INVOICES ||--|{ SALE_LINES : contains
+    SALE_INVOICES ||--o{ SALE_PAYMENTS : receives
+    COMPANIES ||--o{ PURCHASES : owns
+    BRANCHES ||--o{ PURCHASES : receives_at
+    SUPPLIERS ||--o{ PURCHASES : supplies
+    PURCHASES ||--|{ PURCHASE_LINES : contains
+    PURCHASES ||--o{ PURCHASE_PAYMENTS : paid_by
+    BRANCHES ||--o{ CASH_SESSIONS : opens
+    CASH_SESSIONS ||--o{ CASH_MOVEMENTS : records
+    CASH_SESSIONS ||--o{ EXPENSES : classifies
+    CASH_MOVEMENTS ||--o| SALE_PAYMENTS : sale_receipt
+    CASH_MOVEMENTS ||--o| PURCHASE_PAYMENTS : supplier_payment
+    CASH_MOVEMENTS ||--o| EXPENSES : expense_outflow
+    PRODUCTS ||--o{ SALE_LINES : sold_as_snapshot
+    PRODUCTS ||--o{ PURCHASE_LINES : received_as_snapshot
+
+    SALE_INVOICES {
+        uuid id PK
+        uuid company_id FK
+        uuid branch_id FK
+        string code
+        numeric total
+        string status
+    }
+    PURCHASES {
+        uuid id PK
+        uuid company_id FK
+        uuid branch_id FK
+        uuid supplier_id FK
+        string code
+        numeric total
+        string status
+    }
+    CASH_SESSIONS {
+        uuid id PK
+        uuid company_id FK
+        uuid branch_id FK
+        numeric opening_cash
+        numeric counted_cash
+        string status
+    }
+    EXPENSES {
+        uuid id PK
+        uuid company_id FK
+        uuid branch_id FK
+        string category
+        numeric amount
+        string payment_method
+    }

@@ -64,3 +64,25 @@ La conexión directa de FastAPI a Supabase sigue pendiente porque falta configur
 - El generador y el paso `--check` pasaron en el entorno local. El workflow GitHub aún no se ha ejecutado en el repositorio remoto.
 
 **Pendiente académico:** completar institución, asignatura, equipo, tutor, calendario y validación del problema con usuarios. Se identifican como **PENDIENTE DE DEFINIR** en el expediente, sin datos institucionales inventados.
+
+## Entrega funcional 2 — identidad heredada y primeros módulos comerciales
+
+**Estado:** identidad visual recuperada y módulos Clientes, Catálogo, Proveedores, Inventario, Ventas, Facturas/Pagos, Caja, Compras/Cuentas por pagar y Gastos implementados en frontend/API; resumen inicial del dashboard consume datos reales. Las migraciones aditivas están escritas y su aplicación en la base desplegada sigue pendiente.
+
+- Se copiaron el logo y el icono originales a recursos públicos web, sin alterar las imágenes del legado.
+- Se reemplazó la portada técnica vacía por un espacio de trabajo que muestra comercio real, conectividad y acceso al módulo disponible.
+- Clientes: listado paginado con búsqueda, alta, edición, baja lógica, validación, unicidad de identificación por comercio y aislamiento por la membresía autenticada.
+- Categorías y proveedores: alta/listado/edición/baja lógica, validación y aislamiento de empresa.
+- Productos: alta/listado/edición/baja lógica, SKU único por empresa, categoría y proveedor validados en el tenant, importes decimales `NUMERIC(12,2)`.
+- Inventario: kardex firmado por producto, sucursal y operador; API serializa cambios por producto, limita sucursales autorizadas y rechaza salidas que producen stock negativo.
+- La API rechaza acceso a clientes de otro comercio; no recibe `company_id` como autorización.
+- La web incluye catálogo con búsqueda, existencias, alertas de stock mínimo, CRUD, entradas/salidas y consulta del kardex.
+- La web funciona en escritorio/tablet/móvil; la aplicación Flutter sigue fuera de esta fase.
+- Ventas: factura por comercio/sucursal, líneas con snapshots, bloqueo de productos, stock validado y movimiento de salida en transacción; claves de idempotencia.
+- Pagos: abonos parciales, saldo pendiente, enlace de ingreso/egreso a caja y cierre con cálculo de efectivo esperado.
+- Compras: documento por proveedor/sucursal, entrada de inventario en kardex, costo actualizado, pagos parciales e idempotencia.
+- Gastos: categoría, descripción, valor `NUMERIC`, método, referencia de comprobante opcional, vínculo a caja, y reintentos idempotentes.
+- Dashboard: ventas del día/mes, cuentas pendientes, stock bajo y clientes activos calculados en backend desde el tenant y sucursales permitidas.
+- Pruebas a la fecha: 26 aprobadas y 1 omitida (PostgreSQL de integración sin `TEST_DATABASE_URL`); Ruff, mypy, SQL offline Alembic, typecheck, formato y build web pasan.
+- Pendiente de ejecutar `alembic upgrade head` en Render/Supabase; el código nuevo no debe usarse en producción antes de aplicar y verificar las revisiones 0002–0005.
+- Próximas fases: anulaciones compensatorias, administración continua de usuarios/roles, reportes ampliados y planes/suscripciones.

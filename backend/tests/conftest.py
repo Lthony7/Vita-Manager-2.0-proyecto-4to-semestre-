@@ -86,12 +86,25 @@ def identity_data(db_factory: sessionmaker[Session]):
         db.flush()
 
         branch_a = Branch(company_id=company_a.id, code="MAIN", name="Principal")
+        branch_a_hidden = Branch(company_id=company_a.id, code="SECOND", name="Secundaria")
         branch_b = Branch(company_id=company_b.id, code="MAIN", name="Principal")
         membership_a = Membership(company_id=company_a.id, user_id=user.id, status="active")
         membership_b = Membership(company_id=company_b.id, user_id=user.id, status="active")
         role_a = Role(company_id=company_a.id, code="owner", name="Propietario")
+        role_b = Role(company_id=company_b.id, code="owner", name="Propietario")
         permission = Permission(code="company:read", name="Leer comercio")
-        db.add_all([branch_a, branch_b, membership_a, membership_b, role_a, permission])
+        db.add_all(
+            [
+                branch_a,
+                branch_a_hidden,
+                branch_b,
+                membership_a,
+                membership_b,
+                role_a,
+                role_b,
+                permission,
+            ]
+        )
         db.flush()
         db.add_all(
             [
@@ -100,6 +113,9 @@ def identity_data(db_factory: sessionmaker[Session]):
                 ),
                 MembershipRole(
                     membership_id=membership_a.id, role_id=role_a.id, company_id=company_a.id
+                ),
+                MembershipRole(
+                    membership_id=membership_b.id, role_id=role_b.id, company_id=company_b.id
                 ),
                 RolePermission(role_id=role_a.id, permission_id=permission.id),
             ]
@@ -112,4 +128,5 @@ def identity_data(db_factory: sessionmaker[Session]):
             "membership_a": membership_a.id,
             "membership_b": membership_b.id,
             "branch_a": branch_a.id,
+            "branch_a_hidden": branch_a_hidden.id,
         }

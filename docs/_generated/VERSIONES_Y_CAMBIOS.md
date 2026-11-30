@@ -1,15 +1,15 @@
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-11-28T22:43:31-05:00** · Versiones de aplicación: API `0.1.0`, web `0.1.0`. Fuente: manifiestos, migración Alembic y `CHANGELOG.md`.
+Generado: **2026-11-30T10:28:58-05:00** · Versiones de aplicación: API `0.1.0`, web `0.1.0`. Fuente: manifiestos, migración Alembic y `CHANGELOG.md`.
 
-Migraciones detectadas: `20261128_0001` (Crea el fundamento de identidad y aislamiento por empresa.; anterior `None`; archivo `20261128_0001_identity_tenant_foundation.py`).
+Migraciones detectadas: `20261128_0001` (Crea el fundamento de identidad y aislamiento por empresa.; anterior `None`; archivo `20261128_0001_identity_tenant_foundation.py`); `20261130_0002` (Añade clientes asociados al comercio.; anterior `20261128_0001`; archivo `20261130_0002_clients.py`); `20261130_0003` (Añade proveedores, catálogo de productos y kardex por sucursal.; anterior `20261130_0002`; archivo `20261130_0003_catalog_inventory.py`); `20261130_0004` (Añade ventas, facturas, pagos y caja.; anterior `20261130_0003`; archivo `20261130_0004_sales_cash.py`); `20261130_0005` (Añade compras y pagos a proveedores.; anterior `20261130_0004`; archivo `20261130_0005_purchases.py`); `20261130_0006` (Añade registro clasificado de gastos.; anterior `20261130_0005`; archivo `20261130_0006_expenses.py`).
 
 Cambios recientes declarados:
-- Añadidos los fundamentos backend FastAPI, SQLAlchemy 2, Alembic, JWT/Argon2 y contexto multiempresa.
-- Añadida la shell web Vue 3/TypeScript con Router, Pinia y estado de conectividad de API.
-- Añadida configuración inicial PostgreSQL local, pruebas y documentación de arquitectura/API/seguridad/desarrollo.
-- Añadido inicio de sesión web conectado a la API, selección de membresía, perfil tenant y cierre de sesión local.
-- Ajustado el manejador 422 para serializar errores de validación y afinadas relaciones ORM multiempresa.
-- Protegidas las rutas privadas del frontend y añadido feedback visible para errores/espera del acceso.
-- Añadido generador de inventario técnico, estructura, módulos, rutas, modelo de datos, migraciones y resultados verificables.
-- Incorporada documentación técnica/académica organizada, metodología incremental, manuales, guía de exposición y estado real del alcance.
+- Añadidos módulos web de Ventas/Facturas, pagos, caja y Compras/Cuentas por pagar. Las operaciones son tenant/sucursal scoped, monetarias `NUMERIC`, con idempotencia y actualización transaccional del kardex/caja.
+- Añadidas revisiones Alembic `20261130_0004` (ventas/caja) y `20261130_0005` (compras/pagos a proveedor); SQL offline comprobado hasta `head`, pendientes de aplicar en Supabase/Render.
+- Añadidas pantallas de ventas y caja; la pantalla de compras registra recepción, kardex y pagos a proveedor usando el catálogo real.
+- Añadido registro clasificado de gastos con comprobante opcional ligado a caja y endpoint de resumen real del dashboard; revisión Alembic `20261130_0006`.
+- Añadidas pantallas de compras y gastos; el inicio muestra ventas reales, cuentas pendientes, alertas de stock y clientes.
+- Pruebas locales: 26 passed, 1 skipped (PostgreSQL de integración requiere `TEST_DATABASE_URL`); Ruff, mypy, TypeScript, formato, build y generación SQL de migraciones pasan.
+- Recuperados el logo y el icono del legado y añadidos a la web en cabecera/inicio de sesión; el inicio ahora presenta el comercio y los módulos realmente disponibles.
+- Implementado el primer módulo comercial web: Clientes, con búsqueda, alta, edición, baja lógica, validación Pydantic, aislamiento por membresía y unicidad de identificación por comercio.
 <!-- END GENERATED CONTENT -->

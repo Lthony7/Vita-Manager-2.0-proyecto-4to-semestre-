@@ -2,11 +2,11 @@
   <main class="login-page">
     <section class="login-brand-panel" aria-label="Vita Manager">
       <div class="brand-lockup login-brand-lockup">
-        <div class="brand-mark" aria-hidden="true">V</div>
-        <div>
-          <p class="brand-name">vita<span>manager</span></p>
-          <p class="brand-version">PLATAFORMA 2.0</p>
-        </div>
+        <img
+          class="login-brand-logo"
+          src="/brand/logo.png"
+          alt="Vita Manager"
+        />
       </div>
       <div class="login-brand-copy">
         <p class="eyebrow">CONFIGURACIÓN INICIAL</p>

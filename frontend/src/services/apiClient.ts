@@ -6,8 +6,9 @@ export interface ApiErrorBody {
 }
 
 export interface ApiRequestOptions {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   accessToken?: string;
+  headers?: HeadersInit;
   body?: unknown;
 }
 
@@ -31,7 +32,8 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<T> {
-  const headers = new Headers({ Accept: "application/json" });
+  const headers = new Headers(options.headers);
+  headers.set("Accept", "application/json");
   if (options.body !== undefined)
     headers.set("Content-Type", "application/json");
   if (options.accessToken)
@@ -58,6 +60,7 @@ export async function apiRequest<T>(
     );
   }
 
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 

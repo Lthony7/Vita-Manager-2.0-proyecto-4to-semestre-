@@ -2,11 +2,12 @@
   <div class="app-frame">
     <aside class="sidebar" aria-label="Navegación principal">
       <div class="brand-lockup">
-        <div class="brand-mark" aria-hidden="true">V</div>
-        <div>
-          <p class="brand-name">vita<span>manager</span></p>
-          <p class="brand-version">PLATAFORMA 2.0</p>
-        </div>
+        <RouterLink
+          class="brand-home"
+          :to="{ name: 'home' }"
+          aria-label="Vita Manager, inicio"
+          ><img class="brand-logo" src="/brand/logo.png" alt="Vita Manager"
+        /></RouterLink>
       </div>
 
       <p class="nav-caption">ESPACIO DE TRABAJO</p>
@@ -14,6 +15,30 @@
         <RouterLink class="nav-link" to="/" exact-active-class="is-active">
           <span class="nav-icon" aria-hidden="true">⌂</span>
           <span>Inicio</span>
+        </RouterLink>
+        <RouterLink class="nav-link" to="/clientes" active-class="is-active">
+          <span class="nav-icon" aria-hidden="true">♧</span>
+          <span>Clientes</span>
+        </RouterLink>
+        <RouterLink class="nav-link" to="/catalogo" active-class="is-active">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span>Productos e inventario</span>
+        </RouterLink>
+        <RouterLink class="nav-link" to="/ventas" active-class="is-active">
+          <span class="nav-icon" aria-hidden="true">＄</span>
+          <span>Ventas y facturas</span>
+        </RouterLink>
+        <RouterLink class="nav-link" to="/caja" active-class="is-active">
+          <span class="nav-icon" aria-hidden="true">▣</span>
+          <span>Caja</span>
+        </RouterLink>
+        <RouterLink class="nav-link" to="/compras" active-class="is-active">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>Compras y proveedores</span>
+        </RouterLink>
+        <RouterLink class="nav-link" to="/gastos" active-class="is-active">
+          <span class="nav-icon" aria-hidden="true">−</span>
+          <span>Gastos</span>
         </RouterLink>
       </nav>
 
@@ -26,8 +51,22 @@
     <div class="main-column">
       <header class="topbar">
         <div class="breadcrumb">
-          <span>Plataforma</span
-          ><span class="breadcrumb-separator">/</span>Fundamentos
+          <span>Plataforma</span><span class="breadcrumb-separator">/</span
+          >{{
+            $route.name === "clients"
+              ? "Clientes"
+              : $route.name === "catalog"
+                ? "Catálogo e inventario"
+                : $route.name === "sales"
+                  ? "Ventas y facturas"
+                  : $route.name === "cash"
+                    ? "Caja"
+                    : $route.name === "purchases"
+                      ? "Compras y proveedores"
+                      : $route.name === "expenses"
+                        ? "Gastos"
+                        : "Inicio"
+          }}
         </div>
         <div class="topbar-meta">
           <span class="topbar-indicator"></span>

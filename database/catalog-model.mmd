@@ -1,0 +1,48 @@
+erDiagram
+    COMPANIES ||--o{ PRODUCT_CATEGORIES : organiza
+    COMPANIES ||--o{ SUPPLIERS : registra
+    COMPANIES ||--o{ PRODUCTS : administra
+    PRODUCT_CATEGORIES o|--o{ PRODUCTS : clasifica
+    SUPPLIERS o|--o{ PRODUCTS : abastece
+    PRODUCTS ||--o{ INVENTORY_MOVEMENTS : kardex
+    BRANCHES ||--o{ INVENTORY_MOVEMENTS : ubica
+    USERS ||--o{ INVENTORY_MOVEMENTS : registra
+
+    COMPANIES {
+        uuid id PK
+    }
+    PRODUCT_CATEGORIES {
+        uuid id PK
+        uuid company_id FK
+        string name
+        boolean is_active
+    }
+    SUPPLIERS {
+        uuid id PK
+        uuid company_id FK
+        string tax_id
+        string name
+        boolean is_active
+    }
+    PRODUCTS {
+        uuid id PK
+        uuid company_id FK
+        uuid category_id FK
+        uuid supplier_id FK
+        string sku
+        string name
+        numeric sale_price
+        numeric cost_price
+        integer minimum_stock
+    }
+    INVENTORY_MOVEMENTS {
+        uuid id PK
+        uuid company_id FK
+        uuid branch_id FK
+        uuid product_id FK
+        uuid user_id FK
+        string movement_type
+        integer quantity_delta
+        string reason
+        datetime created_at
+    }
