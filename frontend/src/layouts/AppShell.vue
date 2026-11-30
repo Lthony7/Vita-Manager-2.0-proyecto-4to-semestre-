@@ -6,7 +6,10 @@
           class="brand-home"
           :to="{ name: 'home' }"
           aria-label="Vita Manager, inicio"
-          ><img class="brand-logo" src="/brand/logo.png" alt="Vita Manager"
+          ><img
+            class="brand-logo"
+            src="/brand/icono_vita.png"
+            alt="Vita Manager"
         /></RouterLink>
       </div>
 

@@ -1,18 +1,18 @@
 :root {
   font-family: "DM Sans", "Segoe UI", sans-serif;
   color: #182d29;
-  background: #f5f7f6;
+  background: #f0fff0;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   --green-900: #123c32;
-  --green-800: #165644;
-  --green-600: #218466;
-  --green-100: #e8f4ef;
-  --ink: #182d29;
-  --muted: #70817b;
-  --line: #e8eeeb;
-  --surface: #ffffff;
+  --green-800: #137f78;
+  --green-600: #20b2aa;
+  --green-100: #dff5f0;
+  --ink: #1e293b;
+  --muted: #526579;
+  --line: #d8e9e5;
+  --surface: #f5fffa;
 }
 
 * {
@@ -44,14 +44,15 @@ a:focus-visible {
   width: 246px;
   flex-direction: column;
   padding: 28px 18px 20px;
-  color: #dbe9e3;
-  background: var(--green-900);
+  color: #1e293b;
+  background: #e0ffff;
 }
 .brand-lockup {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 11px;
-  padding: 0 8px 43px;
+  padding: 0 0 32px;
 }
 .brand-mark {
   display: grid;
@@ -71,20 +72,26 @@ a:focus-visible {
 }
 .brand-logo {
   display: block;
-  width: 190px;
+  width: 208px;
   max-width: 100%;
-  height: 58px;
-  object-fit: contain;
-  border-radius: 8px;
+  height: 110px;
+  object-fit: cover;
+  object-position: center 48%;
+  border: 1px solid #b9deda;
+  border-radius: 14px;
   background: #fff;
+  box-shadow: 0 8px 20px rgba(19, 63, 67, 0.08);
 }
 .login-brand-logo {
   display: block;
-  width: 210px;
-  height: 68px;
-  object-fit: contain;
-  border-radius: 8px;
+  width: min(100%, 330px);
+  height: 190px;
+  object-fit: cover;
+  object-position: center 48%;
+  border: 1px solid #b9deda;
+  border-radius: 20px;
   background: #fff;
+  box-shadow: 0 16px 36px rgba(19, 63, 67, 0.12);
 }
 .brand-name {
   margin: 0;
@@ -107,7 +114,7 @@ a:focus-visible {
 .nav-caption,
 .eyebrow {
   margin: 0;
-  color: #8ca69b;
+  color: #47635b;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.3px;
@@ -126,14 +133,14 @@ a:focus-visible {
   min-height: 42px;
   padding: 0 12px;
   border-radius: 9px;
-  color: #c4d8ce;
+  color: #334155;
   text-decoration: none;
   font-size: 13px;
 }
 .nav-link:hover,
 .nav-link.is-active {
-  color: white;
-  background: #1e5748;
+  color: #123c32;
+  background: #bcebe5;
 }
 .nav-icon {
   width: 18px;
@@ -147,8 +154,8 @@ a:focus-visible {
   gap: 9px;
   margin-top: auto;
   padding: 15px 10px 0;
-  border-top: 1px solid #315b4f;
-  color: #b4c9c0;
+  border-top: 1px solid #b9deda;
+  color: #526579;
   font-size: 11px;
 }
 .environment-dot,
@@ -156,7 +163,7 @@ a:focus-visible {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #7fd2a6;
+  background: #20b2aa;
 }
 .main-column {
   min-height: 100vh;
@@ -624,43 +631,50 @@ h2 {
   min-height: 100vh;
   flex-direction: column;
   padding: 34px clamp(30px, 6vw, 86px);
-  color: white;
+  color: var(--ink);
   background:
     radial-gradient(
       circle at 82% 72%,
-      rgba(114, 182, 143, 0.3),
-      transparent 30%
+      rgba(32, 178, 170, 0.18),
+      transparent 34%
     ),
-    linear-gradient(145deg, #123c32, #1a5945);
+    linear-gradient(145deg, #f0fff0, #e0ffff);
 }
 .login-brand-lockup {
+  margin-bottom: 26px;
   padding: 0;
+}
+.login-brand-content {
+  width: min(100%, 470px);
+  margin: auto;
 }
 .login-brand-copy {
   max-width: 470px;
-  margin: auto 0;
-  padding: 54px 0;
+  margin: 0;
+  padding: 0;
+  text-align: center;
 }
 .login-brand-copy .eyebrow {
-  color: #a8d3bb;
+  color: #137f78;
 }
 .login-brand-copy h1 {
   margin: 16px 0;
   font-family: Manrope, sans-serif;
   font-size: clamp(34px, 4.3vw, 53px);
+  color: var(--ink);
   letter-spacing: -2px;
   line-height: 1.12;
 }
 .login-brand-copy > p:last-child {
   max-width: 390px;
-  margin: 0;
-  color: #c1d7cb;
+  margin: 0 auto;
+  color: #526579;
   font-size: 14px;
   line-height: 1.7;
 }
 .login-brand-footer {
   margin: 0;
-  color: #a9c4b6;
+  color: #526579;
   font-size: 11px;
 }
 .login-form-panel {
@@ -1311,15 +1325,16 @@ h2 {
     padding: 13px 16px 10px;
   }
   .brand-lockup {
+    justify-content: flex-start;
     padding: 0 2px 12px;
   }
   .brand-logo {
     width: 164px;
-    height: 47px;
+    height: 86px;
   }
   .login-brand-logo {
-    width: 178px;
-    height: 53px;
+    width: min(100%, 230px);
+    height: 132px;
   }
   .brand-mark {
     width: 34px;
@@ -1426,8 +1441,14 @@ h2 {
     min-height: auto;
     padding: 18px 22px 20px;
   }
+  .login-brand-content {
+    width: 100%;
+  }
+  .login-brand-lockup {
+    margin-bottom: 20px;
+  }
   .login-brand-copy {
-    padding: 27px 0 20px;
+    padding: 0 0 4px;
   }
   .login-brand-copy h1 {
     max-width: 470px;
@@ -1437,6 +1458,9 @@ h2 {
   }
   .login-brand-copy > p:last-child {
     font-size: 12px;
+  }
+  .login-brand-copy h1 {
+    margin: 10px auto;
   }
   .login-brand-footer {
     display: none;

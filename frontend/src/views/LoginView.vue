@@ -1,19 +1,22 @@
 <template>
   <main class="login-page">
     <section class="login-brand-panel" aria-label="Vita Manager">
-      <div class="brand-lockup login-brand-lockup">
-        <img
-          class="login-brand-logo"
-          src="/brand/logo.png"
-          alt="Vita Manager"
-        />
-      </div>
-      <div class="login-brand-copy">
-        <p class="eyebrow">GESTIÓN PARA TU COMERCIO</p>
-        <h1>Todo tu negocio, en un espacio seguro.</h1>
-        <p>
-          Ingresa con tu cuenta para continuar al espacio de trabajo autorizado.
-        </p>
+      <div class="login-brand-content">
+        <div class="brand-lockup login-brand-lockup">
+          <img
+            class="login-brand-logo"
+            src="/brand/icono_vita.png"
+            alt="Vita Manager"
+          />
+        </div>
+        <div class="login-brand-copy">
+          <p class="eyebrow">GESTIÓN PARA TU COMERCIO</p>
+          <h1>Todo tu negocio, en un espacio seguro.</h1>
+          <p>
+            Ingresa con tu cuenta para continuar al espacio de trabajo
+            autorizado.
+          </p>
+        </div>
       </div>
       <p class="login-brand-footer">Vita Manager 2.0 · Plataforma comercial</p>
     </section>
