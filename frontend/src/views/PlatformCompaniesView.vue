@@ -16,7 +16,7 @@
       <p>Las cuentas y roles comerciales se crean desde Usuarios y Roles dentro del comercio. Este panel permite asignar propietarios explícitamente.</p>
       <div class="clients-table-wrap"><table class="clients-table"><thead><tr><th>Cuenta</th><th>Roles</th><th>Estado</th><th v-if="manage">Acción</th></tr></thead><tbody><tr v-for="m in selected.memberships" :key="m.id"><td>{{ m.full_name }}<small>{{ m.email }}</small></td><td>{{ selected.roles.filter(r => m.role_ids.includes(r.id)).map(r => r.name).join(', ') }}</td><td>{{ m.status === 'active' ? 'Activa' : 'Suspendida' }}</td><td v-if="manage" class="client-actions"><button @click="openMember(m)">Editar membresía</button></td></tr></tbody></table></div>
     </section>
-    <ActionForm v-if="form" :key="form.key" v-bind="form" :busy="saving" :error="formError" @close="form = null" @save="save" />
+    <ActionForm v-if="form" :key="form.key" :title="form.title" :description="form.description" :fields="form.fields" :initial="form.initial" :busy="saving" :error="formError" @close="form = null" @save="save" />
   </section>
 </template>
 <script setup lang="ts">
