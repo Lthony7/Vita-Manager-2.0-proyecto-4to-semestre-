@@ -3,7 +3,7 @@ import shutil
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from datetime import datetime
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 from Modulo.Facturas import Facturas
 from Modulo.Ventas import Ventas
 from Modulo.Productos import Productos
@@ -19,13 +19,13 @@ class FacturasView(tk.Frame):
         self.rol_actual = rol_actual
         self.usuario_id = usuario_id
 
-        palette = palette or PALETA_VITA
-        self.COL_BG = palette.get("COL_BG", PALETA_VITA["COL_BG"])
-        self.COL_PANEL = palette.get("COL_PANEL", PALETA_VITA["COL_PANEL"])
-        self.COL_CARD = palette.get("COL_CARD", PALETA_VITA["COL_CARD"])
-        self.COL_TEXT = palette.get("COL_TEXT", PALETA_VITA["COL_TEXT"])
-        self.COL_MUTED = palette.get("COL_MUTED", PALETA_VITA["COL_MUTED"])
-        self.COL_BTN = palette.get("COL_BTN", PALETA_VITA.get("COL_BTN", "#6366f1"))
+        palette = palette or PALETA_TRACEFLOW
+        self.COL_BG = palette.get("COL_BG", PALETA_TRACEFLOW["COL_BG"])
+        self.COL_PANEL = palette.get("COL_PANEL", PALETA_TRACEFLOW["COL_PANEL"])
+        self.COL_CARD = palette.get("COL_CARD", PALETA_TRACEFLOW["COL_CARD"])
+        self.COL_TEXT = palette.get("COL_TEXT", PALETA_TRACEFLOW["COL_TEXT"])
+        self.COL_MUTED = palette.get("COL_MUTED", PALETA_TRACEFLOW["COL_MUTED"])
+        self.COL_BTN = palette.get("COL_BTN", PALETA_TRACEFLOW.get("COL_BTN", "#6366f1"))
 
         self.modelo_facturas = Facturas()
         self.modelo_ventas = Ventas()

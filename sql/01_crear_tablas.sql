@@ -1,5 +1,5 @@
 -- ============================================================
--- VITA MANAGER - Script de creación de tablas (PostgreSQL)
+-- TraceFlow - Script de creación de tablas (PostgreSQL)
 -- Esquema: vita_manager_bd
 -- Ejecutar: CREATE DATABASE vita_manager; luego \i sql/01_crear_tablas.sql
 -- ============================================================

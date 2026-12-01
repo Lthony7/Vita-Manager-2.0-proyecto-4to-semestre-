@@ -1,5 +1,5 @@
 -- ============================================================
--- VITA MANAGER - Datos de demostración: usuario iniciales
+-- TraceFlow - Datos de demostración: usuario iniciales
 -- Ejecutar después de 01_crear_tablas.sql. Esquema: vita_manager_bd
 -- ============================================================
 

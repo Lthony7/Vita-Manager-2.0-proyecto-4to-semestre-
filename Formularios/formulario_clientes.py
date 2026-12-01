@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from datetime import date, timedelta
 from Util.Exportaciones import exportar_a_pdf, exportar_a_excel
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 from Modulo.Clientes import Clientes
 from Modulo.Reportes import Reportes
 
@@ -14,7 +14,7 @@ class ClientesView(tk.Frame):
         self.rol_actual = rol_actual
 
         # Configuración de Paleta
-        p = palette or PALETA_VITA
+        p = palette or PALETA_TRACEFLOW
         self.COL_BG = p.get("COL_BG", "#f3f4f6")
         self.COL_PANEL = p.get("COL_PANEL", "#ffffff")
         self.COL_CARD = p.get("COL_CARD", "#ffffff")

@@ -1,8 +1,8 @@
-# Arquitectura inicial de TraceFlow (antes Vita Manager 2.0)
+# Arquitectura inicial de TraceFlow
 
 ## Objetivo y límites
 
-Monolito modular: Vue web consume FastAPI; FastAPI es el único cliente de PostgreSQL. El repositorio heredado de Tkinter queda en la raíz sin reescritura. Flutter es posterior. No se integra VITA INTELLIGENCE ni ningún servicio de IA. Esta entrega no contiene módulos comerciales.
+Monolito modular: Vue web consume FastAPI; FastAPI es el único cliente de PostgreSQL. El repositorio heredado de Tkinter queda en la raíz sin reescritura. Flutter es posterior. No se integra inteligencia artificial ni ningún servicio de IA. Esta entrega no contiene módulos comerciales.
 
 ## Componentes
 

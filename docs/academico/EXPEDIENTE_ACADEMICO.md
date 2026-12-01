@@ -1,4 +1,4 @@
-# Expediente académico — TraceFlow (antes VITA MANAGER 2.0)
+# Expediente académico — TraceFlow
 
 > Documento de apoyo para tutores. Los campos dependientes del contexto institucional o de una investigación de campo están marcados **PENDIENTE DE DEFINIR**; las capacidades del producto se contrastan con el repositorio actual.
 
@@ -34,7 +34,7 @@ Desarrollar progresivamente TraceFlow como plataforma web multiempresa para gest
 
 Alcance objetivo: identidad y usuarios, empresas/sucursales, permisos, terceros, catálogo, inventario, compras, ventas, facturas/pagos, caja, gastos, cuentas, reportes, dashboard y suscripciones sin pasarela automática.
 
-Estado del código en la entrega revisada: fundamentos backend/frontend, modelos base de identidad, migración inicial, API de autenticación y pantalla web de acceso; las funciones comerciales y gestión de usuarios/empresas no están implementadas. PostgreSQL real y despliegue no han sido comprobados. Flutter y VITA INTELLIGENCE quedan fuera de alcance.
+Estado del código en la entrega revisada: fundamentos backend/frontend, modelos base de identidad, migración inicial, API de autenticación y pantalla web de acceso; las funciones comerciales y gestión de usuarios/empresas no están implementadas. PostgreSQL real y despliegue no han sido comprobados. Flutter y inteligencia artificial quedan fuera de alcance.
 
 ## Metodología
 

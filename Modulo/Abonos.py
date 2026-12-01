@@ -269,7 +269,7 @@ def generar_comprobante_abono(abono_id, ruta):
             datos["fecha"])
 
         story = [
-            Paragraph("VITA MANAGER - COMPROBANTE DE ABONO", title_style),
+            Paragraph("TraceFlow - COMPROBANTE DE ABONO", title_style),
             Spacer(1, 1 * cm),
             Paragraph(f"<b>Número de Abono:</b> {datos['codigo']}"),
             Paragraph(f"<b>Fecha:</b> {f_txt}"),

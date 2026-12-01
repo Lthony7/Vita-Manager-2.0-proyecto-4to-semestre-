@@ -95,7 +95,7 @@
         </div>
         <div class="topbar-meta">
           <span class="topbar-indicator"></span>
-          <span class="tenant-label">{{ auth.profile?.company_name }}</span>
+          <span class="tenant-label">TraceFlow</span>
           <span class="topbar-divider">·</span>
           <span class="user-label">{{ auth.profile?.full_name }}</span>
           <button class="signout-button" type="button" @click="signOut">

@@ -1,4 +1,4 @@
-# Informe de auditoría técnica — Vita Manager 2.0
+# Informe de auditoría técnica — TraceFlow
 
 **Fecha de inspección:** 2026-11-28  
 **Alcance:** revisión estática del repositorio local, documentación, dependencias declaradas y scripts SQL. No se alteró ni consultó la base de datos. No se ejecutó la aplicación ni una suite de pruebas.
@@ -7,7 +7,7 @@
 
 El repositorio contiene una aplicación académica de escritorio en Python/Tkinter con PostgreSQL y SQL directo mediante `psycopg2`. Hay flujos implementados para usuarios, clientes, productos, ventas/facturas, caja, abonos, reportes y configuración; la existencia del código no acredita que estén terminados o funcionen en una instalación limpia. No se encontró API, frontend web, backend modular, cliente móvil, ORM, migraciones versionadas ni soporte multiempresa/sucursal.
 
-La arquitectura SaaS objetivo requiere construir una nueva plataforma Vue 3 + TypeScript → FastAPI → PostgreSQL, y migrar de forma controlada los datos y reglas de negocio útiles. La aplicación Tkinter se reemplaza; Flutter se deja para una etapa posterior. VITA INTELLIGENCE y cualquier integración de IA quedan fuera del alcance.
+La arquitectura SaaS objetivo requiere construir una nueva plataforma Vue 3 + TypeScript → FastAPI → PostgreSQL, y migrar de forma controlada los datos y reglas de negocio útiles. La aplicación Tkinter se reemplaza; Flutter se deja para una etapa posterior. inteligencia artificial y cualquier integración de IA quedan fuera del alcance.
 
 Antes de cualquier uso con datos reales deben resolverse, como mínimo, credenciales publicadas, contraseñas en texto plano, falta de aislamiento multiempresa y consistencia transaccional de pagos/ventas/inventario. La estructura y flujos de la aplicación heredada son una referencia funcional, no una base segura para exposición a internet.
 

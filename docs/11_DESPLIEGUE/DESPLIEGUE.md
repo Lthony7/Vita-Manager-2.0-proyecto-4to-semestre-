@@ -2,7 +2,7 @@
 
 ## Estado
 
-La migración inicial `20261128_0001` está aplicada y verificada en Supabase producción. El servicio Render `Vita-Manager-2.0` ya está enlazado al repositorio correcto, rama `main`. Su primer deploy falló porque el build instaló el `requirements.txt` heredado y el comando `uvicorn` no quedó disponible. La configuración del servicio no se ha cambiado; falta publicar el backend web y configurar `DATABASE_URL` en Render.
+La migración inicial `20261128_0001` está aplicada y verificada en Supabase producción. El servicio backend de Render ya está enlazado al repositorio correcto, rama `main`. Su primer deploy falló porque el build instaló el `requirements.txt` heredado y el comando `uvicorn` no quedó disponible. La configuración del servicio no se ha cambiado; falta publicar el backend web y configurar `DATABASE_URL` en Render.
 
 La publicación local `7744059` no llegó a GitHub: la revisión automática rechazó el push porque el cambio amplio puede contener credenciales heredadas. No repetir el push sin resolver ese riesgo.
 
@@ -27,7 +27,7 @@ Variables requeridas en el entorno del servicio:
 - `DATABASE_URL`: cadena de conexión PostgreSQL de Supabase; guardar como secreto en Render.
 - `JWT_SECRET_KEY`: valor aleatorio único de al menos 32 caracteres; guardar como secreto en Render y no reutilizar el secreto local.
 - `JWT_ALGORITHM=HS256`
-- `JWT_ISSUER=vita-manager-api`
+- `JWT_ISSUER=traceflow-api`
 - `ACCESS_TOKEN_EXPIRE_MINUTES=15`
 - `CORS_ORIGINS`: arreglo JSON con el origen exacto de la web desplegada, por ejemplo `["https://<sitio>.onrender.com"]`.
 

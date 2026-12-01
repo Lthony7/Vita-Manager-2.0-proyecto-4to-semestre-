@@ -1,6 +1,6 @@
 # TraceFlow
 
-TraceFlow es el nuevo nombre e identidad visual de Vita Manager 2.0. El proyecto conserva el sistema heredado y evoluciona su plataforma web usando el logotipo SVG oficial y una paleta centralizada en `frontend/src/styles.css`.
+TraceFlow es una plataforma SaaS de gestión comercial. El sistema de escritorio heredado se conserva como referencia; la aplicación web usa el logotipo SVG oficial y una paleta centralizada en `frontend/src/styles.css`.
 
 Fundamentos de una plataforma SaaS para pequeños comercios. El legado Tkinter permanece en la raíz; el trabajo nuevo vive en `backend/`, `frontend/`, `database/`, `docs/`, `scripts/` e `infrastructure/`.
 
@@ -19,7 +19,7 @@ La API incluye autenticación por membresía y contexto tenant derivado en servi
 
 ## Despliegue público
 
-- Aplicación web: [vita-manager-web.onrender.com](https://vita-manager-web.onrender.com)
+- Aplicación web: [Abrir TraceFlow](https://vita-manager-web.onrender.com)
 - API: [vita-manager-2-0.onrender.com](https://vita-manager-2-0.onrender.com)
 - Verificación de API y base de datos: [/api/v1/system/health/ready](https://vita-manager-2-0.onrender.com/api/v1/system/health/ready)
 - Configuración, variables y publicación: [Guía de despliegue Render](docs/deployment/RENDER.md).

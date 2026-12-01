@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     jwt_secret_key: SecretStr | None = None
     initial_admin_setup_key: SecretStr | None = None
     jwt_algorithm: str = "HS256"
-    jwt_issuer: str = "vita-manager-api"
+    jwt_issuer: str = "traceflow-api"
     access_token_expire_minutes: int = 15
     cors_origins: list[str] = Field(default_factory=list)
 

@@ -14,7 +14,7 @@ def crear_respaldo(ruta):
     Crea un respaldo completo de la base de datos en un archivo SQL.
 
     :param ruta: Ruta al archivo .sql donde guardar el respaldo, o directorio
-                 (en ese caso se crea un archivo respaldo_vita_YYYYMMDD_HHMMSS.sql).
+                 (en ese caso se crea un archivo respaldo_traceflow_YYYYMMDD_HHMMSS.sql).
     :return: (True, ruta_archivo) si OK, (False, mensaje_error) si falla.
     """
     params = ConexionDB.obtener_parametros()
@@ -23,7 +23,7 @@ def crear_respaldo(ruta):
 
     ruta = os.path.abspath(ruta)
     if os.path.isdir(ruta) or (not ruta.lower().endswith(".sql") and not os.path.splitext(ruta)[1]):
-        nombre = f"respaldo_vita_{datetime.now().strftime('%Y%m%d_%H%M%S')}.sql"
+        nombre = f"respaldo_traceflow_{datetime.now().strftime('%Y%m%d_%H%M%S')}.sql"
         ruta_archivo = os.path.join(ruta, nombre)
     else:
         ruta_archivo = ruta

@@ -1,4 +1,4 @@
-# Scripts SQL - VITA MANAGER
+# Scripts SQL - TraceFlow
 
 ## Esquema de datos: vita_manager_bd
 

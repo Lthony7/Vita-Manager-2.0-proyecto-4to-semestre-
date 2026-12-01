@@ -2,7 +2,7 @@
 
 ## Alcance de las revisiones Alembic
 
-Las revisiones `20261128_0001` a `20261130_0005` crean identidad, clientes, catálogo, inventario, ventas, caja y compras. Ninguna altera ni importa el esquema `vita_manager_bd` del proyecto heredado.
+Las revisiones `20261128_0001` a `20261130_0008` crean identidad, clientes, catálogo, inventario, ventas, caja, compras y ajustes de identidad comercial. Ninguna altera ni importa el esquema `vita_manager_bd` del proyecto heredado.
 
 | Tabla | Propósito | Clave de aislamiento |
 |---|---|---|
@@ -54,7 +54,7 @@ Revisar cada migración generada manualmente. No ejecutar contra base heredada. 
 
 ## Sincronización con Supabase
 
-- Proyecto Supabase enlazado: `qtmgztvzczenzzwfdyge` (`vita_manager 2.0`, producción).
+- Proyecto Supabase enlazado: `qtmgztvzczenzzwfdyge` (`TraceFlow`, producción).
 - El 28-11-2026 se aplicó la revisión `20261128_0001` al esquema `public`. Las revisiones `20261130_0002` a `20261130_0005` están versionadas localmente; deben aplicarse en orden en despliegues existentes para habilitar operaciones comerciales.
 - Alembic sigue siendo la fuente de verdad. La revisión quedó registrada en `public.alembic_version`; las siguientes migraciones deben agregarse en `backend/app/db/migrations/versions/` y aplicarse en orden.
 - La CLI de Supabase no reemplaza la variable `DATABASE_URL` de FastAPI. La contraseña de PostgreSQL no se almacena en este repositorio ni se copió a `backend/.env`.

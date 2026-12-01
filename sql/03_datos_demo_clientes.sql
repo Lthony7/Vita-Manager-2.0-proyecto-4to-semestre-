@@ -1,5 +1,5 @@
 -- ============================================================
--- VITA MANAGER - Datos de demostración: 30 cliente ficticios
+-- TraceFlow - Datos de demostración: 30 cliente ficticios
 -- Ejecutar después de migracion_clientes_telefono_direccion.sql. Esquema: vita_manager_bd
 -- ============================================================
 

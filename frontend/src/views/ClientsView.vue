@@ -131,8 +131,7 @@
         <p class="eyebrow">DIRECTORIO DEL COMERCIO</p>
         <h2>{{ editing ? "Editar cliente" : "Nuevo cliente" }}</h2>
         <p class="modal-description">
-          Los datos se guardan de forma privada para
-          {{ auth.profile?.company_name }}.
+          Los datos de tus clientes se guardan de forma privada en TraceFlow.
         </p>
         <label class="client-field"
           >Nombre completo<input

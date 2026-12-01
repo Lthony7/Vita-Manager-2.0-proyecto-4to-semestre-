@@ -99,7 +99,7 @@ def exportar_a_excel(columnas, filas, ruta, titulo=None):
         ws = wb.active
         ws.title = "Reporte"[:31]
 
-        # Colores corporativos VITA MANAGER
+        # Colores corporativos TraceFlow
         COLOR_HEADER = "1E3A5F"      # Azul oscuro
         COLOR_HEADER_TEXT = "FFFFFF"
         COLOR_ALT_ROW = "F8FAFC"      # Gris muy claro
@@ -203,7 +203,7 @@ def exportar_reporte_diario_excel(datos, observaciones, ruta, nombre_vendedor=""
 
         # Título
         ws.merge_cells(start_row=1, start_column=1, end_row=1, end_column=4)
-        ws.cell(row=1, column=1, value="REPORTE DIARIO - VITA MANAGER")
+        ws.cell(row=1, column=1, value="REPORTE DIARIO - TraceFlow")
         ws.cell(row=1, column=1).font = titulo_font
         fila = 2
 

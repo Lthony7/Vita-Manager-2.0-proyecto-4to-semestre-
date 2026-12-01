@@ -1,4 +1,4 @@
-# Diagramas Mermaid - VITA MANAGER
+# Diagramas Mermaid - TraceFlow
 
 Estos archivos contienen diagramas en sintaxis **Mermaid** que puedes visualizar en:
 

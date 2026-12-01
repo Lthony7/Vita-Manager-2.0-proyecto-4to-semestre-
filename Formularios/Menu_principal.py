@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 import importlib
 import Util.generico as utl
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 from Modulo.Reportes import Reportes
 
 try:
@@ -29,13 +29,13 @@ class MainMenu(tk.Toplevel):
 
         self.ANCHO = 1100
         self.ALTO = 650
-        self.title("VITA MANAGER - Sistema de Gestión")
+        self.title("TraceFlow - Sistema de Gestión")
         self.minsize(800, 500)
         self.geometry(f"{self.ANCHO}x{self.ALTO}")
         self.resizable(True, True)
 
         # 🎨 Paleta
-        p = PALETA_VITA
+        p = PALETA_TRACEFLOW
         self.COL_BG = p.get("COL_BG", "#fdf2f8")
         self.COL_PANEL = p.get("COL_PANEL", "#fce7f3")
         self.COL_HEADER = p.get("COL_HEADER", "#5eead4")
@@ -168,7 +168,7 @@ class MainMenu(tk.Toplevel):
     def _build_header(self):
         self.header.grid_columnconfigure(0, weight=1)
 
-        ttk.Label(self.header, text="VITA MANAGER", style="Title.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Label(self.header, text="TraceFlow", style="Title.TLabel").grid(row=0, column=0, sticky="w")
         ttk.Label(self.header,
                   text=f"Usuario: {self.usuario}  |  Rol: {self.rol.capitalize()}",
                   style="Info.TLabel").grid(row=1, column=0, sticky="w")
@@ -195,7 +195,7 @@ class MainMenu(tk.Toplevel):
         if hasattr(self, "_toggle_btn") and self._toggle_btn.winfo_exists():
             self._toggle_btn.config(text="▶" if self.sidebar_colapsado else "◀")
         if hasattr(self, "_sidebar_foot") and self._sidebar_foot.winfo_exists():
-            self._sidebar_foot.config(text="VITA" if self.sidebar_colapsado else "© VITA MANAGER | v1.0")
+            self._sidebar_foot.config(text="TF" if self.sidebar_colapsado else "© TraceFlow | v1.0")
         for entry in getattr(self, "_menu_buttons_data", []):
             btn, full_text, short_text = entry
             if btn.winfo_exists():
@@ -229,18 +229,7 @@ class MainMenu(tk.Toplevel):
             cursor="hand2", padx=6, pady=4, bd=0, highlightthickness=0
         )
         self._toggle_btn.pack(side="left")
-        # Icono VITA (se oculta al retraer)
-        self._logo_icon = None
         self._logo_label = None
-        icon_path = os.path.join("Imagenes", "icono_vita.png")
-        if PIL_AVAILABLE and os.path.isfile(icon_path):
-            try:
-                img = Image.open(icon_path).resize((32, 32), Image.Resampling.LANCZOS)
-                self._logo_icon = ImageTk.PhotoImage(img)
-                self._logo_label = tk.Label(logo_frame, image=self._logo_icon, bg=self.COL_SIDEBAR)
-                self._logo_label.pack(side="left", padx=(0, 6))
-            except Exception:
-                pass
         self._menu_label = tk.Label(
             logo_frame,
             text="Menú Principal",
@@ -277,7 +266,7 @@ class MainMenu(tk.Toplevel):
         foot_frame.grid_columnconfigure(0, weight=1)
         self._sidebar_foot = tk.Label(
             foot_frame,
-            text="© VITA MANAGER | v1.0",
+            text="© TraceFlow | v1.0",
             bg=self.COL_SIDEBAR,
             fg=self.COL_MUTED,
             font=("Segoe UI", 9)

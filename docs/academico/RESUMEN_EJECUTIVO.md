@@ -1,6 +1,6 @@
 # Resumen ejecutivo
 
-TraceFlow (antes VITA MANAGER 2.0) es la evolución web multiempresa de un sistema de escritorio de gestión comercial. La propuesta técnica reemplaza una interfaz Tkinter con acceso directo a PostgreSQL por un frontend Vue 3/TypeScript y una API FastAPI conectada a PostgreSQL. El backend mantiene las reglas y deriva la empresa activa de la membresía autenticada.
+TraceFlow es la evolución web multiempresa de un sistema de escritorio de gestión comercial. La propuesta técnica reemplaza una interfaz Tkinter con acceso directo a PostgreSQL por un frontend Vue 3/TypeScript y una API FastAPI conectada a PostgreSQL. El backend mantiene las reglas y deriva la empresa activa de la membresía autenticada.
 
 La revisión del repositorio dio lugar a una auditoría del legado y a una nueva estructura técnica. La primera entrega funcional incluye hash/verificación Argon2id, autenticación JWT, selección de membresía, lectura del contexto tenant y formulario web de acceso. Los modelos iniciales cubren identidad, empresas, sucursales, roles y permisos.
 

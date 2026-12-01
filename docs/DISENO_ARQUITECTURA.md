@@ -1,9 +1,9 @@
-# Diseño de Arquitectura - VITA MANAGER
+# Diseño de Arquitectura - TraceFlow
 
 > **Diseño de la versión de escritorio legado.** La arquitectura objetivo vigente está en [docs/04_ARQUITECTURA/ARQUITECTURA.md](04_ARQUITECTURA/ARQUITECTURA.md).
 
-**Proyecto:** VITA MANAGER - Sistema de Gestión  
-**Versión:** 1.0  
+**Proyecto:** TraceFlow - Sistema de Gestión
+**Versión:** 1.0
 **Fecha:** Febrero 2026
 
 ---
@@ -11,7 +11,7 @@
 ## 1. Estructura de archivos del proyecto
 
 ```
-Proyecto_Vita_Manager/
+Proyecto_TraceFlow/
 ├── main.py                 # Punto de entrada: lanza FormLoginDesigner
 ├── requirements.txt        # Dependencias Python (psycopg2, Pillow, reportlab, matplotlib)
 ├── config.json             # Configuración de aplicación (umbral stock bajo, etc.)
@@ -42,7 +42,7 @@ Proyecto_Vita_Manager/
 │   └── formulario_config.py     # ConfigView
 │
 ├── Util/                   # Utilidades transversales
-│   ├── paleta.py           # PALETA_VITA: colores de la interfaz
+│   ├── paleta.py           # PALETA_TRACEFLOW: colores de la interfaz
 │   ├── generico.py         # leer_imagen, centrar_ventana, etc.
 │   ├── config_app.py       # cargar/guardar config.json, umbral stock
 │   └── Validaciones.py     # Reglas de validación reutilizables
@@ -54,13 +54,9 @@ Proyecto_Vita_Manager/
 │   ├── 03_datos_demo_clientes.sql
 │   └── 04_datos_demo_usuarios.sql
 │
-├── Imagenes/               # Recursos estáticos
-│   ├── logo.png
-│   └── icono_vita.png
-│
 └── docs/                   # Documentación
     ├── DISENO_ARQUITECTURA.md
-    ├── SRS_VITA_MANAGER_ISO29148.md
+    ├── SRS_TRACEFLOW_ISO29148.md
     └── diagramas/           # Diagramas Mermaid
 ```
 

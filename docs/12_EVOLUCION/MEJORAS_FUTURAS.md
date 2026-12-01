@@ -30,4 +30,4 @@ Los módulos se desarrollan por entregas con modelo, migración, esquema, regla,
 
 ## Fuera de alcance presente
 
-VITA INTELLIGENCE, motores predictivos, API de inteligencia artificial, aplicación Android/Flutter y pasarelas/cobros automáticos no se implementan en esta etapa. Las suscripciones iniciales no deberán procesar pagos automáticos.
+inteligencia artificial, motores predictivos, API de inteligencia artificial, aplicación Android/Flutter y pasarelas/cobros automáticos no se implementan en esta etapa. Las suscripciones iniciales no deberán procesar pagos automáticos.

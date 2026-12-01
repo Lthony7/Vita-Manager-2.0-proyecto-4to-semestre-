@@ -1,4 +1,4 @@
-# Scripts exactos usados en el proyecto VITA MANAGER
+# Scripts exactos usados en el proyecto TraceFlow
 
 Estos son los scripts SQL que se usan en el proyecto. **No se ejecutan desde Python**: se ejecutan manualmente con `psql` (o pgAdmin/DBeaver) según el README en `sql/README.md`.
 
@@ -25,7 +25,7 @@ Estos son los scripts SQL que se usan en el proyecto. **No se ejecutan desde Pyt
 
 ```sql
 -- ============================================================
--- VITA MANAGER - Script de creación de tablas (PostgreSQL)
+-- TraceFlow - Script de creación de tablas (PostgreSQL)
 -- Ejecutar en una base de datos vacía (ej: vita_manager).
 -- Orden: crear BD con CREATE DATABASE vita_manager; luego \i sql/01_crear_tablas.sql
 -- ============================================================
@@ -175,7 +175,7 @@ CREATE INDEX IF NOT EXISTS idx_facturas_vendedor_id ON facturas(vendedor_id);
 
 ```sql
 -- ============================================================
--- VITA MANAGER - Datos de demostración: usuarios iniciales
+-- TraceFlow - Datos de demostración: usuarios iniciales
 -- Ejecutar después de 01_crear_tablas.sql
 -- Contraseñas en texto plano solo para demo; en producción usar hash (ej. bcrypt).
 -- ============================================================
@@ -192,7 +192,7 @@ INSERT INTO usuarios (username, password, rol, nombres, apellidos) VALUES
 
 ```sql
 -- ============================================================
--- VITA MANAGER - Datos de demostración: 50 productos lácteos
+-- TraceFlow - Datos de demostración: 50 productos lácteos
 -- Nombres y precios orientativos (Ecuador, USD). Ejecutar después de 01_crear_tablas.sql
 -- ============================================================
 
@@ -255,7 +255,7 @@ INSERT INTO productos (marca, stock, precio) VALUES
 
 ```sql
 -- ============================================================
--- VITA MANAGER - Datos de demostración: 30 clientes ficticios
+-- TraceFlow - Datos de demostración: 30 clientes ficticios
 -- Provincia de Santa Elena (Ecuador). Ejecutar después de migracion_clientes_telefono_direccion.sql
 -- ============================================================
 

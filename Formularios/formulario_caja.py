@@ -5,7 +5,7 @@ Control de apertura/cierre diario, movimientos (ingresos/egresos) e historial.
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import date, datetime
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 from Modulo.Caja import Caja
 
 
@@ -28,7 +28,7 @@ class CajaView(tk.Frame):
         self.id_usuario = id_usuario if id_usuario is not None else (usuario_id if usuario_id is not None else 1)
         self.rol_actual = rol_actual
 
-        palette = palette or PALETA_VITA
+        palette = palette or PALETA_TRACEFLOW
         self.COL_BG = palette.get("COL_BG", "#f0fdf4")
         self.COL_CARD = palette.get("COL_CARD", "#ffffff")
         self.COL_PANEL = palette.get("COL_PANEL", "#ecfdf5")

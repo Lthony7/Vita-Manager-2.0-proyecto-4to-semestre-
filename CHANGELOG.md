@@ -6,6 +6,8 @@ Los cambios relevantes se registran por fecha. No implica que el sistema heredad
 
 ### Plataforma
 
+- Reemplazadas las marcas visibles y referencias documentales por TraceFlow, renombrados los paquetes de aplicación y retirados los logos antiguos del frontend; la migración Alembic `20261130_0008` actualiza el comercio inicial sin RUC.
+- El inicio, la barra superior, el acceso, clientes, la aplicación de escritorio heredada y los comprobantes usan TraceFlow; los nombres de dominios Render y el esquema PostgreSQL heredado se conservan para no romper enlaces ni datos.
 - Eliminados el fondo blanco, borde y sombra del contenedor del logo TraceFlow para integrarlo con las superficies; la barra lateral ahora usa un fondo claro para conservar el contraste del logotipo transparente.
 - Renovada la identidad web como TraceFlow: logotipo SVG aportado, nombre en acceso, alta, navegación, inicio, título y favicon; paleta azul marino/azul/turquesa centralizada en tokens `--tf-*` y documentada para futuras vistas.
 

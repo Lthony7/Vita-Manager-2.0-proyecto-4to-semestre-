@@ -1,5 +1,5 @@
 -- ============================================================
--- VITA MANAGER - Datos de demostración: 50 producto lácteos
+-- TraceFlow - Datos de demostración: 50 producto lácteos
 -- Ejecutar después de 01_crear_tablas.sql. Esquema: vita_manager_bd
 -- ============================================================
 

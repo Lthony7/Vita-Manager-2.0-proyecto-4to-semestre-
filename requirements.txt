@@ -1,4 +1,4 @@
-# VITA MANAGER - Dependencias del proyecto
+# TraceFlow - Dependencias del proyecto
 # Python 3.10+
 
 # Base de datos PostgreSQL

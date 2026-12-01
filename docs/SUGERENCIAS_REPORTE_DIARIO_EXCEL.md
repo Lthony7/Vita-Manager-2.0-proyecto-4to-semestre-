@@ -1,10 +1,10 @@
-# Sugerencias: Implementar Reporte Diario (Excel) en Vita Manager
+# Sugerencias: Implementar Reporte Diario (Excel) en TraceFlow
 
-## Análisis del Excel `reportes Proyecto_vita_manager.xlsx`
+## Análisis del Excel `archivo de reportes original`
 
 El archivo contiene una hoja **"Jere"** con ~2840 filas y 32 columnas. La estructura se repite por **bloques diarios** (~11 filas por día):
 
-| Fila | Contenido | Equivalente en Vita Manager |
+| Fila | Contenido | Equivalente en TraceFlow |
 |------|-----------|-----------------------------|
 | 1 | Fecha, monto inicial, monto cierre | **Caja** (fecha, caja_inicial, caja_final) |
 | 2-3 | Precios / cantidades | Productos o ventas |
@@ -24,7 +24,7 @@ El archivo contiene una hoja **"Jere"** con ~2840 filas y 32 columnas. La estruc
 
 ### Fase 1: Reporte Diario de Caja (prioridad alta)
 
-**Objetivo:** Generar un reporte diario que reemplace el Excel manual, usando datos de Vita Manager.
+**Objetivo:** Generar un reporte diario que reemplace el Excel manual, usando datos de TraceFlow.
 
 **Archivos a crear/modificar:**
 - `Modulo/Reportes.py` → método `reporte_diario_caja(fecha)`
@@ -61,7 +61,7 @@ El archivo contiene una hoja **"Jere"** con ~2840 filas y 32 columnas. La estruc
 
 **Objetivo:** Desglose de ventas por producto o categoría (lit, med, cuart, etc.).
 
-**Consideración:** El Excel usa categorías fijas (lit, med, cuart...). En Vita Manager los productos tienen `marca`. Opciones:
+**Consideración:** El Excel usa categorías fijas (lit, med, cuart...). En TraceFlow los productos tienen `marca`. Opciones:
 - **A)** Crear campo `categoria` en `producto` y mapear (lit, med, cuart, etc.)
 - **B)** Usar `marca` como categoría y agrupar ventas por marca
 - **C)** Mantener solo "Top Productos" actual y añadir filtro por rango de fechas

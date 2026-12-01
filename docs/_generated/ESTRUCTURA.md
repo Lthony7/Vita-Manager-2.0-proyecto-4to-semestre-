@@ -1,5 +1,5 @@
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-11-30T13:45:20-05:00** · Fuente: archivos presentes en el checkout; se excluyen artefactos de entorno, dependencias instaladas y caches.
+Generado: **2026-11-30T19:11:53-05:00** · Fuente: archivos presentes en el checkout; se excluyen artefactos de entorno, dependencias instaladas y caches.
 
 ```text
 .env
@@ -29,6 +29,8 @@ backend/app/db/migrations/versions/20261130_0003_catalog_inventory.py
 backend/app/db/migrations/versions/20261130_0004_sales_cash.py
 backend/app/db/migrations/versions/20261130_0005_purchases.py
 backend/app/db/migrations/versions/20261130_0006_expenses.py
+backend/app/db/migrations/versions/20261130_0007_rbac_management.py
+backend/app/db/migrations/versions/20261130_0008_traceflow_brand.py
 backend/app/db/migrations/versions/__init__.py
 backend/app/db/models/__init__.py
 backend/app/db/models/catalog.py
@@ -46,6 +48,8 @@ backend/app/modules/clients/router.py
 backend/app/modules/clients/schemas.py
 backend/app/modules/identity/__init__.py
 backend/app/modules/identity/context.py
+backend/app/modules/identity/management.py
+backend/app/modules/identity/management_router.py
 backend/app/modules/identity/router.py
 backend/app/modules/identity/schemas.py
 backend/app/modules/identity/service.py
@@ -119,7 +123,7 @@ docs/REPORTE_IMPLEMENTACION.md
 docs/REQUIREMENTS.md
 docs/security/SECURITY.md
 docs/SECURITY.md
-docs/SRS_VITA_MANAGER_ISO29148.md
+docs/SRS_TRACEFLOW_ISO29148.md
 docs/SUGERENCIAS_FACTURAS_DEVOLUCIONES.md
 docs/SUGERENCIAS_REPORTE_DIARIO_EXCEL.md
 ejecutar_consulta.py
@@ -143,13 +147,13 @@ frontend/.prettierignore
 frontend/index.html
 frontend/package-lock.json
 frontend/package.json
-frontend/public/brand/icono_vita.png
-frontend/public/brand/logo.png
+frontend/public/brand/traceflow-logo.svg
 frontend/src/App.vue
 frontend/src/components/ReadinessCard.vue
 frontend/src/layouts/AppShell.vue
 frontend/src/main.ts
 frontend/src/router/index.ts
+frontend/src/services/administrationService.ts
 frontend/src/services/apiClient.ts
 frontend/src/services/authService.ts
 frontend/src/services/catalogService.ts
@@ -169,12 +173,11 @@ frontend/src/views/InitialSetupView.vue
 frontend/src/views/LoginView.vue
 frontend/src/views/NotFoundView.vue
 frontend/src/views/PurchasesView.vue
+frontend/src/views/RolesView.vue
 frontend/src/views/SalesView.vue
+frontend/src/views/UsersView.vue
 frontend/tsconfig.json
 frontend/vite.config.ts
-Imagenes/icono_marca.agua.PNG
-Imagenes/icono_vita.png
-Imagenes/logo.png
 infrastructure/compose.yaml
 infrastructure/README.md
 main.py

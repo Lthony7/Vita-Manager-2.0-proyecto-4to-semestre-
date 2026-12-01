@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 from datetime import date, timedelta
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 from Util.config_app import get_umbral_stock_bajo
 from Modulo.Reportes import Reportes
 
@@ -24,7 +24,7 @@ class ReportesView(tk.Frame):
         self.rol_actual = (rol_actual or "").strip().lower()
         self.modelo_reportes = Reportes()
 
-        palette = palette or PALETA_VITA
+        palette = palette or PALETA_TRACEFLOW
         self.COL_BG = palette.get("COL_BG", "#f8fafc")
         self.COL_PANEL = palette.get("COL_PANEL", "#ffffff")
         self.COL_CARD = palette.get("COL_CARD", "#ffffff")

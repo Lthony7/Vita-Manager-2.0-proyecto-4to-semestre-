@@ -1,9 +1,9 @@
-# Diseño — VITA MANAGER
+# Diseño — TraceFlow
 
 > **Diseño del sistema de escritorio legado.** Se conserva como referencia; no describe la arquitectura implementada en la plataforma web.
 
-**Proyecto:** VITA MANAGER - Sistema de Gestión  
-**Versión:** 1.0  
+**Proyecto:** TraceFlow - Sistema de Gestión
+**Versión:** 1.0
 **Rol:** Arquitectura de Software
 
 Este documento describe la **arquitectura de la aplicación**, el **diseño de la base de datos** y los **diagramas** (Entidad-Relación y Clases) en formato Mermaid.
@@ -43,7 +43,7 @@ Usuario (clic/tecla)
     → Vista: messagebox, actualiza tabla/listado
 ```
 
-**Ejemplo (guardar cliente):**  
+**Ejemplo (guardar cliente):**
 El usuario rellena Cédula, Nombres, Apellidos en `ClientesView` y pulsa guardar. La vista llama a `self.modelo.nuevo_cliente(...)`. La clase `Clientes` obtiene una conexión, ejecuta `INSERT INTO clientes ...`, hace commit y devuelve `True`. La vista muestra «Cliente guardado» y llama a `cargar_todos()` para refrescar la tabla.
 
 ### 1.4 Punto de entrada y contenedor principal

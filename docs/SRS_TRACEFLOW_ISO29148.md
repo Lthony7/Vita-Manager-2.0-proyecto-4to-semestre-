@@ -1,6 +1,6 @@
 # Especificación de Requisitos de Software (SRS)
-> **SRS del sistema de escritorio legado.** Sus requisitos describen la versión Tkinter y no acreditan funciones de VITA MANAGER 2.0 web. Consulte la matriz vigente en [docs/02_REQUISITOS/REQUISITOS.md](02_REQUISITOS/REQUISITOS.md).
-## VITA MANAGER – Sistema de Gestión
+> **SRS del sistema de escritorio legado.** Sus requisitos describen la versión Tkinter y no acreditan funciones de TraceFlow web. Consulte la matriz vigente en [docs/02_REQUISITOS/REQUISITOS.md](02_REQUISITOS/REQUISITOS.md).
+## TraceFlow – Sistema de Gestión
 
 **Norma de referencia:** ISO/IEC/IEEE 29148:2018 (Systems and software engineering — Life cycle processes — Requirements engineering)  
 **Versión:** 1.0  
@@ -12,11 +12,11 @@
 
 ### 1.1 Propósito del documento
 
-Este documento describe los requisitos del sistema **VITA MANAGER**, una aplicación de escritorio para la gestión de ventas, inventario, clientes, facturación y usuarios en un contexto de negocio (p. ej. distribución o retail de productos lácteos). Está dirigido a desarrolladores, analistas, stakeholders y equipo de calidad como referencia única de lo que el sistema debe hacer y cumplir.
+Este documento describe los requisitos del sistema **TraceFlow**, una aplicación de escritorio para la gestión de ventas, inventario, clientes, facturación y usuarios en un contexto de negocio (p. ej. distribución o retail de productos lácteos). Está dirigido a desarrolladores, analistas, stakeholders y equipo de calidad como referencia única de lo que el sistema debe hacer y cumplir.
 
 ### 1.2 Alcance del producto
 
-- **Nombre del sistema:** VITA MANAGER  
+- **Nombre del sistema:** TraceFlow  
 - **Tipo:** Aplicación de escritorio (cliente grueso).  
 - **Alcance:** Gestión de usuarios (login y roles), clientes, productos, ventas, facturas (cabecera y detalle), inventario, reportes y configuración. El sistema se conecta a una base de datos PostgreSQL; no incluye el despliegue del servidor de BD ni la infraestructura de red.
 
@@ -43,7 +43,7 @@ Este documento describe los requisitos del sistema **VITA MANAGER**, una aplicac
 
 ### 2.1 Perspectiva del producto
 
-VITA MANAGER es un sistema monolítico de escritorio que:
+TraceFlow es un sistema monolítico de escritorio que:
 
 - Se ejecuta en un equipo con Windows (u otro SO con soporte para Python y Tkinter).
 - Utiliza **Python 3** con **Tkinter** para la interfaz y **psycopg2** para conectarse a **PostgreSQL**.
@@ -232,7 +232,7 @@ Se recomienda una **metodología Ágil** (p. ej. Scrum o Kanban adaptado al tama
    Con Ágil se pueden entregar primero login + clientes + productos + ventas básicas, y luego facturación, reportes y configuración. El usuario puede usar y validar cada incremento.
 
 3. **Tamaño del sistema y equipo**  
-   VITA MANAGER es un sistema acotado (una aplicación de escritorio, una BD, pocos módulos). Un equipo pequeño (1–3 personas) se beneficia de iteraciones cortas (1–2 semanas), backlog priorizado y reuniones ligeras (daily, revisión, retrospectiva) sin overhead de procesos pesados.
+   TraceFlow es un sistema acotado (una aplicación de escritorio, una BD, pocos módulos). Un equipo pequeño (1–3 personas) se beneficia de iteraciones cortas (1–2 semanas), backlog priorizado y reuniones ligeras (daily, revisión, retrospectiva) sin overhead de procesos pesados.
 
 4. **Calidad y deuda técnica**  
    En el código actual ya existen roles, validaciones y módulos separados. Las prácticas ágiles (tests en cada iteración, refactor cuando se toca un módulo, definición de “hecho” con criterios de aceptación) ayudan a mantener y mejorar la calidad sin un phase “grande” de pruebas al final.
@@ -254,7 +254,7 @@ Se recomienda una **metodología Ágil** (p. ej. Scrum o Kanban adaptado al tama
 
 ## 6. Resumen y aprobación
 
-Este documento constituye la **Especificación de Requisitos de Software (SRS)** del sistema VITA MANAGER conforme a la estructura y buenas prácticas de ISO/IEC/IEEE 29148. Incluye:
+Este documento constituye la **Especificación de Requisitos de Software (SRS)** del sistema TraceFlow conforme a la estructura y buenas prácticas de ISO/IEC/IEEE 29148. Incluye:
 
 - Alcance y descripción general del producto.
 - Requisitos funcionales (RF-01 a RF-31) y no funcionales (RNF-01 a RNF-11).
@@ -265,4 +265,4 @@ Las futuras versiones del sistema deberían mantener la trazabilidad con este do
 
 ---
 
-*Documento generado a partir del análisis del código actual del proyecto VITA MANAGER (Formularios, Modulo, Conexion, Util, sql).*
+*Documento generado a partir del análisis del código actual del proyecto TraceFlow (Formularios, Modulo, Conexion, Util, sql).*

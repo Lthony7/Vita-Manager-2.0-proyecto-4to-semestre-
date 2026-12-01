@@ -1,5 +1,5 @@
 """
-Modelos/ esquema de la base de datos VITA MANAGER (PostgreSQL).
+Modelos/ esquema de la base de datos TraceFlow (PostgreSQL).
 Esquema: vita_manager_bd. Todas las tablas usan claves primarias descriptivas.
 
 Estas definiciones sirven como documentación del schema y para type hints.

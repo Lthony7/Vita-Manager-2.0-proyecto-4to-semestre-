@@ -1,4 +1,4 @@
-# Guía para presentar TraceFlow (antes VITA MANAGER 2.0) a tutores
+# Guía para presentar TraceFlow a tutores
 
 ## Orden sugerido de exposición
 

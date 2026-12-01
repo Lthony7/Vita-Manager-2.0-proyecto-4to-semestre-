@@ -3,7 +3,7 @@ from tkinter import ttk, messagebox
 import Util.generico as utl
 from Modulo.Login import Login
 from Formularios.Menu_principal import MainMenu
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 
 
 class FormLoginDesigner:
@@ -12,11 +12,11 @@ class FormLoginDesigner:
         self.ventana = tk.Tk()
 
         # 🎨 Paleta de colores institucional
-        self.COL_BG = PALETA_VITA.get("COL_BG", "#f0fdf4")
-        self.COL_PANEL = PALETA_VITA.get("COL_PANEL", "#ffffff")
-        self.COL_TEXT = PALETA_VITA.get("COL_TEXT", "#1e293b")
-        self.COL_MUTED = PALETA_VITA.get("COL_MUTED", "#64748b")
-        self.COL_ACCENT = PALETA_VITA.get("COL_ACCENT", "#00b4cc")
+        self.COL_BG = PALETA_TRACEFLOW.get("COL_BG", "#f0fdf4")
+        self.COL_PANEL = PALETA_TRACEFLOW.get("COL_PANEL", "#ffffff")
+        self.COL_TEXT = PALETA_TRACEFLOW.get("COL_TEXT", "#1e293b")
+        self.COL_MUTED = PALETA_TRACEFLOW.get("COL_MUTED", "#64748b")
+        self.COL_ACCENT = PALETA_TRACEFLOW.get("COL_ACCENT", "#00b4cc")
 
         self._configurar_ventana()
         self._crear_variables()
@@ -25,16 +25,10 @@ class FormLoginDesigner:
         self.ventana.mainloop()
 
     def _configurar_ventana(self):
-        self.ventana.title("VITA MANAGER - Inicio de sesión")
+        self.ventana.title("TraceFlow - Inicio de sesión")
         self.ventana.config(bg=self.COL_BG)
         self.ventana.resizable(False, False)
         utl.centrar_ventana(self.ventana, 500, 800)  # Ajustado para visualización balanceada
-
-        try:
-            self.logo_icon = utl.leer_imagen("Imagenes/logo.png", (32, 32))
-            self.ventana.iconphoto(False, self.logo_icon)
-        except:
-            pass
 
     def _crear_variables(self):
         self.usuario_var = tk.StringVar(value="Usuario")
@@ -50,17 +44,13 @@ class FormLoginDesigner:
         frame_logo = tk.Frame(frame_principal, bg=self.COL_BG, width=300)
         frame_logo.pack(side="left", fill="both", padx=20)
 
-        try:
-            logo = utl.leer_imagen("Imagenes/logo.png", (200, 200))
-            label_logo = tk.Label(frame_logo, image=logo, bg=self.COL_BG)
-            label_logo.image = logo
-            label_logo.pack(expand=True, pady=(20, 0))
-        except:
-            tk.Label(frame_logo, text="VITA", font=("Arial", 40),
-                     bg=self.COL_BG, fg=self.COL_ACCENT).pack(expand=True)
-
-        tk.Label(frame_logo, text="VITA MANAGER", font=("Segoe UI", 20, "bold"),
-                 fg=self.COL_ACCENT, bg=self.COL_BG).pack(pady=(0, 40))
+        tk.Label(
+            frame_logo,
+            text="TraceFlow",
+            font=("Segoe UI", 28, "bold"),
+            fg=self.COL_TEXT,
+            bg=self.COL_BG,
+        ).pack(expand=True, pady=(20, 40))
 
         # --- Panel Derecho: Formulario ---
         frame_form = tk.Frame(frame_principal, bg=self.COL_PANEL, padx=40, pady=40)

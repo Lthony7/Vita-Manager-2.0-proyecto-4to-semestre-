@@ -1,18 +1,18 @@
-# Manual de Usuario — VITA MANAGER
+# Manual de Usuario — TraceFlow
 
 > **Manual del cliente de escritorio legado (versión 1.0).** No describe la nueva web. Para el acceso actual consulte [Manual web](10_MANUALES/MANUAL_USUARIO.md).
 
 **Sistema de Gestión — Versión 1.0**
 
-Bienvenido al manual de VITA MANAGER. Este documento te guía para instalar, usar y resolver problemas habituales de la aplicación. Si es tu primera vez, te recomendamos leer la **Introducción** y la **Instalación** antes de pasar a la **Guía de uso**.
+Bienvenido al manual de TraceFlow. Este documento te guía para instalar, usar y resolver problemas habituales de la aplicación. Si es tu primera vez, te recomendamos leer la **Introducción** y la **Instalación** antes de pasar a la **Guía de uso**.
 
 ---
 
 ## 1. Introducción
 
-### ¿Qué es VITA MANAGER?
+### ¿Qué es TraceFlow?
 
-**VITA MANAGER** es una aplicación de escritorio que te permite llevar el control de tu negocio en un solo lugar: clientes, productos, ventas, facturas, inventario y reportes. Está pensada para pequeños negocios, tiendas o puntos de venta que necesitan facturar, controlar stock y ver estadísticas de forma sencilla.
+**TraceFlow** es una aplicación de escritorio que te permite llevar el control de tu negocio en un solo lugar: clientes, productos, ventas, facturas, inventario y reportes. Está pensada para pequeños negocios, tiendas o puntos de venta que necesitan facturar, controlar stock y ver estadísticas de forma sencilla.
 
 ### ¿Qué puedo hacer con la aplicación?
 
@@ -41,7 +41,7 @@ La aplicación distingue tres roles:
 
 ### Requisitos previos
 
-Antes de ejecutar VITA MANAGER necesitas tener instalado en tu equipo:
+Antes de ejecutar TraceFlow necesitas tener instalado en tu equipo:
 
 | Requisito | Descripción |
 |-----------|-------------|
@@ -53,7 +53,7 @@ Antes de ejecutar VITA MANAGER necesitas tener instalado en tu equipo:
 
 #### Paso 1: Obtener el proyecto
 
-- Si tienes el proyecto en una carpeta (por ejemplo `Proyecto_Vita_Manager`), ábrela en tu equipo.
+- Si tienes el proyecto en una carpeta (por ejemplo `Proyecto_TraceFlow`), ábrela en tu equipo.
 - Si usas Git: clona el repositorio en la ruta donde quieras trabajar.
 
 #### Paso 2: Crear la base de datos en PostgreSQL
@@ -88,7 +88,7 @@ Antes de ejecutar VITA MANAGER necesitas tener instalado en tu equipo:
 
 1. Abre una terminal (o *símbolo del sistema*) y sitúate en la carpeta del proyecto, por ejemplo:
    ```bash
-   cd C:\ruta\Proyecto_Vita_Manager
+   cd C:\ruta\Proyecto_TraceFlow
    ```
 2. Crea un entorno virtual (recomendado):
    ```bash
@@ -143,7 +143,7 @@ Debería abrirse la ventana de **Inicio de sesión**. Si tienes datos de prueba,
    - Escribe tu **Usuario** (nombre de usuario).
    - Escribe tu **Contraseña**.
 3. Pulsa **Ingresar** (o la tecla **Enter**).
-4. Si los datos son correctos, verás un mensaje de bienvenida con tu nombre y rol, y se abrirá la ventana principal (**VITA MANAGER - Sistema de Gestión**). En la parte superior se muestra tu nombre de usuario y tu rol.
+4. Si los datos son correctos, verás un mensaje de bienvenida con tu nombre y rol, y se abrirá la ventana principal (**TraceFlow - Sistema de Gestión**). En la parte superior se muestra tu nombre de usuario y tu rol.
 5. Para salir en cualquier momento, usa el botón **Cerrar sesión** en la barra superior.
 
 **Consejo:** Si aparece «Usuario o contraseña incorrectos», revisa que no tengas mayúsculas/minúsculas o espacios de más. Si acabas de instalar, asegúrate de haber ejecutado el script de usuarios (por ejemplo `04_datos_demo_usuarios.sql`).
@@ -154,7 +154,7 @@ Debería abrirse la ventana de **Inicio de sesión**. Si tienes datos de prueba,
 
 Tras iniciar sesión verás:
 
-- **Barra superior:** Título «VITA MANAGER», tu usuario y rol, y el botón **Cerrar sesión**.
+- **Barra superior:** Título «TraceFlow», tu usuario y rol, y el botón **Cerrar sesión**.
 - **Menú lateral (sidebar):** En la parte izquierda aparecen las opciones según tu rol, por ejemplo:
   - **Inicio**
   - **Usuarios** (solo Administrador)
@@ -372,4 +372,4 @@ Si después de seguir este manual sigues teniendo un error que no aparece aquí,
 
 ---
 
-*Manual de Usuario — VITA MANAGER. Documento generado a partir de la versión actual de la aplicación.*
+*Manual de Usuario — TraceFlow. Documento generado a partir de la versión actual de la aplicación.*

@@ -2,10 +2,8 @@
   <div class="home-view">
     <section class="welcome-block">
       <div>
-        <p class="eyebrow">
-          ESPACIO DE TRABAJO · {{ auth.profile?.company_name }}
-        </p>
-        <h1>La gestión de {{ auth.profile?.company_name }} empieza aquí.</h1>
+        <p class="eyebrow">ESPACIO DE TRABAJO · TRACEFLOW</p>
+        <h1>Tu gestión comercial empieza aquí.</h1>
         <p class="welcome-copy">
           TraceFlow reúne las operaciones del comercio en un espacio conectado a
           tus datos reales.

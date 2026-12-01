@@ -18,7 +18,7 @@ Las iteraciones siguen dependencias funcionales, no fechas predeterminadas:
 8. Dashboard, reportes, planes y suscripciones.
 9. Integración, hardening, evaluación y entrega académica.
 
-Las fechas, tamaño del equipo, asignaciones y duración real de cada iteración: **PENDIENTE DE DEFINIR**. VITA INTELLIGENCE/IA y Flutter quedan fuera de esta etapa.
+Las fechas, tamaño del equipo, asignaciones y duración real de cada iteración: **PENDIENTE DE DEFINIR**. inteligencia artificial/IA y Flutter quedan fuera de esta etapa.
 
 ## Ciclo de trabajo
 

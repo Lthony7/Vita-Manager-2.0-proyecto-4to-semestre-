@@ -1,5 +1,5 @@
 """
-Módulo de Eventos - Registro de Auditoría VITA MANAGER.
+Módulo de Eventos - Registro de Auditoría TraceFlow.
 Uso de columnas descriptivas según mapeo de base de datos.
 """
 from Conexion.conexion_bd import ConexionDB

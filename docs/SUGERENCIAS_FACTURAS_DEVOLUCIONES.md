@@ -1,6 +1,6 @@
 # Sugerencias de mejora: Facturas, Devoluciones, Reembolsos y Cambios
 
-Este documento recoge las sugerencias para extender el módulo de facturación de VITA MANAGER: visualización de facturas, modificaciones, verificación de productos y flujo de devoluciones/reembolsos/cambios.
+Este documento recoge las sugerencias para extender el módulo de facturación de TraceFlow: visualización de facturas, modificaciones, verificación de productos y flujo de devoluciones/reembolsos/cambios.
 
 ---
 
@@ -115,4 +115,4 @@ CREATE TABLE devolucion_lineas (
 
 ---
 
-*Documento generado como guía de mejora para el módulo de facturación y postventa de VITA MANAGER.*
+*Documento generado como guía de mejora para el módulo de facturación y postventa de TraceFlow.*

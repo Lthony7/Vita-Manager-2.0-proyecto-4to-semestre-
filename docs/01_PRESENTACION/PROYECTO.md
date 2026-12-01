@@ -2,7 +2,7 @@
 
 ## Identificación
 
-**Nombre:** TraceFlow (antes VITA MANAGER 2.0)
+**Nombre:** TraceFlow
 **Tipo:** sistema web de gestión comercial multiempresa para tiendas y comercios pequeños y medianos.  
 **Institución, carrera, asignatura, tutor, autores y período:** **PENDIENTE DE DEFINIR**.
 

@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 import Util.generico as utl
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 from Modulo.Productos import Productos
 
 try:
@@ -20,14 +20,14 @@ class ProductosView(tk.Frame):  # ✅ Cambiado a tk.Frame para soportar fondo
         self.pack(fill="both", expand=True)
 
         # ✅ Paleta centralizada
-        palette = palette or PALETA_VITA
-        self.COL_BG = palette.get("COL_BG", PALETA_VITA["COL_BG"])
-        self.COL_PANEL = palette.get("COL_PANEL", PALETA_VITA["COL_PANEL"])
-        self.COL_CARD = palette.get("COL_CARD", PALETA_VITA["COL_CARD"])
-        self.COL_TEXT = palette.get("COL_TEXT", PALETA_VITA["COL_TEXT"])
-        self.COL_MUTED = palette.get("COL_MUTED", PALETA_VITA["COL_MUTED"])
-        self.COL_ACCENT = palette.get("COL_ACCENT", PALETA_VITA["COL_ACCENT"])
-        self.COL_BTN = palette.get("COL_BTN", PALETA_VITA.get("COL_BTN", "#6366f1"))
+        palette = palette or PALETA_TRACEFLOW
+        self.COL_BG = palette.get("COL_BG", PALETA_TRACEFLOW["COL_BG"])
+        self.COL_PANEL = palette.get("COL_PANEL", PALETA_TRACEFLOW["COL_PANEL"])
+        self.COL_CARD = palette.get("COL_CARD", PALETA_TRACEFLOW["COL_CARD"])
+        self.COL_TEXT = palette.get("COL_TEXT", PALETA_TRACEFLOW["COL_TEXT"])
+        self.COL_MUTED = palette.get("COL_MUTED", PALETA_TRACEFLOW["COL_MUTED"])
+        self.COL_ACCENT = palette.get("COL_ACCENT", PALETA_TRACEFLOW["COL_ACCENT"])
+        self.COL_BTN = palette.get("COL_BTN", PALETA_TRACEFLOW.get("COL_BTN", "#6366f1"))
 
         self.configure(bg=self.COL_BG)
 
@@ -52,7 +52,7 @@ class ProductosView(tk.Frame):  # ✅ Cambiado a tk.Frame para soportar fondo
 
         tk.Label(header, text="Consulta de Productos", bg=self.COL_PANEL,
                  fg=self.COL_TEXT, font=("Segoe UI", 14, "bold")).pack(anchor="w")
-        tk.Label(header, text="Vista de lo disponible. Filtrar por ID (solo ese producto) o por nombre (ej.: Vita muestra todos los que contengan «Vita»).",
+        tk.Label(header, text="Vista de lo disponible. Filtrar por ID (solo ese producto) o por nombre (ej.: Leche muestra todos los productos que contengan «Leche»).",
                  bg=self.COL_PANEL, fg=self.COL_MUTED, font=("Segoe UI", 9)).pack(anchor="w")
 
         # --- Cuerpo: buscador + tabla ---

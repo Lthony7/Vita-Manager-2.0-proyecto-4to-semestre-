@@ -4,7 +4,7 @@
 
 ## Propósito
 
-Transformar Vita Manager, originalmente de escritorio, en un ERP comercial seguro y multiplataforma para pymes retail de Ecuador.
+Transformar TraceFlow, originalmente de escritorio, en un ERP comercial seguro y multiplataforma para pymes retail de Ecuador.
 
 ## Requisitos de producto
 
@@ -33,7 +33,7 @@ Las versiones deben seleccionarse como estables y compatibles antes de la implem
 - Mantenibilidad: monolito modular, validación de entradas, manejo consistente de errores y decisiones documentadas.
 - Localización: experiencia y documentación de usuario en español; identificadores técnicos en inglés.
 - Pruebas: ejecutar las disponibles tras cada implementación y reportar resultados comprobables.
-- Datos de prueba separados de datos reales; Vita Intelligence e integraciones de IA fuera de alcance.
+- Datos de prueba separados de datos reales; inteligencia artificial e integraciones de IA fuera de alcance.
 
 ## Estado de requisitos
 

@@ -1,4 +1,4 @@
-PALETA_VITA = {
+PALETA_TRACEFLOW = {
     "COL_BG": "#f0fff0",       # Fondo principal (verde menta muy claro, aporta frescura y limpieza)
     "COL_PANEL": "#afeeee",    # Paneles y secciones (verde pastel suave, relajante)
     "COL_HEADER": "#f5fffa",   # Cabecera de bienvenida (lavanda suave, elegante y legible)

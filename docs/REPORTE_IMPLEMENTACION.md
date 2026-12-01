@@ -1,16 +1,16 @@
-# Reporte de Implementación - VITA MANAGER
+# Reporte de Implementación - TraceFlow
 
 > **Reporte del sistema de escritorio legado.** No representa la implementación actual web; consulte [estado del desarrollo](development/PROGRESS.md) y [pruebas ejecutadas](09_PRUEBAS/PRUEBAS.md).
 
-**Proyecto:** VITA MANAGER - Sistema de Gestión  
-**Versión:** 1.0  
+**Proyecto:** TraceFlow - Sistema de Gestión
+**Versión:** 1.0
 **Fecha:** Febrero 2026
 
 ---
 
 ## 1. Resumen ejecutivo
 
-VITA MANAGER es una aplicación de escritorio desarrollada en **Python** con **Tkinter** (interfaz) y **PostgreSQL** (persistencia). El reporte describe los **módulos principales**, la **integración entre componentes**, el **plan de pruebas** y los **casos de prueba de unidad** para funciones críticas, así como la **verificación de la integración front-end / base de datos**.
+TraceFlow es una aplicación de escritorio desarrollada en **Python** con **Tkinter** (interfaz) y **PostgreSQL** (persistencia). El reporte describe los **módulos principales**, la **integración entre componentes**, el **plan de pruebas** y los **casos de prueba de unidad** para funciones críticas, así como la **verificación de la integración front-end / base de datos**.
 
 ---
 
@@ -54,7 +54,7 @@ VITA MANAGER es una aplicación de escritorio desarrollada en **Python** con **T
 
 | Módulo | Archivo | Descripción |
 |--------|---------|-------------|
-| **paleta** | `Util/paleta.py` | Diccionario `PALETA_VITA` con colores (COL_BG, COL_PANEL, COL_HEADER, COL_BTN, etc.) usados en todos los formularios. |
+| **paleta** | `Util/paleta.py` | Diccionario `PALETA_TRACEFLOW` con colores (COL_BG, COL_PANEL, COL_HEADER, COL_BTN, etc.) usados en todos los formularios. |
 | **generico** | `Util/generico.py` | Funciones: `leer_imagen()`, `centrar_ventana()`, `add_watermark()` (opcional). |
 | **config_app** | `Util/config_app.py` | Carga/guardado de `config.json` (raíz del proyecto). `cargar()`, `guardar()`, `get_umbral_stock_bajo()`, `set_umbral_stock_bajo()`. Usado por Reportes y ConfigView. |
 | **Validaciones** | `Util/Validaciones.py` | Reglas de validación reutilizables (si existen en el proyecto). |
@@ -201,4 +201,4 @@ La integración entre la **interfaz (front-end)** y la **base de datos** se veri
 
 ---
 
-*Documento generado a partir del análisis del codebase de VITA MANAGER (Formularios, Modulo, Conexion, Util).*
+*Documento generado a partir del análisis del codebase de TraceFlow (Formularios, Modulo, Conexion, Util).*

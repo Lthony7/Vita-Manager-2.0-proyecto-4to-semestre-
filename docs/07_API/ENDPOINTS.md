@@ -3,11 +3,19 @@
 La tabla se obtiene de decoradores FastAPI. Los modelos de entrada/salida y dependencias son la fuente del contrato completo; FastAPI expone OpenAPI en `/docs` al iniciar el backend.
 
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-11-30T13:45:20-05:00** · Fuente: routers FastAPI bajo `backend/app/` (lectura AST).
+Generado: **2026-11-30T19:11:53-05:00** · Fuente: routers FastAPI bajo `backend/app/` (lectura AST).
 
 | Método | Ruta | Módulo/etiqueta | Handler |
 |---|---|---|---|
 | `GET` | `/` | app | `root` |
+| `GET` | `/api/v1/administration/branches` | identity | `get_branches` |
+| `GET` | `/api/v1/administration/permissions` | identity | `get_permissions` |
+| `GET` | `/api/v1/administration/roles` | identity | `get_roles` |
+| `POST` | `/api/v1/administration/roles` | identity | `post_role` |
+| `PUT` | `/api/v1/administration/roles/{role_id}` | identity | `put_role` |
+| `GET` | `/api/v1/administration/users` | identity | `get_users` |
+| `POST` | `/api/v1/administration/users` | identity | `post_user` |
+| `PATCH` | `/api/v1/administration/users/{membership_id}` | identity | `patch_user` |
 | `GET` | `/api/v1/auth/initial-setup` | identity | `get_initial_setup_status` |
 | `POST` | `/api/v1/auth/initial-setup` | identity | `create_initial_setup` |
 | `GET` | `/api/v1/auth/me` | identity | `get_profile` |

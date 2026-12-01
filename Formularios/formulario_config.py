@@ -3,7 +3,7 @@ import os
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 from datetime import datetime
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 from Util.config_app import cargar, get_caja_horario, set_caja_horario, get_empresa, set_empresa, get_sidebar_ancho, get_sidebar_ancho_colapsado
 from Conexion.conexion_bd import ConexionDB
 from Util.schema_bd import col_cliente_factura
@@ -18,13 +18,13 @@ class ConfigView(tk.Frame):
         self.usuario_nombre = usuario_nombre or ""
         self.on_aplicar_sidebar = on_aplicar_sidebar  # Callback para aplicar anchos al instante
 
-        palette = palette or PALETA_VITA
-        self.COL_BG = palette.get("COL_BG", PALETA_VITA["COL_BG"])
-        self.COL_PANEL = palette.get("COL_PANEL", PALETA_VITA["COL_PANEL"])
-        self.COL_CARD = palette.get("COL_CARD", PALETA_VITA["COL_CARD"])
-        self.COL_TEXT = palette.get("COL_TEXT", PALETA_VITA["COL_TEXT"])
-        self.COL_MUTED = palette.get("COL_MUTED", PALETA_VITA["COL_MUTED"])
-        self.COL_BTN = palette.get("COL_BTN", PALETA_VITA.get("COL_BTN", "#6366f1"))
+        palette = palette or PALETA_TRACEFLOW
+        self.COL_BG = palette.get("COL_BG", PALETA_TRACEFLOW["COL_BG"])
+        self.COL_PANEL = palette.get("COL_PANEL", PALETA_TRACEFLOW["COL_PANEL"])
+        self.COL_CARD = palette.get("COL_CARD", PALETA_TRACEFLOW["COL_CARD"])
+        self.COL_TEXT = palette.get("COL_TEXT", PALETA_TRACEFLOW["COL_TEXT"])
+        self.COL_MUTED = palette.get("COL_MUTED", PALETA_TRACEFLOW["COL_MUTED"])
+        self.COL_BTN = palette.get("COL_BTN", PALETA_TRACEFLOW.get("COL_BTN", "#6366f1"))
 
         emp = get_empresa()
         self.var_empresa_nombre = tk.StringVar(value=emp.get("nombre", ""))
@@ -169,7 +169,7 @@ class ConfigView(tk.Frame):
                 estado_bd = "Sin conexión"
         except Exception:
             estado_bd = "Error de conexión"
-        txt = f"VITA MANAGER v1.0  |  Base de datos: {estado_bd}"
+        txt = f"TraceFlow v1.0  |  Base de datos: {estado_bd}"
         if hasattr(self, "lbl_info_sistema"):
             self.lbl_info_sistema.config(text=txt)
 
@@ -226,7 +226,7 @@ class ConfigView(tk.Frame):
         ruta = filedialog.asksaveasfilename(
             defaultextension=".json",
             filetypes=[("JSON", "*.json"), ("Todos", "*.*")],
-            initialfile=f"respaldo_vita_{datetime.now().strftime('%Y%m%d_%H%M')}.json"
+            initialfile=f"respaldo_traceflow_{datetime.now().strftime('%Y%m%d_%H%M')}.json"
         )
         if not ruta:
             return
@@ -267,5 +267,5 @@ if __name__ == '__main__':
     roo = tk.Tk()
     roo.title('Pruebas Configuración')
     roo.geometry('900x500')
-    ConfigView(roo, palette=PALETA_VITA)
+    ConfigView(roo, palette=PALETA_TRACEFLOW)
     roo.mainloop()

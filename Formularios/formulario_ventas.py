@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from Conexion.conexion_bd import ConexionDB
 from Modulo.Ventas import Ventas
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 
 
 class VentasView(tk.Frame):
@@ -32,7 +32,7 @@ class VentasView(tk.Frame):
         self._sort_col = "id"
         self._sort_asc = True
 
-        palette = palette or PALETA_VITA
+        palette = palette or PALETA_TRACEFLOW
         self.COL_BG = palette.get("COL_BG", "#f1f5f9")
         self.COL_CARD = "#ffffff"
         self.COL_BTN = "#6366f1"

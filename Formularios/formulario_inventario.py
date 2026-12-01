@@ -1,7 +1,7 @@
 # Módulo Inventario: registro de ingreso de productos (bodega)
 import tkinter as tk
 from tkinter import ttk, messagebox
-from Util.paleta import PALETA_VITA
+from Util.paleta import PALETA_TRACEFLOW
 from Modulo.Productos import Productos
 from Util.config_app import get_umbral_stock_bajo, set_umbral_stock_bajo
 
@@ -15,13 +15,13 @@ class InventarioView(tk.Frame):
         self.rol_actual = rol_actual or ""
         self.modelo = Productos()
 
-        palette = palette or PALETA_VITA
-        self.COL_BG = palette.get("COL_BG", PALETA_VITA["COL_BG"])
-        self.COL_PANEL = palette.get("COL_PANEL", PALETA_VITA["COL_PANEL"])
-        self.COL_CARD = palette.get("COL_CARD", PALETA_VITA["COL_CARD"])
-        self.COL_TEXT = palette.get("COL_TEXT", PALETA_VITA["COL_TEXT"])
-        self.COL_MUTED = palette.get("COL_MUTED", PALETA_VITA["COL_MUTED"])
-        self.COL_BTN = palette.get("COL_BTN", PALETA_VITA.get("COL_BTN", "#6366f1"))
+        palette = palette or PALETA_TRACEFLOW
+        self.COL_BG = palette.get("COL_BG", PALETA_TRACEFLOW["COL_BG"])
+        self.COL_PANEL = palette.get("COL_PANEL", PALETA_TRACEFLOW["COL_PANEL"])
+        self.COL_CARD = palette.get("COL_CARD", PALETA_TRACEFLOW["COL_CARD"])
+        self.COL_TEXT = palette.get("COL_TEXT", PALETA_TRACEFLOW["COL_TEXT"])
+        self.COL_MUTED = palette.get("COL_MUTED", PALETA_TRACEFLOW["COL_MUTED"])
+        self.COL_BTN = palette.get("COL_BTN", PALETA_TRACEFLOW.get("COL_BTN", "#6366f1"))
 
         self.configure(bg=self.COL_BG)
         self.var_cantidad = tk.StringVar(value="")

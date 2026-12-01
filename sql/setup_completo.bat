@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
 REM ============================================================
-REM VITA MANAGER - Configuracion completa de base de datos
+REM TraceFlow - Configuracion completa de base de datos
 REM Requiere: PostgreSQL instalado y psql en el PATH
 REM Ajuste PGPASSWORD si su contrasena es diferente
 REM ============================================================

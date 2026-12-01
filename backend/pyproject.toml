@@ -3,9 +3,9 @@ requires = ["setuptools>=75,<81"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vita-manager-api"
+name = "traceflow-api"
 version = "0.1.0"
-description = "Fundamentos API para Vita Manager 2.0"
+description = "API multiempresa de TraceFlow"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.141.1",

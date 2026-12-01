@@ -4,7 +4,7 @@ import psycopg2
 class ConexionDB:
     @staticmethod
     def obtener_conexion():
-        password = os.environ.get("VITA_DB_PASSWORD")
+        password = os.environ.get("TRACEFLOW_DB_PASSWORD")
         if not password:
             return None
 

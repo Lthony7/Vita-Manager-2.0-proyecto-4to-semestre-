@@ -358,7 +358,7 @@ def technology_inventory() -> list[tuple[str, str, str]]:
     )
     entries.append(
         (
-            "Vita Manager API",
+            "TraceFlow API",
             str(project.get("version", "No declarada")),
             "backend/pyproject.toml",
         )
