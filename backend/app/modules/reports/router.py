@@ -6,13 +6,14 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db.models import (
+    Branch,
     Client,
+    CommercialReturn,
     InventoryMovement,
+    InventoryPosition,
     Product,
     Purchase,
-    PurchasePayment,
     SaleInvoice,
-    SalePayment,
 )
 from app.db.session import get_db
 from app.modules.identity.context import (
@@ -20,6 +21,7 @@ from app.modules.identity.context import (
     get_current_tenant_context,
     require_permission,
 )
+from app.modules.reports.commercial import BUSINESS_TIMEZONE, balance_expressions
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard y reportes"])
 
@@ -34,8 +36,8 @@ def dashboard_summary(
     db: Session = Depends(get_db),
 ) -> dict[str, Decimal | int]:
     require_permission("reports:read")(context)
-    now = datetime.now(UTC)
-    today_start = datetime.combine(now.date(), time.min, tzinfo=UTC)
+    now = datetime.now(BUSINESS_TIMEZONE)
+    today_start = datetime.combine(now.date(), time.min, tzinfo=BUSINESS_TIMEZONE).astimezone(UTC)
     next_day = today_start + timedelta(days=1)
     month_start = today_start.replace(day=1)
 
@@ -43,7 +45,6 @@ def dashboard_summary(
         select(func.coalesce(func.sum(SaleInvoice.total), 0)).where(
             SaleInvoice.company_id == context.company_id,
             SaleInvoice.branch_id.in_(context.branch_ids),
-            SaleInvoice.status != "void",
             SaleInvoice.created_at >= today_start,
             SaleInvoice.created_at < next_day,
         )
@@ -52,42 +53,39 @@ def dashboard_summary(
         select(func.coalesce(func.sum(SaleInvoice.total), 0)).where(
             SaleInvoice.company_id == context.company_id,
             SaleInvoice.branch_id.in_(context.branch_ids),
-            SaleInvoice.status != "void",
             SaleInvoice.created_at >= month_start,
             SaleInvoice.created_at < next_day,
         )
     ) or Decimal("0")
 
-    sale_paid = (
-        select(func.coalesce(func.sum(SalePayment.amount), 0))
-        .where(
-            SalePayment.invoice_id == SaleInvoice.id,
-            SalePayment.company_id == context.company_id,
-        )
-        .correlate(SaleInvoice)
-        .scalar_subquery()
-    )
+    def returns_in_period(start: datetime) -> Decimal:
+        return db.scalar(
+            select(func.coalesce(func.sum(CommercialReturn.amount), 0)).where(
+                CommercialReturn.company_id == context.company_id,
+                CommercialReturn.branch_id.in_(context.branch_ids),
+                CommercialReturn.sale_id.is_not(None),
+                CommercialReturn.created_at >= start,
+                CommercialReturn.created_at < next_day,
+            )
+        ) or Decimal("0")
+
+    today_sales -= returns_in_period(today_start)
+    month_sales -= returns_in_period(month_start)
+    sale_balances = balance_expressions("sales", context.company_id)
+    purchase_balances = balance_expressions("purchases", context.company_id)
     receivables = db.scalar(
-        select(func.coalesce(func.sum(SaleInvoice.total - sale_paid), 0)).where(
+        select(func.coalesce(func.sum(sale_balances["balance"]), 0))
+        .select_from(SaleInvoice)
+        .where(
             SaleInvoice.company_id == context.company_id,
             SaleInvoice.branch_id.in_(context.branch_ids),
-            SaleInvoice.status == "pending",
         )
     ) or Decimal("0")
-    purchase_paid = (
-        select(func.coalesce(func.sum(PurchasePayment.amount), 0))
-        .where(
-            PurchasePayment.purchase_id == Purchase.id,
-            PurchasePayment.company_id == context.company_id,
-        )
-        .correlate(Purchase)
-        .scalar_subquery()
-    )
     payables = db.scalar(
-        select(func.coalesce(func.sum(Purchase.total - purchase_paid), 0)).where(
-            Purchase.company_id == context.company_id,
-            Purchase.branch_id.in_(context.branch_ids),
-            Purchase.status == "pending",
+        select(func.coalesce(func.sum(purchase_balances["balance"]), 0))
+        .select_from(Purchase)
+        .where(
+            Purchase.company_id == context.company_id, Purchase.branch_id.in_(context.branch_ids)
         )
     ) or Decimal("0")
 
@@ -96,11 +94,12 @@ def dashboard_summary(
         .where(
             InventoryMovement.product_id == Product.id,
             InventoryMovement.company_id == context.company_id,
-            InventoryMovement.branch_id.in_(context.branch_ids),
+            InventoryMovement.branch_id == Branch.id,
         )
-        .correlate(Product)
+        .correlate(Product, Branch)
         .scalar_subquery()
     )
+    minimum = func.coalesce(InventoryPosition.minimum_stock, Product.minimum_stock)
     active_products = (
         db.scalar(
             select(func.count())
@@ -114,13 +113,21 @@ def dashboard_summary(
     )
     low_stock = (
         db.scalar(
-            select(func.count())
+            select(func.count(func.distinct(Product.id)))
             .select_from(Product)
+            .join(Branch, Branch.company_id == Product.company_id)
+            .outerjoin(
+                InventoryPosition,
+                (InventoryPosition.company_id == Product.company_id)
+                & (InventoryPosition.product_id == Product.id)
+                & (InventoryPosition.branch_id == Branch.id),
+            )
             .where(
                 Product.company_id == context.company_id,
                 Product.is_active.is_(True),
-                Product.minimum_stock > 0,
-                Product.minimum_stock > branch_stock,
+                Branch.id.in_(context.branch_ids),
+                minimum > 0,
+                branch_stock <= minimum,
             )
         )
         or 0

@@ -12,6 +12,42 @@
         + Nueva venta
       </button>
     </header>
+    <div class="clients-toolbar">
+      <label class="client-field"
+        >Sucursal<select
+          v-model="filterBranch"
+          @change="
+            page = 1;
+            loadSales();
+          "
+        >
+          <option value="">Todas las autorizadas</option>
+          <option
+            v-for="(id, i) in auth.profile?.branch_ids ?? []"
+            :key="id"
+            :value="id"
+          >
+            Sucursal {{ i + 1 }}
+          </option>
+        </select></label
+      ><label class="client-field"
+        >Desde<input
+          v-model="from"
+          type="date"
+          @change="
+            page = 1;
+            loadSales();
+          " /></label
+      ><label class="client-field"
+        >Hasta<input
+          v-model="to"
+          type="date"
+          @change="
+            page = 1;
+            loadSales();
+          "
+      /></label>
+    </div>
 
     <p
       v-if="message"
@@ -68,14 +104,25 @@
             </td>
             <td>{{ sale.client_name }}</td>
             <td>{{ formatDate(sale.created_at) }}</td>
-            <td>{{ money(sale.total) }}</td>
-            <td>{{ money(sale.balance_due) }}</td>
+            <td>
+              {{ money(sale.net_total)
+              }}<small>Original: {{ money(sale.total) }}</small>
+            </td>
+            <td>
+              {{ money(sale.balance_due)
+              }}<small v-if="Number(sale.credit_balance) > 0"
+                >A favor: {{ money(sale.credit_balance) }}</small
+              ><small>Vence: {{ sale.due_date || "Sin fecha" }}</small>
+            </td>
             <td>
               <span class="sale-status" :class="`sale-${sale.status}`">{{
                 statusLabel(sale.status)
               }}</span>
             </td>
             <td class="client-actions">
+              <button type="button" @click="operationsId = sale.id">
+                Historial y devoluciones
+              </button>
               <button type="button" @click="showSale(sale.id)">Detalle</button
               ><button
                 v-if="sale.status === 'pending'"
@@ -90,6 +137,28 @@
       </table>
     </div>
 
+    <nav class="client-pagination">
+      <button
+        type="button"
+        :disabled="page === 1 || loading"
+        @click="
+          page--;
+          loadSales();
+        "
+      >
+        Anterior</button
+      ><span>Página {{ page }}</span
+      ><button
+        type="button"
+        :disabled="sales.length < 50 || loading"
+        @click="
+          page++;
+          loadSales();
+        "
+      >
+        Siguiente
+      </button>
+    </nav>
     <div
       v-if="saleFormOpen"
       class="client-modal-backdrop"
@@ -145,8 +214,16 @@
           ><input
             v-model.number="line.quantity"
             type="number"
-            min="1"
-            step="1"
+            :min="
+              products.find((p) => p.id === line.product_id)?.allow_fractional
+                ? 0.001
+                : 1
+            "
+            :step="
+              products.find((p) => p.id === line.product_id)?.allow_fractional
+                ? 0.001
+                : 1
+            "
             required
             aria-label="Cantidad"
           /><button
@@ -159,6 +236,11 @@
             ×
           </button>
         </div>
+        <label class="client-field"
+          >Fecha de vencimiento (opcional)<input
+            v-model="saleForm.due_date"
+            type="date"
+        /></label>
         <label class="client-field"
           >Nota opcional<input v-model.trim="saleForm.notes" maxlength="500"
         /></label>
@@ -289,10 +371,18 @@
         <p v-if="detail.notes" class="modal-description">{{ detail.notes }}</p>
       </section>
     </div>
+    <DocumentOperations
+      v-if="operationsId"
+      :id="operationsId"
+      kind="sales"
+      @close="operationsId = null"
+      @changed="loadSales"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
+import DocumentOperations from "../components/DocumentOperations.vue";
 import { computed, onMounted, reactive, ref } from "vue";
 import { ApiError } from "../services/apiClient";
 import { listClients, type ClientRecord } from "../services/clientsService";
@@ -311,6 +401,20 @@ const auth = useAuthStore();
 const sales = ref<SaleRecord[]>([]);
 const clients = ref<ClientRecord[]>([]);
 const products = ref<ProductRecord[]>([]);
+const operationsId = ref<string | null>(null);
+const page = ref(1),
+  filterBranch = ref(""),
+  from = ref(""),
+  to = ref("");
+function listQuery() {
+  const q = new URLSearchParams({ page: String(page.value) });
+  if (filterBranch.value) q.set("branch_id", filterBranch.value);
+  if (from.value)
+    q.set("date_from", new Date(`${from.value}T00:00:00`).toISOString());
+  if (to.value)
+    q.set("date_to", new Date(`${to.value}T23:59:59.999`).toISOString());
+  return q;
+}
 const loading = ref(true);
 const saving = ref(false);
 const loadError = ref("");
@@ -331,6 +435,7 @@ const saleForm = reactive({
   branch_id: "",
   client_id: "",
   notes: "",
+  due_date: "",
   lines: [{ product_id: "", quantity: 1 }],
 });
 const branchIds = computed(() => auth.profile?.branch_ids ?? []);
@@ -372,7 +477,7 @@ async function loadSales(): Promise<void> {
   loading.value = true;
   try {
     [sales.value, clients.value, products.value] = await Promise.all([
-      listSales(auth.accessToken),
+      listSales(auth.accessToken, listQuery()),
       listClients(auth.accessToken).then((result) => result.items),
       listProducts(auth.accessToken),
     ]);
@@ -390,6 +495,7 @@ function startSale(): void {
   saleForm.branch_id = branchIds.value[0] ?? "";
   saleForm.client_id = "";
   saleForm.notes = "";
+  saleForm.due_date = "";
   saleForm.lines.splice(0, saleForm.lines.length, {
     product_id: "",
     quantity: 1,
@@ -419,6 +525,7 @@ async function submitSale(): Promise<void> {
       quantity,
     })),
     notes: saleForm.notes || null,
+    due_date: saleForm.due_date || null,
   };
   try {
     await createSale(auth.accessToken, payload, saleKey.value);

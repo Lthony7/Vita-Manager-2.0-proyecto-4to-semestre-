@@ -1,5 +1,7 @@
+from app.db.models.audit import AuditEvent
 from app.db.models.catalog import InventoryMovement, Product, ProductCategory, Supplier
 from app.db.models.client import Client
+from app.db.models.idempotency import IdempotencyRequest
 from app.db.models.identity import (
     Branch,
     Company,
@@ -11,6 +13,8 @@ from app.db.models.identity import (
     RolePermission,
     User,
 )
+from app.db.models.platform import PlatformAccess as PlatformAccess
+from app.db.models.platform import PlatformAuditEvent as PlatformAuditEvent
 from app.db.models.transactions import (
     CashMovement,
     CashSession,
@@ -24,6 +28,8 @@ from app.db.models.transactions import (
 )
 
 __all__ = [
+    "AuditEvent",
+    "IdempotencyRequest",
     "Branch",
     "Client",
     "CashMovement",
@@ -48,3 +54,8 @@ __all__ = [
     "RolePermission",
     "User",
 ]
+
+from app.db.models.inventory import InventoryPosition as InventoryPosition
+from app.db.models.returns import CommercialReturn as CommercialReturn
+from app.db.models.returns import CommercialReturnLine as CommercialReturnLine
+from app.db.models.returns import DocumentRefund as DocumentRefund

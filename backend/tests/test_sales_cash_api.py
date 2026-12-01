@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 from app.core.security import create_access_token
 
 
@@ -18,7 +20,7 @@ def _ready_sale(client, identity_data, settings):
     ).json()
     client.post(
         f"/api/v1/products/{product['id']}/movements",
-        headers=headers,
+        headers={**headers, "Idempotency-Key": str(uuid4())},
         json={
             "branch_id": str(identity_data["branch_a"]),
             "movement_type": "entry",

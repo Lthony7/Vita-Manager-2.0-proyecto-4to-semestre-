@@ -15,7 +15,11 @@ Fundamentos de una plataforma SaaS para pequeños comercios. El legado Tkinter p
 
 ## Estado actual
 
-La API incluye autenticación por membresía y contexto tenant derivado en servidor. La web usa la identidad visual TraceFlow, se adapta a escritorio/tablet/móvil y ya incluye Clientes, Proveedores, Categorías, Productos y kardex. Las revisiones Alembic `20261130_0002` y `20261130_0003` deben aplicarse en cada base antes de usar esos módulos. Ventas, compras, caja y demás flujos Tkinter se migrarán por entregas; Flutter permanece para una etapa posterior.
+La fase 3 consolida clientes/proveedores, catálogo, inventario por sucursal, ventas/compras con devoluciones y reembolsos, caja, gastos y nueve reportes exportables. Conserva las operaciones existentes y añade trazabilidad, saldos netos, vencimientos y valoración basada en costos documentados. Consulta el [informe de consolidación](docs/development/FASE_3_CONSOLIDACION.md) para pruebas, límites y pendientes antes de producción.
+
+La fase 4 comienza con administración global independiente: acceso de administrador/auditor, directorio de empresas, gestión de accesos globales e historial. Consulta la [primera entrega y los grupos pendientes](docs/development/FASE_4_SAAS.md). Planes, suscripciones y límites todavía no están implementados.
+
+El último esquema local es `20261130_0015`. Estos cambios no se han desplegado: las URLs públicas pueden ejecutar otra versión. Flutter e inteligencia artificial permanecen fuera del alcance actual.
 
 ## Despliegue público
 
@@ -24,7 +28,7 @@ La API incluye autenticación por membresía y contexto tenant derivado en servi
 - Verificación de API y base de datos: [/api/v1/system/health/ready](https://vita-manager-2-0.onrender.com/api/v1/system/health/ready)
 - Configuración, variables y publicación: [Guía de despliegue Render](docs/deployment/RENDER.md).
 
-La interfaz de acceso está publicada. El aprovisionamiento inicial permite crear un comercio y exactamente tres propietarios, una sola vez, usando una clave temporal definida en el entorno del backend. Consulta [los pasos de Render](docs/deployment/RENDER.md). Todavía no hay administración continua de usuarios.
+El aprovisionamiento inicial permite crear un comercio y exactamente tres propietarios, una sola vez, usando una clave temporal definida en el entorno del backend. Consulta [los pasos de Render](docs/deployment/RENDER.md). La administración de usuarios y roles del comercio es independiente del acceso global. Este último se habilita explícitamente mediante la [CLI de plataforma](docs/development/FASE_4_SAAS.md); ser propietario de un comercio no otorga permisos globales.
 
 ## Inicio rápido
 

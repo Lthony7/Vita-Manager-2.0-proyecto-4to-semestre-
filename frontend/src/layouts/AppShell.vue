@@ -19,27 +19,57 @@
           <span class="nav-icon" aria-hidden="true">⌂</span>
           <span>Inicio</span>
         </RouterLink>
-        <RouterLink class="nav-link" to="/clientes" active-class="is-active">
+        <RouterLink
+          v-if="auth.canAccessModule('clients')"
+          class="nav-link"
+          to="/clientes"
+          active-class="is-active"
+        >
           <span class="nav-icon" aria-hidden="true">♧</span>
           <span>Clientes</span>
         </RouterLink>
-        <RouterLink class="nav-link" to="/catalogo" active-class="is-active">
+        <RouterLink
+          v-if="auth.canAccessModule('catalog')"
+          class="nav-link"
+          to="/catalogo"
+          active-class="is-active"
+        >
           <span class="nav-icon" aria-hidden="true">▦</span>
           <span>Productos e inventario</span>
         </RouterLink>
-        <RouterLink class="nav-link" to="/ventas" active-class="is-active">
+        <RouterLink
+          v-if="auth.canAccessModule('sales')"
+          class="nav-link"
+          to="/ventas"
+          active-class="is-active"
+        >
           <span class="nav-icon" aria-hidden="true">＄</span>
           <span>Ventas y facturas</span>
         </RouterLink>
-        <RouterLink class="nav-link" to="/caja" active-class="is-active">
+        <RouterLink
+          v-if="auth.canAccessModule('cash')"
+          class="nav-link"
+          to="/caja"
+          active-class="is-active"
+        >
           <span class="nav-icon" aria-hidden="true">▣</span>
           <span>Caja</span>
         </RouterLink>
-        <RouterLink class="nav-link" to="/compras" active-class="is-active">
+        <RouterLink
+          v-if="auth.canAccessModule('purchases')"
+          class="nav-link"
+          to="/compras"
+          active-class="is-active"
+        >
           <span class="nav-icon" aria-hidden="true">▤</span>
           <span>Compras y proveedores</span>
         </RouterLink>
-        <RouterLink class="nav-link" to="/gastos" active-class="is-active">
+        <RouterLink
+          v-if="auth.canAccessModule('expenses')"
+          class="nav-link"
+          to="/gastos"
+          active-class="is-active"
+        >
           <span class="nav-icon" aria-hidden="true">−</span>
           <span>Gastos</span>
         </RouterLink>
@@ -61,6 +91,14 @@
           <span class="nav-icon" aria-hidden="true">⚿</span>
           <span>Roles y permisos</span>
         </RouterLink>
+        <RouterLink
+          v-if="auth.hasPermission('reports:read')"
+          class="nav-link"
+          to="/reportes"
+          active-class="is-active"
+          ><span class="nav-icon" aria-hidden="true">▥</span
+          ><span>Reportes</span></RouterLink
+        >
       </nav>
 
       <div class="sidebar-bottom">
@@ -90,7 +128,9 @@
                           ? "Usuarios"
                           : $route.name === "roles"
                             ? "Roles y permisos"
-                            : "Inicio"
+                            : $route.name === "reports"
+                              ? "Reportes"
+                              : "Inicio"
           }}
         </div>
         <div class="topbar-meta">

@@ -1,8 +1,18 @@
+import os
 from collections.abc import Generator
+from uuid import uuid4
+
+# Tests never inherit application credentials/configuration from the developer's .env.
+os.environ["APP_ENVIRONMENT"] = "test"
+os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
+os.environ["JWT_SECRET_KEY"] = "test-only-secret-with-more-than-32-characters"
+os.environ["INITIAL_ADMIN_SETUP_KEY"] = ""
+os.environ["CORS_ORIGINS"] = '["https://web.example.test"]'
 
 import pytest
+from database_support import migrate, test_database_url
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, select, text
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -35,6 +45,25 @@ def settings() -> Settings:
 
 @pytest.fixture
 def db_factory() -> Generator[sessionmaker[Session], None, None]:
+    test_url = test_database_url()
+    if test_url is not None:
+        schema = f"test_{uuid4().hex}"
+        admin = create_engine(test_url, hide_parameters=True)
+        with admin.begin() as connection:
+            connection.execute(text(f'CREATE SCHEMA "{schema}"'))
+        engine = create_engine(
+            test_url, hide_parameters=True, connect_args={"options": f"-csearch_path={schema}"}
+        )
+        try:
+            with engine.begin() as connection:
+                migrate(connection)
+            yield sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+        finally:
+            engine.dispose()
+            with admin.begin() as connection:
+                connection.execute(text(f'DROP SCHEMA "{schema}" CASCADE'))
+            admin.dispose()
+        return
     engine = create_engine(
         "sqlite+pysqlite:///:memory:",
         connect_args={"check_same_thread": False},
@@ -49,9 +78,12 @@ def db_factory() -> Generator[sessionmaker[Session], None, None]:
 
     Base.metadata.create_all(engine)
     factory = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-    yield factory
-    Base.metadata.drop_all(engine)
-    engine.dispose()
+    try:
+        yield factory
+    finally:
+        # Disposing the only pool destroys this in-memory database, including
+        # self-referencing reversal rows. Keep foreign keys enabled in all tests.
+        engine.dispose()
 
 
 @pytest.fixture
@@ -92,6 +124,7 @@ def identity_data(db_factory: sessionmaker[Session]):
         membership_b = Membership(company_id=company_b.id, user_id=user.id, status="active")
         role_a = Role(company_id=company_a.id, code="owner", name="Propietario")
         role_b = Role(company_id=company_b.id, code="owner", name="Propietario")
+        custom_role = Role(company_id=company_a.id, code="custom_fixture", name="Vendedor")
         permission = Permission(code="company:read", name="Leer comercio")
         db.add_all(
             [
@@ -102,14 +135,32 @@ def identity_data(db_factory: sessionmaker[Session]):
                 membership_b,
                 role_a,
                 role_b,
+                custom_role,
                 permission,
             ]
         )
+        for code in (
+            "clients:manage",
+            "catalog:manage",
+            "inventory:manage",
+            "sales:manage",
+            "purchases:manage",
+            "cash:manage",
+            "expenses:manage",
+            "reports:read",
+            "users:manage",
+            "roles:manage",
+        ):
+            if db.scalar(select(Permission).where(Permission.code == code)) is None:
+                db.add(Permission(code=code, name=code))
         db.flush()
         db.add_all(
             [
                 MembershipBranch(
                     membership_id=membership_a.id, branch_id=branch_a.id, company_id=company_a.id
+                ),
+                MembershipBranch(
+                    membership_id=membership_b.id, branch_id=branch_b.id, company_id=company_b.id
                 ),
                 MembershipRole(
                     membership_id=membership_a.id, role_id=role_a.id, company_id=company_a.id
@@ -129,4 +180,6 @@ def identity_data(db_factory: sessionmaker[Session]):
             "membership_b": membership_b.id,
             "branch_a": branch_a.id,
             "branch_a_hidden": branch_a_hidden.id,
+            "branch_b": branch_b.id,
+            "custom_role": custom_role.id,
         }

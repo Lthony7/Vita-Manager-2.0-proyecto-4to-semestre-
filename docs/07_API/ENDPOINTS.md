@@ -3,7 +3,7 @@
 La tabla se obtiene de decoradores FastAPI. Los modelos de entrada/salida y dependencias son la fuente del contrato completo; FastAPI expone OpenAPI en `/docs` al iniciar el backend.
 
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-11-30T19:11:53-05:00** · Fuente: routers FastAPI bajo `backend/app/` (lectura AST).
+Generado: **2026-11-30T22:17:31-05:00** · Fuente: routers FastAPI bajo `backend/app/` (lectura AST).
 
 | Método | Ruta | Módulo/etiqueta | Handler |
 |---|---|---|---|
@@ -20,8 +20,10 @@ Generado: **2026-11-30T19:11:53-05:00** · Fuente: routers FastAPI bajo `backend
 | `POST` | `/api/v1/auth/initial-setup` | identity | `create_initial_setup` |
 | `GET` | `/api/v1/auth/me` | identity | `get_profile` |
 | `POST` | `/api/v1/auth/token` | identity | `create_token` |
+| `POST` | `/api/v1/cash-movements/{movement_id}/reverse` | transactions | `reverse_manual` |
 | `POST` | `/api/v1/cash-sessions/` | transactions | `open_cash_session` |
 | `GET` | `/api/v1/cash-sessions/current` | transactions | `current_cash_session` |
+| `GET` | `/api/v1/cash-sessions/history` | transactions | `cash_history` |
 | `POST` | `/api/v1/cash-sessions/{session_id}/close` | transactions | `close_cash_session` |
 | `GET` | `/api/v1/cash-sessions/{session_id}/movements` | transactions | `list_cash_movements` |
 | `POST` | `/api/v1/cash-sessions/{session_id}/movements` | transactions | `create_cash_movement` |
@@ -37,16 +39,29 @@ Generado: **2026-11-30T19:11:53-05:00** · Fuente: routers FastAPI bajo `backend
 | `GET` | `/api/v1/dashboard/summary` | reports | `dashboard_summary` |
 | `GET` | `/api/v1/expenses/` | transactions | `list_expenses` |
 | `POST` | `/api/v1/expenses/` | transactions | `create_expense` |
+| `POST` | `/api/v1/expenses/{expense_id}/void` | transactions | `void_expense` |
+| `GET` | `/api/v1/platform/administrators` | platform | `administrators` |
+| `POST` | `/api/v1/platform/administrators` | platform | `grant` |
+| `PUT` | `/api/v1/platform/administrators/{user_id}` | platform | `update_access` |
+| `GET` | `/api/v1/platform/audit` | platform | `audit` |
+| `POST` | `/api/v1/platform/auth/logout` | platform | `logout` |
+| `GET` | `/api/v1/platform/auth/me` | platform | `profile` |
+| `POST` | `/api/v1/platform/auth/token` | platform | `token` |
+| `GET` | `/api/v1/platform/companies` | platform | `companies` |
+| `GET` | `/api/v1/platform/overview` | platform | `overview` |
 | `GET` | `/api/v1/products` | catalog | `list_products` |
 | `POST` | `/api/v1/products` | catalog | `create_product` |
 | `DELETE` | `/api/v1/products/{product_id}` | catalog | `deactivate_product` |
 | `PUT` | `/api/v1/products/{product_id}` | catalog | `update_product` |
 | `GET` | `/api/v1/products/{product_id}/movements` | catalog | `list_inventory_movements` |
 | `POST` | `/api/v1/products/{product_id}/movements` | catalog | `create_inventory_movement` |
+| `GET` | `/api/v1/products/{product_id}/stock` | catalog | `branch_stock` |
+| `PATCH` | `/api/v1/products/{product_id}/stock/{branch_id}` | catalog | `update_minimum` |
 | `GET` | `/api/v1/purchases/` | transactions | `list_purchases` |
 | `POST` | `/api/v1/purchases/` | transactions | `create_purchase` |
 | `GET` | `/api/v1/purchases/{purchase_id}` | transactions | `get_purchase` |
 | `POST` | `/api/v1/purchases/{purchase_id}/payments` | transactions | `create_purchase_payment` |
+| `GET` | `/api/v1/reports/{report}` | reports | `commercial_report` |
 | `GET` | `/api/v1/sales/` | transactions | `list_sales` |
 | `POST` | `/api/v1/sales/` | transactions | `create_sale` |
 | `GET` | `/api/v1/sales/{invoice_id}` | transactions | `get_sale` |
@@ -58,6 +73,13 @@ Generado: **2026-11-30T19:11:53-05:00** · Fuente: routers FastAPI bajo `backend
 | `PUT` | `/api/v1/suppliers/{supplier_id}` | catalog | `update_supplier` |
 | `GET` | `/api/v1/system/health/live` | system | `liveness` |
 | `GET` | `/api/v1/system/health/ready` | system | `readiness` |
+| `POST` | `/api/v1/{kind}/{document_id}/refunds` | transactions | `create_refund` |
+| `GET` | `/api/v1/{kind}/{document_id}/returns` | transactions | `list_returns` |
+| `POST` | `/api/v1/{kind}/{document_id}/returns` | transactions | `create_return` |
+| `GET` | `/api/v1/{kind}/{document_id}/settlements` | transactions | `settlements` |
+| `GET` | `/api/v1/{kind}/{entity_id}/audit` | clients | `audit_history` |
+| `GET` | `/api/v1/{kind}/{entity_id}/history` | clients | `commercial_history` |
+| `PATCH` | `/api/v1/{kind}/{entity_id}/state` | clients | `change_state` |
 <!-- END GENERATED CONTENT -->
 
 ## Alcance actual

@@ -1,10 +1,11 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -56,6 +57,7 @@ class SaleInvoice(Base):
     user_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     code: Mapped[str] = mapped_column(String(48), nullable=False)
     idempotency_key: Mapped[str | None] = mapped_column(String(100))
+    due_date: Mapped[date | None] = mapped_column(Date)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     tax_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False, default=Decimal("0"))
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
@@ -72,6 +74,7 @@ class SaleInvoice(Base):
 class SaleLine(Base):
     __tablename__ = "sale_lines"
     __table_args__ = (
+        UniqueConstraint("id", "company_id", name="uq_sale_lines_id_company"),
         ForeignKeyConstraint(
             ["invoice_id", "company_id"],
             ["sale_invoices.id", "sale_invoices.company_id"],
@@ -94,7 +97,8 @@ class SaleLine(Base):
     invoice_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     product_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     product_name: Mapped[str] = mapped_column(String(180), nullable=False)
-    quantity: Mapped[int] = mapped_column(nullable=False)
+    quantity: Mapped[Decimal] = mapped_column(Numeric(18, 3), nullable=False)
+    unit_cost: Mapped[Decimal | None] = mapped_column(Numeric(18, 6))
     unit_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     line_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
 
@@ -131,6 +135,7 @@ class CashSession(Base):
     branch_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     opened_by: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     closed_by: Mapped[UUID | None] = mapped_column(Uuid)
+    closing_note: Mapped[str | None] = mapped_column(String(500))
     opening_cash: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     counted_cash: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     expected_cash: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
@@ -144,6 +149,13 @@ class CashSession(Base):
 class CashMovement(Base):
     __tablename__ = "cash_movements"
     __table_args__ = (
+        ForeignKeyConstraint(
+            ["reversal_of_id", "company_id"],
+            ["cash_movements.id", "cash_movements.company_id"],
+            name="fk_cash_movements_reversal_company",
+            ondelete="RESTRICT",
+        ),
+        UniqueConstraint("reversal_of_id", name="uq_cash_movements_reversal"),
         UniqueConstraint("id", "company_id", name="uq_cash_movements_id_company"),
         ForeignKeyConstraint(
             ["session_id", "company_id"],
@@ -178,6 +190,7 @@ class CashMovement(Base):
     method: Mapped[str] = mapped_column(String(16), nullable=False)
     affects_cash: Mapped[bool] = mapped_column(Boolean, nullable=False)
     description: Mapped[str] = mapped_column(String(240), nullable=False)
+    reversal_of_id: Mapped[UUID | None] = mapped_column(Uuid)
     source_type: Mapped[str | None] = mapped_column(String(24))
     source_id: Mapped[UUID | None] = mapped_column(Uuid)
     idempotency_key: Mapped[str | None] = mapped_column(String(100))
@@ -264,6 +277,7 @@ class Purchase(Base):
     user_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     code: Mapped[str] = mapped_column(String(48), nullable=False)
     idempotency_key: Mapped[str | None] = mapped_column(String(100))
+    due_date: Mapped[date | None] = mapped_column(Date)
     subtotal: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
@@ -276,6 +290,7 @@ class Purchase(Base):
 class PurchaseLine(Base):
     __tablename__ = "purchase_lines"
     __table_args__ = (
+        UniqueConstraint("id", "company_id", name="uq_purchase_lines_id_company"),
         ForeignKeyConstraint(
             ["purchase_id", "company_id"],
             ["purchases.id", "purchases.company_id"],
@@ -298,7 +313,7 @@ class PurchaseLine(Base):
     purchase_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     product_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     product_name: Mapped[str] = mapped_column(String(180), nullable=False)
-    quantity: Mapped[int] = mapped_column(nullable=False)
+    quantity: Mapped[Decimal] = mapped_column(Numeric(18, 3), nullable=False)
     unit_cost: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     line_total: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
 
@@ -351,6 +366,7 @@ class PurchasePayment(Base):
 class Expense(Base):
     __tablename__ = "expenses"
     __table_args__ = (
+        CheckConstraint("status IN ('posted', 'void')", name="valid_status"),
         ForeignKeyConstraint(
             ["branch_id", "company_id"],
             ["branches.id", "branches.company_id"],
@@ -387,6 +403,9 @@ class Expense(Base):
     session_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     user_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     cash_movement_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16), default="posted", server_default="posted", nullable=False
+    )
     category: Mapped[str] = mapped_column(String(80), nullable=False)
     description: Mapped[str] = mapped_column(String(240), nullable=False)
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)

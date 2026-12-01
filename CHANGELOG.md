@@ -1,8 +1,57 @@
 # Changelog
 
+## Fase 4 — acceso global (local, 2026-11-30)
+
+- Sesión y permisos de plataforma separados de las membresías comerciales; administrador y auditor.
+- Panel global con empresas, accesos e historial reales; CLI interactiva para aprovisionamiento explícito.
+- Revocación por versión, bloqueo temporal de login, protección transaccional del último administrador; migración `0015` sin altas automáticas.
+- 17 pruebas específicas y regresión completa de 126 pruebas PostgreSQL aprobadas, cobertura 88 %; análisis, formato y compilación web aprobados. Comprobación local en navegador de administrador, auditor y registro de sesiones. Grupo 1 cerrado; grupos 2–7 pendientes, sin publicación.
+
+## Fase 3 — reportes y consolidación (local, 2026-11-30)
+
+- Nueve reportes comerciales con sucursal/fechas, totales completos, paginación y CSV; permiso `reports:read` y protección frente a fórmulas en textos exportados.
+- Cuentas pendientes y márgenes ajustados por devoluciones/reembolsos, costos históricos desconocidos explícitos y límites del día de Ecuador normalizados a UTC.
+- Historial/reactivación de clientes conectado en la web; conservación validada de asociaciones inactivas existentes al editar un producto.
+- Esquema local `20261130_0014`; documentación técnica actualizada. Resultados integrales y límites en `docs/development/FASE_3_CONSOLIDACION.md`. Sin cambios en producción.
+- Validación final: 111 pruebas PostgreSQL aprobadas, cobertura 88 %; SQLite 104 aprobadas y 7 omitidas exclusivas de PostgreSQL; Ruff/formato/mypy, TypeScript/Vite y Prettier aprobados.
+
+## Fase 3 — compras y ventas trazables (local, 2026-11-30)
+
+- Vencimientos, devoluciones parciales, anulaciones compensatorias y reembolsos contra saldo a favor.
+- Documentos y pagos originales conservados; saldos actuales coherentes con devoluciones y reembolsos. Migración `0014`.
+- 10 pruebas PostgreSQL de devoluciones/historial aprobadas, incluida concurrencia; TypeScript/Vite aprobado. Sin despliegue.
+
+## Fase 3 — trazabilidad de caja y gastos (local, 2026-11-30)
+
+- Arqueos explicados, historial de cierres y movimientos compensatorios idempotentes.
+- Anulación trazable de gastos; los cierres originales permanecen inalterados.
+- Control de efectivo disponible para egresos. Migración `0013`; 11 pruebas de caja/comercio/migraciones aprobadas y build web aprobado. Sin despliegue.
+
+## Fase 3 — inventario por sucursal (local, 2026-11-30)
+
+- Cantidades fraccionarias con política de producto, costo promedio ponderado por sucursal y costo de salida conservado en ventas nuevas.
+- Kardex paginado/filtrado, mínimos por sucursal, valoración explícitamente desconocida cuando falta historial de costos; auditoría transaccional.
+- Migración `0012`; verificación en PostgreSQL incluye concurrencia. Build web aprobado. Detalle en `docs/development/FASE_3_CONSOLIDACION.md`. Sin publicación.
+
+## Fase 3 — catálogo (local, 2026-11-30)
+
+- Unicidad normalizada de SKU/categorías, reactivación e historial de cambios.
+- Lectura de catálogo independiente de escritura; selectores recorren todas las páginas.
+- Unidad protegida cuando existe kardex. Migración `0011` falla ante duplicados previos sin alterar esos registros.
+- 11 pruebas PostgreSQL del grupo aprobadas; TypeScript/Vite aprobados. Sin despliegue.
+
 Los cambios relevantes se registran por fecha. No implica que el sistema heredado cumpla los requisitos objetivo.
 
 ## [Unreleased]
+
+### Fase 2 — estabilización y seguridad (30 de noviembre de 2026)
+
+- Corregidos CORS, edición de roles, aislamiento de sucursales en reintentos y alcance de administración de membresías.
+- JWT con audiencia obligatoria, validación de configuración de producción, Argon2 con actualización de parámetros y entradas que rechazan campos adicionales.
+- Reserva transaccional con huella de solicitudes y migración `20261130_0009`; protección de inventario manual y claves estables en formularios de reintento.
+- Logs correlacionados sin cuerpos ni excepciones sensibles; health check de conexión y revisión Alembic; sesión web gestionada ante 401.
+- Pruebas PostgreSQL sobre esquemas desechables, concurrencia, comparación de modelos/migraciones y CI con PostgreSQL; Compose de pruebas aislado.
+- Implementación y verificación locales. Sin push ni despliegue; alcance y límites en `docs/development/FASE_2_ESTABILIZACION.md`.
 
 ### Plataforma
 
@@ -52,3 +101,10 @@ Los cambios relevantes se registran por fecha. No implica que el sistema heredad
 - Registradas instrucciones permanentes en `AGENTS.md`.
 - Añadidos README y documentos iniciales de arquitectura, requisitos, plan, progreso, base de datos, API y seguridad.
 - Registrados hallazgos preliminares de la auditoría técnica del legado.
+
+
+## Fase 3 — grupo 1: clientes y proveedores
+
+Registro, edición y bajas existentes conservados. Añadidos filtros activo/inactivo/todos, reactivación, proveedores paginados y consultas del historial comercial por sucursales autorizadas. El componente de historial permite consultar documentos, saldos y detalle. Auditoría persistente de altas, cambios de campos y estados en la misma transacción, sin copiar datos personales ni credenciales. Los sucesos previos no se inventan. Migración local `20261130_0010`.
+
+Verificación del grupo: 11 pruebas PostgreSQL aprobadas (incluye aislamiento, estados, historial y coherencia Alembic/modelos), mypy aprobado, TypeScript/build aprobado. La validación visual de navegador sigue pendiente. Sin despliegue. Los demás grupos de fase 3 continúan pendientes hasta su entrega específica.

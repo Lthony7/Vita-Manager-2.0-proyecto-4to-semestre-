@@ -128,7 +128,9 @@ class Role(Base):
     membership_links: Mapped[list["MembershipRole"]] = relationship(
         back_populates="role", overlaps="role_links,membership"
     )
-    permission_links: Mapped[list["RolePermission"]] = relationship(back_populates="role")
+    permission_links: Mapped[list["RolePermission"]] = relationship(
+        back_populates="role", cascade="all, delete-orphan"
+    )
 
 
 class Permission(Base):

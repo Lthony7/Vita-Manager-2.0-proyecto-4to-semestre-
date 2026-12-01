@@ -13,7 +13,21 @@
       </button>
     </header>
 
+    <PartnerHistory
+      v-if="historyTarget"
+      :id="historyTarget.id"
+      :name="historyTarget.full_name"
+      kind="clients"
+      @close="historyTarget = null"
+    />
     <div class="clients-toolbar">
+      <label class="client-field"
+        >Estado<select v-model="state" @change="changePage(1)">
+          <option value="active">Activos</option>
+          <option value="inactive">Inactivos</option>
+          <option value="all">Todos</option>
+        </select></label
+      >
       <label class="client-search">
         <span aria-hidden="true">⌕</span>
         <input
@@ -74,7 +88,8 @@
         <tbody>
           <tr v-for="client in clients" :key="client.id">
             <td>
-              <strong>{{ client.full_name }}</strong>
+              <strong>{{ client.full_name }}</strong
+              ><small>{{ client.is_active ? "Activo" : "Inactivo" }}</small>
             </td>
             <td>{{ client.document_number || "—" }}</td>
             <td>
@@ -83,9 +98,25 @@
             </td>
             <td>{{ client.address || "—" }}</td>
             <td class="client-actions">
-              <button type="button" @click="startEdit(client)">Editar</button
+              <button type="button" @click="historyTarget = client">
+                Historial
+              </button>
+              <button
+                v-if="!client.is_active"
+                type="button"
+                @click="reactivate(client)"
+              >
+                Reactivar
+              </button>
+              <button
+                v-if="client.is_active"
+                type="button"
+                @click="startEdit(client)"
+              >
+                Editar</button
               ><button
                 type="button"
+                v-if="client.is_active"
                 class="danger-action"
                 @click="removeClient(client)"
               >
@@ -196,7 +227,8 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, reactive, ref } from "vue";
-import { ApiError } from "../services/apiClient";
+import PartnerHistory from "../components/PartnerHistory.vue";
+import { apiRequest, ApiError } from "../services/apiClient";
 import {
   deactivateClient,
   listClients,
@@ -207,6 +239,8 @@ import {
 import { useAuthStore } from "../stores/authStore";
 
 const auth = useAuthStore();
+const historyTarget = ref<ClientRecord | null>(null);
+const state = ref("active");
 const clients = ref<ClientRecord[]>([]);
 const total = ref(0);
 const page = ref(1);
@@ -236,12 +270,16 @@ async function loadClients(): Promise<void> {
   if (!token) return;
   loading.value = true;
   try {
-    const result = await listClients(token, search.value, page.value);
+    const result = await listClients(
+      token,
+      search.value,
+      page.value,
+      state.value,
+    );
     clients.value = result.items;
     total.value = result.total;
     pageCount.value = Math.max(1, Math.ceil(result.total / result.page_size));
     error.value = false;
-    message.value = "";
   } catch (reason) {
     error.value = true;
     message.value =
@@ -325,6 +363,23 @@ async function submitForm(): Promise<void> {
         : "No se pudo guardar el cliente.";
   } finally {
     saving.value = false;
+  }
+}
+
+async function reactivate(client: ClientRecord): Promise<void> {
+  if (!auth.accessToken) return;
+  try {
+    await apiRequest(`/clients/${client.id}/state`, {
+      method: "PATCH",
+      accessToken: auth.accessToken,
+      body: { is_active: true },
+    });
+    await loadClients();
+    message.value = "Cliente reactivado.";
+    error.value = false;
+  } catch (e) {
+    error.value = true;
+    message.value = e instanceof Error ? e.message : "No se pudo reactivar.";
   }
 }
 

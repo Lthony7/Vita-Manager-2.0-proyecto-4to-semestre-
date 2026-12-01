@@ -31,8 +31,10 @@ export function listClients(
   token: string,
   search = "",
   page = 1,
+  state = "active",
 ): Promise<ClientPage> {
   const query = new URLSearchParams({ page: String(page), page_size: "20" });
+  query.set("state", state);
   if (search.trim()) query.set("search", search.trim());
   return apiRequest(`/clients?${query}`, { accessToken: token });
 }

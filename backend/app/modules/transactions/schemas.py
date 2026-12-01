@@ -1,17 +1,21 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.core.schemas import InputModel
+from app.modules.catalog.quantities import Quantity
 
-class SaleLineCreate(BaseModel):
+
+class SaleLineCreate(InputModel):
     product_id: UUID
-    quantity: int = Field(ge=1, le=1_000_000)
+    quantity: Quantity = Field(gt=0, le=1_000_000, decimal_places=3)
 
 
-class SaleCreate(BaseModel):
+class SaleCreate(InputModel):
+    due_date: date | None = None
     branch_id: UUID
     client_id: UUID
     lines: list[SaleLineCreate] = Field(min_length=1, max_length=100)
@@ -24,15 +28,22 @@ class SaleCreate(BaseModel):
 
 
 class SaleLineRead(BaseModel):
+    returned_quantity: Quantity
+    unit_cost: Decimal | None
     id: UUID
     product_id: UUID
     product_name: str
-    quantity: int
+    quantity: Quantity
     unit_price: Decimal
     line_total: Decimal
 
 
 class SaleRead(BaseModel):
+    due_date: date | None
+    net_total: Decimal
+    returned_amount: Decimal
+    refunded_amount: Decimal
+    credit_balance: Decimal
     id: UUID
     code: str
     branch_id: UUID
@@ -51,6 +62,11 @@ class SaleRead(BaseModel):
 
 
 class SaleListItem(BaseModel):
+    due_date: date | None
+    net_total: Decimal
+    returned_amount: Decimal
+    refunded_amount: Decimal
+    credit_balance: Decimal
     id: UUID
     code: str
     client_id: UUID
@@ -62,7 +78,7 @@ class SaleListItem(BaseModel):
     created_at: datetime
 
 
-class SalePaymentCreate(BaseModel):
+class SalePaymentCreate(InputModel):
     amount: Decimal = Field(gt=Decimal("0"), max_digits=12, decimal_places=2)
     method: Literal["cash", "card", "transfer", "other"]
 
@@ -75,13 +91,14 @@ class SalePaymentRead(BaseModel):
     created_at: datetime
 
 
-class PurchaseLineCreate(BaseModel):
+class PurchaseLineCreate(InputModel):
     product_id: UUID
-    quantity: int = Field(ge=1, le=1_000_000)
+    quantity: Quantity = Field(gt=0, le=1_000_000, decimal_places=3)
     unit_cost: Decimal = Field(ge=Decimal("0"), max_digits=12, decimal_places=2)
 
 
-class PurchaseCreate(BaseModel):
+class PurchaseCreate(InputModel):
+    due_date: date | None = None
     branch_id: UUID
     supplier_id: UUID
     lines: list[PurchaseLineCreate] = Field(min_length=1, max_length=100)
@@ -94,15 +111,21 @@ class PurchaseCreate(BaseModel):
 
 
 class PurchaseLineRead(BaseModel):
+    returned_quantity: Quantity
     id: UUID
     product_id: UUID
     product_name: str
-    quantity: int
+    quantity: Quantity
     unit_cost: Decimal
     line_total: Decimal
 
 
 class PurchaseRead(BaseModel):
+    due_date: date | None
+    net_total: Decimal
+    returned_amount: Decimal
+    refunded_amount: Decimal
+    credit_balance: Decimal
     id: UUID
     code: str
     branch_id: UUID
@@ -120,6 +143,11 @@ class PurchaseRead(BaseModel):
 
 
 class PurchaseListItem(BaseModel):
+    due_date: date | None
+    net_total: Decimal
+    returned_amount: Decimal
+    refunded_amount: Decimal
+    credit_balance: Decimal
     id: UUID
     code: str
     supplier_id: UUID
@@ -131,16 +159,18 @@ class PurchaseListItem(BaseModel):
     created_at: datetime
 
 
-class CashSessionOpen(BaseModel):
+class CashSessionOpen(InputModel):
     branch_id: UUID
     opening_cash: Decimal = Field(ge=Decimal("0"), max_digits=12, decimal_places=2)
 
 
-class CashSessionClose(BaseModel):
+class CashSessionClose(InputModel):
+    closing_note: str | None = Field(default=None, max_length=500)
     counted_cash: Decimal = Field(ge=Decimal("0"), max_digits=12, decimal_places=2)
 
 
 class CashSessionRead(BaseModel):
+    closing_note: str | None
     id: UUID
     branch_id: UUID
     opening_cash: Decimal
@@ -152,7 +182,7 @@ class CashSessionRead(BaseModel):
     closed_at: datetime | None
 
 
-class CashMovementCreate(BaseModel):
+class CashMovementCreate(InputModel):
     movement_type: Literal["income", "expense"]
     amount: Decimal = Field(gt=Decimal("0"), max_digits=12, decimal_places=2)
     description: str = Field(min_length=3, max_length=240)
@@ -167,6 +197,9 @@ class CashMovementCreate(BaseModel):
 
 
 class CashMovementRead(BaseModel):
+    source_type: str | None
+    source_id: UUID | None
+    reversal_of_id: UUID | None
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
@@ -179,7 +212,7 @@ class CashMovementRead(BaseModel):
     created_at: datetime
 
 
-class ExpenseCreate(BaseModel):
+class ExpenseCreate(InputModel):
     branch_id: UUID
     category: str = Field(min_length=2, max_length=80)
     description: str = Field(min_length=3, max_length=240)
@@ -202,6 +235,7 @@ class ExpenseCreate(BaseModel):
 
 
 class ExpenseRead(BaseModel):
+    status: str
     id: UUID
     branch_id: UUID
     session_id: UUID

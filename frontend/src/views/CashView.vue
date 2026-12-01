@@ -267,6 +267,12 @@
             step="0.01"
             required
         /></label>
+        <label class="client-field"
+          >Explicación del arqueo (obligatoria si hay diferencia)<textarea
+            v-model="closingNote"
+            maxlength="500"
+          ></textarea>
+        </label>
         <p v-if="formError" class="form-message is-error" role="alert">
           {{ formError }}
         </p>
@@ -326,10 +332,17 @@
         </div>
       </section>
     </div>
+    <CashHistory
+      v-if="branchId"
+      :key="branchId + historyVersion"
+      :branch-id="branchId"
+      @changed="refresh"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
+import CashHistory from "../components/CashHistory.vue";
 import { onMounted, ref, watch } from "vue";
 import { ApiError } from "../services/apiClient";
 import {
@@ -358,6 +371,8 @@ const closeForm = ref(false);
 const movementType = ref<"income" | "expense" | null>(null);
 const openingCash = ref("0.00");
 const countedCash = ref("");
+const closingNote = ref("");
+const historyVersion = ref(0);
 const movementAmount = ref("");
 const movementDescription = ref("");
 const movementKey = ref("");
@@ -471,8 +486,10 @@ async function submitClose(): Promise<void> {
       auth.accessToken,
       session.value.id,
       countedCash.value,
+      closingNote.value,
     );
     closeForm.value = false;
+    historyVersion.value++;
     message.value = "Caja cerrada y diferencia de arqueo calculada.";
     messageIsError.value = false;
     await refresh();

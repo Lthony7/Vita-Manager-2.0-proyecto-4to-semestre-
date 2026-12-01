@@ -39,9 +39,17 @@ def test_transaction_pooler_disables_prepared_statements_and_client_pool() -> No
     )
 
     assert is_supabase_transaction_pooler(transaction_url)
-    assert psycopg_connect_args(transaction_url) == {"prepare_threshold": None}
+    assert psycopg_connect_args(transaction_url) == {
+        "prepare_threshold": None,
+        "connect_timeout": 10,
+        "sslmode": "require",
+    }
     assert runtime_engine_options(transaction_url)["poolclass"] is NullPool
-    assert runtime_engine_options(transaction_url)["connect_args"] == {"prepare_threshold": None}
+    assert runtime_engine_options(transaction_url)["connect_args"] == {
+        "prepare_threshold": None,
+        "connect_timeout": 10,
+        "sslmode": "require",
+    }
     assert not is_supabase_transaction_pooler(session_url)
-    assert psycopg_connect_args(session_url) == {}
+    assert psycopg_connect_args(session_url) == {"connect_timeout": 10, "sslmode": "require"}
     assert "poolclass" not in runtime_engine_options(session_url)

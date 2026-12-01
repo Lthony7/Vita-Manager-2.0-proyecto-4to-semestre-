@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from app.core.security import create_access_token
 from app.db.models import InventoryMovement
@@ -48,7 +48,7 @@ def test_catalog_and_inventory_kardex_use_company_and_branch_scope(
 
     movement_response = client.post(
         f"/api/v1/products/{product['id']}/movements",
-        headers=headers,
+        headers={**headers, "Idempotency-Key": str(uuid4())},
         json={
             "branch_id": str(identity_data["branch_a"]),
             "movement_type": "entry",
@@ -61,7 +61,7 @@ def test_catalog_and_inventory_kardex_use_company_and_branch_scope(
 
     insufficient = client.post(
         f"/api/v1/products/{product['id']}/movements",
-        headers=headers,
+        headers={**headers, "Idempotency-Key": str(uuid4())},
         json={
             "branch_id": str(identity_data["branch_a"]),
             "movement_type": "exit",

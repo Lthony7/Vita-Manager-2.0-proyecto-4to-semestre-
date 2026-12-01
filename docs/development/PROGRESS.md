@@ -1,5 +1,9 @@
 # Progreso de desarrollo
 
+Estado local más reciente: [fase 4, grupo 1: administración global](FASE_4_SAAS.md), sobre la [consolidación comercial de fase 3](FASE_3_CONSOLIDACION.md). Sin despliegue. Las secciones siguientes conservan el historial de cada entrega.
+
+Cierre automatizado actual: **126 pruebas PostgreSQL aprobadas, 88 % de cobertura**; Ruff, formato, mypy, TypeScript/Vite y Prettier aprobados. Comprobación en navegador local del acceso global, perfil auditor e historial realizada con cuentas de prueba aisladas. La última ejecución completa SQLite corresponde a fase 3 (104 aprobadas y 7 omitidas); no representa la suite actual. Verificación responsive integral, carga y ensayo con copia controlada de producción pendientes. Los grupos 2–7 de fase 4 aún no están implementados.
+
 ## Fase 1 — fundamentos técnicos
 
 **Estado:** fundamentos implementados y validaciones locales completadas.
@@ -99,3 +103,30 @@ La conexión directa de FastAPI a Supabase sigue pendiente porque falta configur
 - Diagnóstico de despliegue: Alembic serializaba la URL de SQLAlchemy con `str(url)`, que sustituye la contraseña por `***`; así el arranque rechazaba cualquier clave aunque Render tuviera una nueva. Se corrigió el renderizado interno y se añadió compatibilidad Psycopg con Transaction pooler; falta confirmar el siguiente despliegue y `alembic current` en producción.
 - Pendiente de ejecutar `alembic upgrade head` en Render/Supabase; el código nuevo no debe usarse en producción antes de aplicar y verificar las revisiones 0002–0005.
 - Próximas fases: anulaciones compensatorias, administración continua de usuarios/roles, reportes ampliados y planes/suscripciones.
+
+
+## Cierre de fase 2 — estabilización y seguridad (30 de noviembre de 2026)
+
+**Estado:** implementación y verificación locales terminadas. Sin cambios en producción, sin push ni despliegue. El legado permanece intacto.
+
+- PostgreSQL 18 temporal: **72 pruebas aprobadas, ninguna omitida**, cobertura **83%**. Incluye migraciones reales hasta `20261130_0009`, comparación sin diferencias de modelos/esquema, aislamiento de empresa/sucursal y concurrencia de ventas/pagos.
+- SQLite: **67 aprobadas, 5 omitidas**, correspondientes a comprobaciones específicas PostgreSQL.
+- Ruff, formato Python, mypy (54 archivos), TypeScript, Vite y Prettier: aprobados. `git diff --check`: sin errores de espacios.
+- npm audit de dependencias de producción: cero vulnerabilidades reportadas. Consistencia de 46 distribuciones Python comprobada mediante metadatos; pip no está disponible en el entorno virtual.
+- Docker: YAML revisado; ejecución no verificada porque no está instalado. CI PostgreSQL 17 configurado, no ejecutado en remoto.
+- Una advertencia de deprecación Starlette/httpx, sin fallos de pruebas.
+- Riesgo histórico: contraseña literal del legado en commit `29910ee`; confirmar rotación si sigue vigente. No se muestra el valor ni se reescribe historial.
+- El despliegue futuro requiere respaldo, revisión del esquema remoto, migración `0009` y coordinación API/frontend. JWT requiere audiencia; las sesiones antiguas deben iniciar sesión de nuevo. Inventario manual requiere `Idempotency-Key`.
+
+Detalle de decisiones, alcance y limitaciones: [FASE_2_ESTABILIZACION.md](FASE_2_ESTABILIZACION.md). Evidencia ejecutada: [verification.json](../_generated/verification.json). Las secciones anteriores describen entregas históricas, no el estado actual de producción.
+
+
+## Fase 3 — grupo 1: clientes y proveedores
+
+Registro, edición y bajas existentes conservados. Añadidos filtros activo/inactivo/todos, reactivación, proveedores paginados y consultas del historial comercial por sucursales autorizadas. El componente de historial permite consultar documentos, saldos y detalle. Auditoría persistente de altas, cambios de campos y estados en la misma transacción, sin copiar datos personales ni credenciales. Los sucesos previos no se inventan. Migración local `20261130_0010`.
+
+Verificación del grupo: 11 pruebas PostgreSQL aprobadas (incluye aislamiento, estados, historial y coherencia Alembic/modelos), mypy aprobado, TypeScript/build aprobado. La validación visual de navegador sigue pendiente. Sin despliegue. Los demás grupos de fase 3 continúan pendientes hasta su entrega específica.
+
+## Fase 3 — grupo 2: catálogo
+
+Implementados y verificados localmente: duplicados normalizados por empresa, estados/reactivación, auditoría de precios/costos del catálogo, bloqueo del cambio de unidad con historial y permiso independiente `catalog:read`. Selectores sin truncamiento en la primera página. 11 pruebas PostgreSQL aprobadas, build web aprobado; validación visual pendiente. Revisión `20261130_0011` no aplicada a producción. Cantidades fraccionarias y valoración se reservan al grupo de inventario.

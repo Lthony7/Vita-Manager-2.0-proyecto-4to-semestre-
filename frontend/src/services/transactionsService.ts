@@ -11,6 +11,7 @@ export interface SaleInput {
   client_id: string;
   lines: SaleLineInput[];
   notes: string | null;
+  due_date?: string | null;
 }
 
 export interface SaleLineRecord extends SaleLineInput {
@@ -32,8 +33,13 @@ export interface SaleRecord {
   total: string;
   amount_paid: string;
   balance_due: string;
+  net_total: string;
+  returned_amount: string;
+  refunded_amount: string;
+  credit_balance: string;
   status: "pending" | "paid" | "void";
   notes: string | null;
+  due_date?: string | null;
   created_at: string;
   lines?: SaleLineRecord[];
 }
@@ -47,6 +53,7 @@ export interface SalePaymentRecord {
 }
 
 export interface CashSessionRecord {
+  closing_note: string | null;
   id: string;
   branch_id: string;
   opening_cash: string;
@@ -59,6 +66,9 @@ export interface CashSessionRecord {
 }
 
 export interface CashMovementRecord {
+  source_type: string | null;
+  source_id: string | null;
+  reversal_of_id: string | null;
   id: string;
   session_id: string;
   movement_type: "income" | "expense";
@@ -80,8 +90,13 @@ export interface PurchaseRecord {
   total: string;
   amount_paid: string;
   balance_due: string;
+  net_total: string;
+  returned_amount: string;
+  refunded_amount: string;
+  credit_balance: string;
   status: "pending" | "paid" | "void";
   notes: string | null;
+  due_date?: string | null;
   created_at: string;
   lines?: Array<{
     id: string;
@@ -94,6 +109,7 @@ export interface PurchaseRecord {
 }
 
 export interface ExpenseRecord {
+  status: "posted" | "void";
   id: string;
   branch_id: string;
   session_id: string;
@@ -105,8 +121,11 @@ export interface ExpenseRecord {
   created_at: string;
 }
 
-export const listExpenses = (token: string): Promise<ExpenseRecord[]> =>
-  apiRequest("/expenses", { accessToken: token });
+export const listExpenses = (
+  token: string,
+  query = new URLSearchParams(),
+): Promise<ExpenseRecord[]> =>
+  apiRequest(`/expenses?${query}`, { accessToken: token });
 
 export function createExpense(
   token: string,
@@ -128,8 +147,11 @@ export function createExpense(
   });
 }
 
-export function listPurchases(token: string): Promise<PurchaseRecord[]> {
-  return apiRequest("/purchases", { accessToken: token });
+export function listPurchases(
+  token: string,
+  query = new URLSearchParams(),
+): Promise<PurchaseRecord[]> {
+  return apiRequest(`/purchases?${query}`, { accessToken: token });
 }
 
 export function createPurchase(
@@ -139,6 +161,7 @@ export function createPurchase(
     supplier_id: string;
     lines: Array<{ product_id: string; quantity: number; unit_cost: string }>;
     notes: string | null;
+    due_date?: string | null;
   },
   idempotencyKey: string,
 ): Promise<PurchaseRecord> {
@@ -164,8 +187,11 @@ export function createPurchasePayment(
   });
 }
 
-export function listSales(token: string): Promise<SaleRecord[]> {
-  return apiRequest("/sales", { accessToken: token });
+export function listSales(
+  token: string,
+  query = new URLSearchParams(),
+): Promise<SaleRecord[]> {
+  return apiRequest(`/sales?${query}`, { accessToken: token });
 }
 
 export function getSale(token: string, saleId: string): Promise<SaleRecord> {
@@ -250,10 +276,11 @@ export function closeCashSession(
   token: string,
   sessionId: string,
   countedCash: string,
+  closingNote = "",
 ): Promise<CashSessionRecord> {
   return apiRequest(`/cash-sessions/${sessionId}/close`, {
     method: "POST",
     accessToken: token,
-    body: { counted_cash: countedCash },
+    body: { counted_cash: countedCash, closing_note: closingNote || null },
   });
 }

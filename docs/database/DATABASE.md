@@ -1,8 +1,10 @@
-# Modelo inicial de base de datos
+# Modelo de base de datos
 
 ## Alcance de las revisiones Alembic
 
-Las revisiones `20261128_0001` a `20261130_0008` crean identidad, clientes, catálogo, inventario, ventas, caja, compras y ajustes de identidad comercial. Ninguna altera ni importa el esquema `vita_manager_bd` del proyecto heredado.
+Las revisiones `20261128_0001` a `20261130_0015` crean identidad, clientes, catálogo, inventario, ventas, caja, compras, auditoría, devoluciones y acceso global. Ninguna altera ni importa el esquema `vita_manager_bd` del proyecto heredado. En esta fase solo se aplicaron a bases locales desechables de pruebas.
+
+La revisión `0015` añade `platform_access` (PK/FK usuario, rol global, estado, versión de sesión y bloqueo temporal) y `platform_audit_events` (actor, fuente, motivo y cambio). Son tablas de control de la plataforma, independientes del tenant y de sus documentos financieros. No generan cuentas automáticamente; no hay tablas de planes ni suscripciones todavía. La reversión automática se rechaza para conservar el historial.
 
 | Tabla | Propósito | Clave de aislamiento |
 |---|---|---|
@@ -34,9 +36,9 @@ Las relaciones documentales para ventas, compras y caja se describen en [el mode
 - Estado se restringe por `CHECK` en empresa, sucursal y membresía.
 - Cada rol pertenece a una empresa; el catálogo de permisos no está ligado a datos de una empresa.
 - Una cuenta puede tener membresías en varias empresas, pero cada solicitud utiliza una membresía validada concreta.
-- Los clientes son compartidos por el comercio y por eso se asocian a `company_id`; operaciones por sucursal se definirán cuando se migren ventas/compras/inventario.
+- Clientes y catálogo son compartidos por el comercio; ventas, compras, caja, gastos e inventario quedan asociados también a sucursal.
 - Productos se comparten dentro del comercio y no guardan un contador de stock editable. La existencia es la suma de movimientos del kardex, limitada en la API a sucursales asignadas a la membresía.
-- Cada movimiento es firmado, referencia a empresa, producto, sucursal y operador. No se borran movimientos desde API; los ajustes y reversas futuras deben generar registros trazables.
+- Cada movimiento es firmado y referencia empresa, producto, sucursal y operador. Ajustes, devoluciones y compensaciones agregan registros; no se borran movimientos desde API.
 - No hay `ON DELETE CASCADE` para evitar borrar accidentalmente usuarios, roles o empresas con trazabilidad. Se definirán baja lógica y retención por dominio.
 - Alembic es la fuente versionada; modelos se cargan en `Base.metadata` para generar revisiones y comprobar drift.
 
@@ -61,9 +63,28 @@ Revisar cada migración generada manualmente. No ejecutar contra base heredada. 
 - El archivo raíz `.env` es local e ignorado por Git. Para que FastAPI opere contra Supabase, completar `DATABASE_URL` con la cadena PostgreSQL del proyecto. La conexión de FastAPI desde el entorno local aún no se ha probado.
 - No hay Edge Functions que necesiten secretos propios; no se configuraron secretos de funciones.
 
-## Pendientes antes de datos comerciales/producción
+## Pendientes antes de producción
 
-- Decidir/validar aislamiento por filtros de API, Row-Level Security u otra estrategia.
-- Reglas de tenant/branch por entidad, índices compuestos, claves únicas tenant-aware e integridad de relaciones.
-- Pruebas de downgrade/upgrade desde Alembic con `DATABASE_URL` directo y estrategia de backup/restore.
-- Auditoría/retención, transacciones, bloqueo/idempotencia, timezone, tipos monetarios y semillas controladas.
+- Aislamiento de API y FKs compuestas probado localmente; no se han implementado políticas RLS. Revisar privilegios del usuario PostgreSQL antes del despliegue.
+- Ensayar migración sobre una copia controlada del esquema remoto y restauración de respaldo; revisar colisiones normalizadas de catálogo antes de `0011`.
+- Las revisiones `0012`–`0014` rechazan downgrade que pierda precisión o historial. Una recuperación de producción requiere un plan de restauración, no borrar devoluciones.
+- Validar rendimiento con volúmenes representativos, retención y exportaciones prolongadas. Costos históricos ausentes permanecen desconocidos.
+
+## Revisiones de fase 3
+
+| Revisión | Cambio y justificación |
+|---|---|
+| `0010` | `audit_events`: actor, empresa/sucursal, entidad, acción y campos modificados. Se agrega en la misma transacción comercial; no almacena contraseñas ni cuerpos de autenticación |
+| `0011` | Índices únicos de nombre de categoría/SKU normalizados por empresa y permiso `catalog:read`; impide duplicados por espacios o mayúsculas |
+| `0012` | Cantidades `NUMERIC(18,3)`, política de fracciones y `inventory_positions` por empresa/sucursal/producto para mínimo y costo promedio `NUMERIC(18,6)`; costo snapshot en kardex/venta |
+| `0013` | Nota de arqueo, estado de gasto y `cash_movements.reversal_of_id` único; conserva cierres y evita compensaciones duplicadas |
+| `0014` | Vencimientos opcionales, `commercial_returns`, `commercial_return_lines` y `document_refunds`; conserva documento, cantidades y pagos originales |
+
+`inventory_positions` no duplica el stock: las existencias siguen siendo la suma del kardex. Una entrada con costo conocido actualiza promedio ponderado; la ausencia de costo anterior no se rellena con el precio actual. Devoluciones de venta reingresan al costo histórico disponible. Devoluciones a proveedor salen al promedio vigente; su crédito comercial conserva el valor del documento, por lo que pueden existir diferencias de valoración. El reporte operativo no pretende sustituir un libro contable tributario.
+
+Documentos, devoluciones, líneas, reembolsos y movimientos usan FKs compuestas de empresa. Las reglas de cantidad y saldo requieren además bloqueo transaccional del documento y producto. Las claves idempotentes se reservan por empresa/operación; una repetición con distinto contenido se rechaza. Las migraciones se comparan con los modelos en PostgreSQL real durante la suite.
+
+
+## Estabilización 0009
+
+Añade `idempotency_requests` para reservar claves por empresa y operación con huella de contenido y confirmación atómica. Alinea la FK de empresa del kardex con RESTRICT en PostgreSQL y el índice parcial de caja en SQLite. No modifica documentos financieros existentes ni importa el legado. Se valida mediante Alembic en esquemas PostgreSQL temporales y comparación con modelos. No aplicada a producción en esta fase. Un downgrade elimina las reservas y no debe usarse como recuperación de producción.

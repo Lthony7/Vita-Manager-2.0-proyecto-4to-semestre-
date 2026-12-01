@@ -13,6 +13,38 @@
         + Registrar gasto
       </button>
     </header>
+    <div class="clients-toolbar">
+      <label class="client-field"
+        >Sucursal<select
+          v-model="filterBranch"
+          @change="
+            page = 1;
+            load();
+          "
+        >
+          <option value="">Todas las autorizadas</option>
+          <option v-for="(id, i) in branches" :key="id" :value="id">
+            Sucursal {{ i + 1 }}
+          </option>
+        </select></label
+      ><label class="client-field"
+        >Desde<input
+          v-model="from"
+          type="date"
+          @change="
+            page = 1;
+            load();
+          " /></label
+      ><label class="client-field"
+        >Hasta<input
+          v-model="to"
+          type="date"
+          @change="
+            page = 1;
+            load();
+          "
+      /></label>
+    </div>
     <p
       v-if="message"
       class="client-message"
@@ -47,6 +79,8 @@
             <th>Método</th>
             <th>Comprobante</th>
             <th>Monto</th>
+            <th>Estado</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -57,10 +91,42 @@
             <td>{{ method(item.payment_method) }}</td>
             <td>{{ item.receipt_reference || "—" }}</td>
             <td>{{ money(item.amount) }}</td>
+            <td>{{ item.status === "void" ? "Anulado" : "Registrado" }}</td>
+            <td>
+              <button
+                v-if="item.status === 'posted'"
+                type="button"
+                @click="startVoid(item)"
+              >
+                Anular con compensación
+              </button>
+            </td>
           </tr>
         </tbody>
       </table>
     </div>
+    <nav class="client-pagination">
+      <button
+        type="button"
+        :disabled="page === 1 || loading"
+        @click="
+          page--;
+          load();
+        "
+      >
+        Anterior</button
+      ><span>Página {{ page }}</span
+      ><button
+        type="button"
+        :disabled="items.length < 50 || loading"
+        @click="
+          page++;
+          load();
+        "
+      >
+        Siguiente
+      </button>
+    </nav>
     <div
       v-if="formOpen"
       class="client-modal-backdrop"
@@ -133,10 +199,39 @@
         </div>
       </form>
     </div>
+    <div v-if="voiding" class="client-modal-backdrop">
+      <form class="client-modal" @submit.prevent="voidExpense">
+        <h2>Anular gasto</h2>
+        <p>{{ voiding.description }} · {{ money(voiding.amount) }}</p>
+        <p>
+          Registra esta anulación cuando corresponda revertir el pago. La
+          compensación se guardará en la caja abierta de la misma sucursal.
+        </p>
+        <label class="client-field"
+          >Motivo<textarea
+            v-model.trim="voidReason"
+            required
+            minlength="5"
+            maxlength="240"
+          ></textarea>
+        </label>
+        <p v-if="voidError" class="form-message is-error" role="alert">
+          {{ voidError }}
+        </p>
+        <div class="modal-actions">
+          <button type="button" :disabled="saving" @click="voiding = null">
+            Cancelar</button
+          ><button class="clients-primary" :disabled="saving">
+            Confirmar anulación
+          </button>
+        </div>
+      </form>
+    </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { apiRequest } from "../services/apiClient";
 import { onMounted, reactive, ref } from "vue";
 import {
   createExpense,
@@ -149,6 +244,7 @@ const items = ref<ExpenseRecord[]>([]);
 const branches = auth.profile?.branch_ids ?? [];
 const loading = ref(true);
 const saving = ref(false);
+const expenseKey = ref(crypto.randomUUID());
 const formOpen = ref(false);
 const loadError = ref("");
 const formError = ref("");
@@ -178,12 +274,22 @@ const method = (value: string) =>
     card: "Tarjeta",
     other: "Otro",
   })[value] ?? value;
+const page = ref(1),
+  filterBranch = ref(""),
+  from = ref(""),
+  to = ref("");
 async function load(): Promise<void> {
   if (!auth.accessToken) return;
   loading.value = true;
   loadError.value = "";
   try {
-    items.value = await listExpenses(auth.accessToken);
+    const query = new URLSearchParams({ page: String(page.value) });
+    if (filterBranch.value) query.set("branch_id", filterBranch.value);
+    if (from.value)
+      query.set("date_from", new Date(`${from.value}T00:00:00`).toISOString());
+    if (to.value)
+      query.set("date_to", new Date(`${to.value}T23:59:59.999`).toISOString());
+    items.value = await listExpenses(auth.accessToken, query);
   } catch (error) {
     loadError.value =
       error instanceof Error ? error.message : "Error inesperado.";
@@ -192,15 +298,16 @@ async function load(): Promise<void> {
   }
 }
 async function submit(): Promise<void> {
-  if (!auth.accessToken) return;
+  if (!auth.accessToken || saving.value) return;
   saving.value = true;
   formError.value = "";
   try {
     await createExpense(
       auth.accessToken,
       { ...form, receipt_reference: form.receipt_reference || null },
-      crypto.randomUUID(),
+      expenseKey.value,
     );
+    expenseKey.value = crypto.randomUUID();
     formOpen.value = false;
     message.value = "Gasto registrado y reflejado en caja.";
     isError.value = false;
@@ -212,6 +319,38 @@ async function submit(): Promise<void> {
   } catch (error) {
     formError.value =
       error instanceof Error ? error.message : "No se pudo registrar el gasto.";
+  } finally {
+    saving.value = false;
+  }
+}
+const voiding = ref<ExpenseRecord | null>(null),
+  voidReason = ref(""),
+  voidError = ref(""),
+  voidKey = ref("");
+function startVoid(item: ExpenseRecord) {
+  voiding.value = item;
+  voidReason.value = "";
+  voidError.value = "";
+  voidKey.value = crypto.randomUUID();
+}
+async function voidExpense() {
+  if (!voiding.value || saving.value) return;
+  saving.value = true;
+  voidError.value = "";
+  try {
+    await apiRequest(`/expenses/${voiding.value.id}/void`, {
+      method: "POST",
+      accessToken: auth.accessToken!,
+      headers: { "Idempotency-Key": voidKey.value },
+      body: { reason: voidReason.value },
+    });
+    voiding.value = null;
+    message.value = "Gasto anulado con movimiento compensatorio.";
+    isError.value = false;
+    await load();
+  } catch (e) {
+    voidError.value =
+      e instanceof Error ? e.message : "No se pudo anular el gasto.";
   } finally {
     saving.value = false;
   }

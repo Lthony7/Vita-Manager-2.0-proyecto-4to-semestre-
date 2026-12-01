@@ -3,12 +3,14 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+from app.core.schemas import InputModel
+
 
 def clean_optional(value: str | None) -> str | None:
     return value.strip() or None if value is not None else None
 
 
-class ClientFields(BaseModel):
+class ClientFields(InputModel):
     document_number: str | None = Field(default=None, max_length=32)
     full_name: str = Field(min_length=2, max_length=180)
     email: EmailStr | None = None

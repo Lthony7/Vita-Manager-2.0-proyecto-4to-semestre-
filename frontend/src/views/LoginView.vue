@@ -113,6 +113,9 @@
         <p class="login-security-note">
           <span aria-hidden="true">◇</span> Acceso protegido por tu organización
         </p>
+        <RouterLink class="setup-link" :to="{ name: 'platform-login' }"
+          >Administración de plataforma</RouterLink
+        >
       </form>
     </section>
   </main>

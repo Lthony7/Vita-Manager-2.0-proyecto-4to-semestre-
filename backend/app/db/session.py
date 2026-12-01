@@ -1,6 +1,7 @@
 from collections.abc import Generator
 from functools import lru_cache
 
+from fastapi import HTTPException
 from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -23,8 +24,20 @@ def get_session_factory() -> sessionmaker[Session]:
 
 
 def get_db() -> Generator[Session, None, None]:
-    session = get_session_factory()()
+    try:
+        session = get_session_factory()()
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "database_unavailable",
+                "message": "Base de datos no disponible.",
+            },
+        ) from exc
     try:
         yield session
+    except Exception:
+        session.rollback()
+        raise
     finally:
         session.close()

@@ -9,16 +9,18 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
-    Integer,
     Numeric,
     String,
     UniqueConstraint,
     Uuid,
+    column,
+    false,
     func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+from app.db.expressions import trim_text
 
 
 class ProductCategory(Base):
@@ -26,6 +28,12 @@ class ProductCategory(Base):
     __table_args__ = (
         UniqueConstraint("id", "company_id", name="uq_product_categories_id_company"),
         UniqueConstraint("company_id", "name", name="uq_product_categories_company_name"),
+        Index(
+            "uq_categories_company_name_normalized",
+            "company_id",
+            func.lower(trim_text(column("name"))),
+            unique=True,
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True, default=uuid4)
@@ -67,6 +75,12 @@ class Product(Base):
     __table_args__ = (
         UniqueConstraint("id", "company_id", name="uq_products_id_company"),
         UniqueConstraint("company_id", "sku", name="uq_products_company_sku"),
+        Index(
+            "uq_products_company_sku_normalized",
+            "company_id",
+            func.lower(trim_text(column("sku"))),
+            unique=True,
+        ),
         ForeignKeyConstraint(
             ["category_id", "company_id"],
             ["product_categories.id", "product_categories.company_id"],
@@ -93,12 +107,17 @@ class Product(Base):
     supplier_id: Mapped[UUID | None] = mapped_column(Uuid)
     sku: Mapped[str | None] = mapped_column(String(60))
     name: Mapped[str] = mapped_column(String(180), nullable=False)
+    allow_fractional: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default=false(), nullable=False
+    )
     unit: Mapped[str] = mapped_column(String(30), nullable=False, default="Unidad")
     sale_price: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     cost_price: Mapped[Decimal] = mapped_column(
         Numeric(12, 2), nullable=False, default=Decimal("0")
     )
-    minimum_stock: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    minimum_stock: Mapped[Decimal] = mapped_column(
+        Numeric(18, 3), nullable=False, default=Decimal("0")
+    )
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
@@ -137,7 +156,8 @@ class InventoryMovement(Base):
     product_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     user_id: Mapped[UUID] = mapped_column(Uuid, nullable=False)
     movement_type: Mapped[str] = mapped_column(String(20), nullable=False)
-    quantity_delta: Mapped[int] = mapped_column(Integer, nullable=False)
+    quantity_delta: Mapped[Decimal] = mapped_column(Numeric(18, 3), nullable=False)
+    unit_cost: Mapped[Decimal | None] = mapped_column(Numeric(18, 6))
     reason: Mapped[str] = mapped_column(String(240), nullable=False)
     source_type: Mapped[str | None] = mapped_column(String(24))
     source_id: Mapped[UUID | None] = mapped_column(Uuid)

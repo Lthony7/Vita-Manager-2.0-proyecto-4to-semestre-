@@ -1,10 +1,15 @@
+from datetime import datetime
+from decimal import Decimal
+from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import func, or_, select
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from sqlalchemy import func, or_, select, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.audit import record_event
+from app.core.dates import utc_date_range
 from app.db.models import (
     Branch,
     InventoryMovement,
@@ -13,6 +18,7 @@ from app.db.models import (
     Supplier,
 )
 from app.db.session import get_db
+from app.modules.catalog.inventory import apply_movement, validate_quantity
 from app.modules.catalog.schemas import (
     CategoryCreate,
     CategoryRead,
@@ -28,6 +34,7 @@ from app.modules.identity.context import (
     get_current_tenant_context,
     require_permission,
 )
+from app.modules.transactions.idempotency import reserve_request, validate_replay
 
 router = APIRouter(tags=["Catálogo e inventario"])
 
@@ -46,16 +53,19 @@ def duplicate_error(field: str) -> HTTPException:
     )
 
 
-def ensure_related_records(db: Session, context: TenantContext, payload: ProductWrite) -> None:
+def ensure_related_records(
+    db: Session, context: TenantContext, payload: ProductWrite, current: Product | None = None
+) -> None:
     if payload.category_id is not None:
         category = db.scalar(
             select(ProductCategory).where(
                 ProductCategory.id == payload.category_id,
                 ProductCategory.company_id == context.company_id,
-                ProductCategory.is_active.is_(True),
             )
         )
-        if category is None:
+        if category is None or (
+            not category.is_active and (current is None or current.category_id != category.id)
+        ):
             raise HTTPException(
                 status_code=422,
                 detail={
@@ -68,10 +78,11 @@ def ensure_related_records(db: Session, context: TenantContext, payload: Product
             select(Supplier).where(
                 Supplier.id == payload.supplier_id,
                 Supplier.company_id == context.company_id,
-                Supplier.is_active.is_(True),
             )
         )
-        if supplier is None:
+        if supplier is None or (
+            not supplier.is_active and (current is None or current.supplier_id != supplier.id)
+        ):
             raise HTTPException(
                 status_code=422,
                 detail={
@@ -117,6 +128,7 @@ def product_response(db: Session, product: Product, context: TenantContext) -> d
         "sku": product.sku,
         "name": product.name,
         "unit": product.unit,
+        "allow_fractional": product.allow_fractional,
         "category_id": product.category_id,
         "category_name": category_name,
         "supplier_id": product.supplier_id,
@@ -124,7 +136,7 @@ def product_response(db: Session, product: Product, context: TenantContext) -> d
         "sale_price": product.sale_price,
         "cost_price": product.cost_price,
         "minimum_stock": product.minimum_stock,
-        "stock": int(stock),
+        "stock": Decimal(stock),
         "is_active": product.is_active,
         "created_at": product.created_at,
     }
@@ -132,18 +144,23 @@ def product_response(db: Session, product: Product, context: TenantContext) -> d
 
 @router.get("/categories", response_model=list[CategoryRead])
 def list_categories(
+    state: Literal["active", "inactive", "all"] = Query("active"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(100, ge=1, le=300),
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[ProductCategory]:
-    require_permission("catalog:manage")(context)
+    require_permission("catalog:read")(context)
     return list(
         db.scalars(
             select(ProductCategory)
             .where(
                 ProductCategory.company_id == context.company_id,
-                ProductCategory.is_active.is_(True),
+                (ProductCategory.is_active.is_(state == "active") if state != "all" else true()),
             )
-            .order_by(ProductCategory.name)
+            .order_by(ProductCategory.name, ProductCategory.id)
+            .offset((page - 1) * page_size)
+            .limit(page_size)
         ).all()
     )
 
@@ -158,6 +175,8 @@ def create_category(
     category = ProductCategory(company_id=context.company_id, name=payload.name)
     db.add(category)
     try:
+        db.flush()
+        record_event(db, context, "categories", category.id, "created")
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -183,6 +202,15 @@ def update_category(
     )
     if category is None:
         raise not_found("category")
+    if category.name != payload.name:
+        record_event(
+            db,
+            context,
+            "categories",
+            category.id,
+            "updated",
+            {"changes": {"name": {"before": category.name, "after": payload.name}}},
+        )
     category.name = payload.name
     try:
         db.commit()
@@ -210,25 +238,37 @@ def deactivate_category(
     if category is None:
         raise not_found("category")
     category.is_active = False
+    record_event(
+        db, context, "categories", category.id, "state_changed", {"before": True, "after": False}
+    )
     db.commit()
 
 
 @router.get("/suppliers", response_model=list[SupplierRead])
 def list_suppliers(
     search: str | None = Query(default=None, max_length=100),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=200),
+    state: Literal["active", "inactive", "all"] = Query("active"),
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[Supplier]:
-    require_permission("catalog:manage")(context)
-    query = select(Supplier).where(
-        Supplier.company_id == context.company_id, Supplier.is_active.is_(True)
-    )
+    require_permission("catalog:read")(context)
+    query = select(Supplier).where(Supplier.company_id == context.company_id)
+    if state != "all":
+        query = query.where(Supplier.is_active.is_(state == "active"))
     if search and search.strip():
         term = f"%{search.strip()}%"
         query = query.where(
             or_(Supplier.name.ilike(term), Supplier.tax_id.ilike(term), Supplier.email.ilike(term))
         )
-    return list(db.scalars(query.order_by(Supplier.name).limit(200)).all())
+    return list(
+        db.scalars(
+            query.order_by(Supplier.name, Supplier.id)
+            .offset((page - 1) * page_size)
+            .limit(page_size)
+        ).all()
+    )
 
 
 @router.post("/suppliers", response_model=SupplierRead, status_code=201)
@@ -241,6 +281,8 @@ def create_supplier(
     supplier = Supplier(company_id=context.company_id, **payload.model_dump())
     db.add(supplier)
     try:
+        db.flush()
+        record_event(db, context, "suppliers", supplier.id, "created")
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -266,9 +308,14 @@ def update_supplier(
     )
     if supplier is None:
         raise not_found("supplier")
+    changed = [
+        field for field, value in payload.model_dump().items() if getattr(supplier, field) != value
+    ]
     for field, value in payload.model_dump().items():
         setattr(supplier, field, value)
     try:
+        if changed:
+            record_event(db, context, "suppliers", supplier.id, "updated", {"fields": changed})
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -294,6 +341,9 @@ def deactivate_supplier(
     if supplier is None:
         raise not_found("supplier")
     supplier.is_active = False
+    record_event(
+        db, context, "suppliers", supplier.id, "state_changed", {"before": True, "after": False}
+    )
     db.commit()
 
 
@@ -301,10 +351,13 @@ def deactivate_supplier(
 def list_products(
     search: str | None = Query(default=None, max_length=100),
     branch_id: UUID | None = None,
+    state: Literal["active", "inactive", "all"] = Query("active"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(100, ge=1, le=300),
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[dict[str, object]]:
-    require_permission("catalog:manage")(context)
+    require_permission("catalog:read")(context)
     if branch_id is not None and branch_id not in context.branch_ids:
         raise HTTPException(
             status_code=403,
@@ -334,12 +387,17 @@ def list_products(
             Supplier,
             (Supplier.id == Product.supplier_id) & (Supplier.company_id == Product.company_id),
         )
-        .where(Product.company_id == context.company_id, Product.is_active.is_(True))
+        .where(
+            Product.company_id == context.company_id,
+            (Product.is_active.is_(state == "active") if state != "all" else true()),
+        )
     )
     if search and search.strip():
         term = f"%{search.strip()}%"
         query = query.where(or_(Product.name.ilike(term), Product.sku.ilike(term)))
-    rows = db.execute(query.order_by(Product.name).limit(300)).all()
+    rows = db.execute(
+        query.order_by(Product.name, Product.id).offset((page - 1) * page_size).limit(page_size)
+    ).all()
     result: list[dict[str, object]] = []
     for product, category_name, supplier_name, current_stock in rows:
         result.append(
@@ -348,6 +406,7 @@ def list_products(
                 "sku": product.sku,
                 "name": product.name,
                 "unit": product.unit,
+                "allow_fractional": product.allow_fractional,
                 "category_id": product.category_id,
                 "category_name": category_name,
                 "supplier_id": product.supplier_id,
@@ -355,7 +414,7 @@ def list_products(
                 "sale_price": product.sale_price,
                 "cost_price": product.cost_price,
                 "minimum_stock": product.minimum_stock,
-                "stock": int(current_stock),
+                "stock": Decimal(current_stock),
                 "is_active": product.is_active,
                 "created_at": product.created_at,
             }
@@ -372,8 +431,11 @@ def create_product(
     require_permission("catalog:manage")(context)
     ensure_related_records(db, context, payload)
     product = Product(company_id=context.company_id, **payload.model_dump())
+    validate_quantity(product, payload.minimum_stock)
     db.add(product)
     try:
+        db.flush()
+        record_event(db, context, "products", product.id, "created")
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -391,18 +453,45 @@ def update_product(
 ) -> dict[str, object]:
     require_permission("catalog:manage")(context)
     product = db.scalar(
-        select(Product).where(
+        select(Product)
+        .where(
             Product.id == product_id,
             Product.company_id == context.company_id,
             Product.is_active.is_(True),
         )
+        .with_for_update()
     )
     if product is None:
         raise not_found("product")
-    ensure_related_records(db, context, payload)
+    if (
+        payload.unit != product.unit or payload.allow_fractional != product.allow_fractional
+    ) and db.scalar(
+        select(InventoryMovement.id)
+        .where(
+            InventoryMovement.product_id == product.id,
+            InventoryMovement.company_id == context.company_id,
+        )
+        .limit(1)
+    ):
+        raise HTTPException(
+            409,
+            detail={
+                "code": "unit_has_history",
+                "message": "La unidad no puede cambiar cuando existe historial de inventario.",
+            },
+        )
+    changes = {
+        field: {"before": str(getattr(product, field)), "after": str(value)}
+        for field, value in payload.model_dump().items()
+        if getattr(product, field) != value
+    }
+    ensure_related_records(db, context, payload, current=product)
     for field, value in payload.model_dump().items():
         setattr(product, field, value)
+    validate_quantity(product, payload.minimum_stock)
     try:
+        if changes:
+            record_event(db, context, "products", product.id, "updated", {"changes": changes})
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -428,6 +517,9 @@ def deactivate_product(
     if product is None:
         raise not_found("product")
     product.is_active = False
+    record_event(
+        db, context, "products", product.id, "state_changed", {"before": True, "after": False}
+    )
     db.commit()
 
 
@@ -437,10 +529,26 @@ def deactivate_product(
 def create_inventory_movement(
     product_id: UUID,
     payload: InventoryMovementCreate,
+    idempotency_key: str = Header(min_length=8, max_length=100, alias="Idempotency-Key"),
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> InventoryMovement:
     require_permission("inventory:manage")(context)
+    reservation, replay = reserve_request(
+        db, context, "inventory", idempotency_key, payload, product_id
+    )
+    if replay:
+        movement = db.scalar(
+            select(InventoryMovement).where(
+                InventoryMovement.id == reservation.result_id,
+                InventoryMovement.company_id == context.company_id,
+                InventoryMovement.product_id == product_id,
+            )
+        )
+        if movement is None:
+            raise not_found("movement")
+        validate_replay(db, context, movement.branch_id, replay)
+        return movement
     if payload.branch_id not in context.branch_ids:
         raise HTTPException(
             status_code=403,
@@ -466,34 +574,25 @@ def create_inventory_movement(
     )
     if product is None:
         raise not_found("product")
-    current_stock = int(
-        db.scalar(
-            select(func.coalesce(func.sum(InventoryMovement.quantity_delta), 0)).where(
-                InventoryMovement.company_id == context.company_id,
-                InventoryMovement.product_id == product.id,
-                InventoryMovement.branch_id == branch.id,
-            )
-        )
-        or 0
-    )
-    if current_stock + payload.quantity_delta < 0:
+    if payload.quantity_delta < 0 and payload.unit_cost is not None:
         raise HTTPException(
-            status_code=409,
+            422,
             detail={
-                "code": "insufficient_stock",
-                "message": "El movimiento dejaría existencias negativas.",
+                "code": "exit_cost_managed",
+                "message": "Las salidas utilizan el costo promedio de la sucursal.",
             },
         )
-    movement = InventoryMovement(
-        company_id=context.company_id,
-        branch_id=branch.id,
-        product_id=product.id,
-        user_id=context.user_id,
+    movement = apply_movement(
+        db,
+        context,
+        product,
+        branch.id,
+        payload.quantity_delta,
+        payload.reason,
         movement_type=payload.movement_type,
-        quantity_delta=payload.quantity_delta,
-        reason=payload.reason,
+        entry_cost=payload.unit_cost,
     )
-    db.add(movement)
+    reservation.result_id = movement.id
     db.commit()
     db.refresh(movement)
     return movement
@@ -502,10 +601,20 @@ def create_inventory_movement(
 @router.get("/products/{product_id}/movements", response_model=list[InventoryMovementRead])
 def list_inventory_movements(
     product_id: UUID,
+    branch_id: UUID | None = None,
+    page: int = Query(1, ge=1),
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[InventoryMovement]:
     require_permission("inventory:manage")(context)
+    if branch_id is not None and branch_id not in context.branch_ids:
+        raise HTTPException(
+            403,
+            detail={"code": "branch_access_denied", "message": "No tienes acceso a esa sucursal."},
+        )
+    date_from, date_to = utc_date_range(date_from, date_to)
     if (
         db.scalar(
             select(Product.id).where(
@@ -522,8 +631,12 @@ def list_inventory_movements(
                 InventoryMovement.product_id == product_id,
                 InventoryMovement.company_id == context.company_id,
                 InventoryMovement.branch_id.in_(context.branch_ids),
+                InventoryMovement.branch_id == branch_id if branch_id else true(),
+                InventoryMovement.created_at >= date_from if date_from else true(),
+                InventoryMovement.created_at <= date_to if date_to else true(),
             )
             .order_by(InventoryMovement.created_at.desc(), InventoryMovement.id)
-            .limit(200)
+            .offset((page - 1) * 50)
+            .limit(50)
         ).all()
     )

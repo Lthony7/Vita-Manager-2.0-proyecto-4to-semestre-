@@ -3,8 +3,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
+from app.core.schemas import InputModel
 
-class TokenRequest(BaseModel):
+
+class TokenRequest(InputModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=256)
     membership_id: UUID | None = None
@@ -41,7 +43,7 @@ class TenantProfile(BaseModel):
     branch_ids: list[UUID]
 
 
-class InitialOwner(BaseModel):
+class InitialOwner(InputModel):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=180)
     password: str = Field(min_length=12, max_length=256)
@@ -60,7 +62,7 @@ class InitialOwner(BaseModel):
         return normalized
 
 
-class InitialSetupRequest(BaseModel):
+class InitialSetupRequest(InputModel):
     setup_key: str = Field(min_length=32, max_length=256)
     company_name: str = Field(min_length=2, max_length=180)
     branch_name: str = Field(min_length=2, max_length=160)
@@ -84,7 +86,7 @@ class InitialSetupResponse(BaseModel):
     message: str
 
 
-class MembershipCreate(BaseModel):
+class MembershipCreate(InputModel):
     email: EmailStr
     full_name: str = Field(min_length=2, max_length=180)
     password: str = Field(min_length=12, max_length=256)
@@ -105,16 +107,23 @@ class MembershipCreate(BaseModel):
         return normalized
 
 
-class MembershipUpdate(BaseModel):
+class MembershipUpdate(InputModel):
     status: Literal["active", "suspended"] | None = None
     role_ids: list[UUID] | None = Field(default=None, min_length=1, max_length=10)
     branch_ids: list[UUID] | None = Field(default=None, min_length=1, max_length=50)
 
 
-class RoleCreate(BaseModel):
+class RoleCreate(InputModel):
     name: str = Field(min_length=2, max_length=120)
     description: str | None = Field(default=None, max_length=255)
     permission_codes: list[str] = Field(default_factory=list, max_length=50)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str) -> str:
+        if len(value.strip()) < 2:
+            raise ValueError("El nombre debe tener al menos dos caracteres")
+        return value.strip()
 
 
 class RoleUpdate(RoleCreate):

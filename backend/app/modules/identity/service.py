@@ -5,7 +5,12 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import Settings
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.security import (
+    create_access_token,
+    hash_password,
+    password_needs_rehash,
+    verify_password,
+)
 from app.db.models import (
     Branch,
     Company,
@@ -24,6 +29,8 @@ from app.modules.identity.schemas import (
     TokenResponse,
 )
 
+_dummy_hash = hash_password("traceflow-non-account-timing-check")
+
 
 def initial_setup_available(db: Session, settings: Settings) -> bool:
     if settings.initial_admin_setup_key is None:
@@ -41,7 +48,9 @@ def create_initial_owners(payload: InitialSetupRequest, db: Session, settings: S
                 "message": "El alta inicial está cerrada.",
             },
         )
-    if not secrets.compare_digest(payload.setup_key, configured_key.get_secret_value()):
+    if not secrets.compare_digest(
+        payload.setup_key.encode("utf-8"), configured_key.get_secret_value().encode("utf-8")
+    ):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail={
@@ -127,16 +136,17 @@ def issue_user_token(
 ) -> TokenResponse | list[MembershipOption]:
     email = str(payload.email).strip().lower()
     user = db.execute(select(User).where(User.email == email)).scalar_one_or_none()
-    if (
-        user is None
-        or not user.is_active
-        or not verify_password(payload.password, user.password_hash)
-    ):
+    valid_password = verify_password(payload.password, user.password_hash if user else _dummy_hash)
+    if user is None or not user.is_active or not valid_password:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={"code": "invalid_credentials", "message": "Correo o contraseña incorrectos."},
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    if password_needs_rehash(user.password_hash):
+        user.password_hash = hash_password(payload.password)
+        db.commit()
 
     memberships = (
         db.execute(

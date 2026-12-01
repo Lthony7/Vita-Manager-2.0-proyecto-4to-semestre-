@@ -21,6 +21,7 @@ export interface SupplierRecord extends SupplierInput {
 }
 
 export interface ProductInput {
+  allow_fractional: boolean;
   name: string;
   sku: string | null;
   category_id: string | null;
@@ -41,6 +42,10 @@ export interface ProductRecord extends ProductInput {
 }
 
 export interface MovementRecord {
+  unit_cost: string | null;
+  source_type: string | null;
+  source_id: string | null;
+  user_id: string;
   id: string;
   branch_id: string;
   product_id: string;
@@ -50,8 +55,29 @@ export interface MovementRecord {
   created_at: string;
 }
 
-export const listCategories = (token: string) =>
-  apiRequest<CategoryRecord[]>("/categories", { accessToken: token });
+async function allPages<T>(
+  token: string,
+  path: string,
+  state: string,
+  search = "",
+): Promise<T[]> {
+  const records: T[] = [];
+  for (let page = 1; ; page++) {
+    const query = new URLSearchParams({
+      page: String(page),
+      page_size: "100",
+      state,
+    });
+    if (search.trim()) query.set("search", search.trim());
+    const batch = await apiRequest<T[]>(`${path}?${query}`, {
+      accessToken: token,
+    });
+    records.push(...batch);
+    if (batch.length < 100) return records;
+  }
+}
+export const listCategories = (token: string, state = "active") =>
+  allPages<CategoryRecord>(token, "/categories", state);
 
 export const saveCategory = (token: string, name: string, id?: string) =>
   apiRequest<CategoryRecord>(id ? `/categories/${id}` : "/categories", {
@@ -66,8 +92,16 @@ export const deactivateCategory = (token: string, id: string) =>
     accessToken: token,
   });
 
-export const listSuppliers = (token: string) =>
-  apiRequest<SupplierRecord[]>("/suppliers", { accessToken: token });
+export const listSuppliers = (
+  token: string,
+  search = "",
+  page = 1,
+  state = "active",
+) =>
+  apiRequest<SupplierRecord[]>(
+    `/suppliers?${new URLSearchParams({ search, page: String(page), state, page_size: "20" })}`,
+    { accessToken: token },
+  );
 
 export const saveSupplier = (
   token: string,
@@ -86,13 +120,8 @@ export const deactivateSupplier = (token: string, id: string) =>
     accessToken: token,
   });
 
-export const listProducts = (token: string, search = "") => {
-  const query = new URLSearchParams();
-  if (search.trim()) query.set("search", search.trim());
-  return apiRequest<ProductRecord[]>(`/products?${query}`, {
-    accessToken: token,
-  });
-};
+export const listProducts = (token: string, search = "", state = "active") =>
+  allPages<ProductRecord>(token, "/products", state, search);
 
 export const saveProduct = (token: string, input: ProductInput, id?: string) =>
   apiRequest<ProductRecord>(id ? `/products/${id}` : "/products", {
@@ -112,15 +141,29 @@ export const createMovement = (
     movement_type: "entry" | "exit";
     quantity_delta: number;
     reason: string;
+    unit_cost?: string | null;
   },
+  idempotencyKey: string,
 ) =>
   apiRequest<MovementRecord>(`/products/${productId}/movements`, {
     method: "POST",
     accessToken: token,
     body: payload,
+    headers: { "Idempotency-Key": idempotencyKey },
   });
 
 export const listMovements = (token: string, productId: string) =>
   apiRequest<MovementRecord[]>(`/products/${productId}/movements`, {
     accessToken: token,
   });
+
+export async function listSupplierOptions(
+  token: string,
+): Promise<SupplierRecord[]> {
+  const records: SupplierRecord[] = [];
+  for (let page = 1; ; page++) {
+    const batch = await listSuppliers(token, "", page, "active");
+    records.push(...batch);
+    if (batch.length < 20) return records;
+  }
+}

@@ -13,6 +13,42 @@
         + Nueva compra
       </button>
     </header>
+    <div class="clients-toolbar">
+      <label class="client-field"
+        >Sucursal<select
+          v-model="filterBranch"
+          @change="
+            page = 1;
+            load();
+          "
+        >
+          <option value="">Todas las autorizadas</option>
+          <option
+            v-for="(id, i) in auth.profile?.branch_ids ?? []"
+            :key="id"
+            :value="id"
+          >
+            Sucursal {{ i + 1 }}
+          </option>
+        </select></label
+      ><label class="client-field"
+        >Desde<input
+          v-model="from"
+          type="date"
+          @change="
+            page = 1;
+            load();
+          " /></label
+      ><label class="client-field"
+        >Hasta<input
+          v-model="to"
+          type="date"
+          @change="
+            page = 1;
+            load();
+          "
+      /></label>
+    </div>
 
     <p
       v-if="message"
@@ -58,8 +94,16 @@
             <td>{{ purchase.code }}</td>
             <td>{{ purchase.supplier_name }}</td>
             <td>{{ formatDate(purchase.created_at) }}</td>
-            <td>{{ money(purchase.total) }}</td>
-            <td>{{ money(purchase.balance_due) }}</td>
+            <td>
+              {{ money(purchase.net_total)
+              }}<small>Original: {{ money(purchase.total) }}</small>
+            </td>
+            <td>
+              {{ money(purchase.balance_due)
+              }}<small v-if="Number(purchase.credit_balance) > 0"
+                >A favor: {{ money(purchase.credit_balance) }}</small
+              ><small>Vence: {{ purchase.due_date || "Sin fecha" }}</small>
+            </td>
             <td>
               <span class="sale-status" :class="`sale-${purchase.status}`">{{
                 purchase.status === "paid"
@@ -70,6 +114,9 @@
               }}</span>
             </td>
             <td class="client-actions">
+              <button type="button" @click="operationsId = purchase.id">
+                Historial y devoluciones
+              </button>
               <button
                 v-if="purchase.status === 'pending'"
                 type="button"
@@ -83,6 +130,28 @@
       </table>
     </div>
 
+    <nav class="client-pagination">
+      <button
+        type="button"
+        :disabled="page === 1 || loading"
+        @click="
+          page--;
+          load();
+        "
+      >
+        Anterior</button
+      ><span>Página {{ page }}</span
+      ><button
+        type="button"
+        :disabled="purchases.length < 50 || loading"
+        @click="
+          page++;
+          load();
+        "
+      >
+        Siguiente
+      </button>
+    </nav>
     <div
       v-if="formOpen"
       class="client-modal-backdrop"
@@ -143,8 +212,16 @@
           <input
             v-model.number="line.quantity"
             type="number"
-            min="1"
-            step="1"
+            :min="
+              products.find((p) => p.id === line.product_id)?.allow_fractional
+                ? 0.001
+                : 1
+            "
+            :step="
+              products.find((p) => p.id === line.product_id)?.allow_fractional
+                ? 0.001
+                : 1
+            "
             required
             aria-label="Cantidad"
           />
@@ -167,6 +244,11 @@
             ×
           </button>
         </div>
+        <label class="client-field"
+          >Fecha de vencimiento (opcional)<input
+            v-model="form.due_date"
+            type="date"
+        /></label>
         <label class="client-field"
           >Nota opcional<input v-model.trim="form.notes" maxlength="500"
         /></label>
@@ -242,14 +324,22 @@
         </div>
       </form>
     </div>
+    <DocumentOperations
+      v-if="operationsId"
+      :id="operationsId"
+      kind="purchases"
+      @close="operationsId = null"
+      @changed="load"
+    />
   </section>
 </template>
 
 <script setup lang="ts">
+import DocumentOperations from "../components/DocumentOperations.vue";
 import { onMounted, reactive, ref } from "vue";
 import {
   listProducts,
-  listSuppliers,
+  listSupplierOptions as listSuppliers,
   type ProductRecord,
   type SupplierRecord,
 } from "../services/catalogService";
@@ -266,8 +356,24 @@ const purchases = ref<PurchaseRecord[]>([]);
 const products = ref<ProductRecord[]>([]);
 const suppliers = ref<SupplierRecord[]>([]);
 const branches = auth.profile?.branch_ids ?? [];
+const operationsId = ref<string | null>(null);
+const page = ref(1),
+  filterBranch = ref(""),
+  from = ref(""),
+  to = ref("");
+function listQuery() {
+  const q = new URLSearchParams({ page: String(page.value) });
+  if (filterBranch.value) q.set("branch_id", filterBranch.value);
+  if (from.value)
+    q.set("date_from", new Date(`${from.value}T00:00:00`).toISOString());
+  if (to.value)
+    q.set("date_to", new Date(`${to.value}T23:59:59.999`).toISOString());
+  return q;
+}
 const loading = ref(true);
 const saving = ref(false);
+const purchaseKey = ref(crypto.randomUUID());
+const paymentKey = ref(crypto.randomUUID());
 const loadError = ref("");
 const message = ref("");
 const isError = ref(false);
@@ -280,6 +386,7 @@ const form = reactive({
   branch_id: branches[0] ?? "",
   supplier_id: "",
   notes: "",
+  due_date: "",
   lines: [{ product_id: "", quantity: 1, unit_cost: "0.00" }],
 });
 const money = (value: string) =>
@@ -298,7 +405,7 @@ async function load(): Promise<void> {
   loadError.value = "";
   try {
     [purchases.value, products.value, suppliers.value] = await Promise.all([
-      listPurchases(auth.accessToken),
+      listPurchases(auth.accessToken, listQuery()),
       listProducts(auth.accessToken),
       listSuppliers(auth.accessToken),
     ]);
@@ -310,10 +417,12 @@ async function load(): Promise<void> {
   }
 }
 function openForm(): void {
+  purchaseKey.value = crypto.randomUUID();
   formError.value = "";
   form.branch_id = branches[0] ?? "";
   form.supplier_id = "";
   form.notes = "";
+  form.due_date = "";
   form.lines = [{ product_id: "", quantity: 1, unit_cost: "0.00" }];
   formOpen.value = true;
 }
@@ -321,7 +430,7 @@ function addLine(): void {
   form.lines.push({ product_id: "", quantity: 1, unit_cost: "0.00" });
 }
 async function submitPurchase(): Promise<void> {
-  if (!auth.accessToken) return;
+  if (!auth.accessToken || saving.value) return;
   saving.value = true;
   formError.value = "";
   try {
@@ -331,13 +440,14 @@ async function submitPurchase(): Promise<void> {
         branch_id: form.branch_id,
         supplier_id: form.supplier_id,
         notes: form.notes || null,
+        due_date: form.due_date || null,
         lines: form.lines.map(({ product_id, quantity, unit_cost }) => ({
           product_id,
           quantity,
           unit_cost,
         })),
       },
-      crypto.randomUUID(),
+      purchaseKey.value,
     );
     formOpen.value = false;
     isError.value = false;
@@ -352,13 +462,14 @@ async function submitPurchase(): Promise<void> {
   }
 }
 function startPayment(purchase: PurchaseRecord): void {
+  paymentKey.value = crypto.randomUUID();
   paymentTarget.value = purchase;
   paymentAmount.value = purchase.balance_due;
   paymentMethod.value = "cash";
   formError.value = "";
 }
 async function submitPayment(): Promise<void> {
-  if (!auth.accessToken || !paymentTarget.value) return;
+  if (!auth.accessToken || !paymentTarget.value || saving.value) return;
   saving.value = true;
   formError.value = "";
   try {
@@ -366,7 +477,7 @@ async function submitPayment(): Promise<void> {
       auth.accessToken,
       paymentTarget.value.id,
       { amount: paymentAmount.value, method: paymentMethod.value },
-      crypto.randomUUID(),
+      paymentKey.value,
     );
     paymentTarget.value = null;
     isError.value = false;

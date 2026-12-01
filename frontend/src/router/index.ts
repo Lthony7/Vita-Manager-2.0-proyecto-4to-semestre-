@@ -1,10 +1,47 @@
 import { createRouter, createWebHistory } from "vue-router";
 
 import { useAuthStore } from "../stores/authStore";
+import { usePlatformStore } from "../stores/platformStore";
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    {
+      path: "/plataforma/iniciar-sesion",
+      name: "platform-login",
+      component: () => import("../views/PlatformLoginView.vue"),
+    },
+    {
+      path: "/plataforma",
+      component: () => import("../layouts/PlatformShell.vue"),
+      meta: { requiresPlatformAuth: true },
+      children: [
+        {
+          path: "",
+          name: "platform-overview",
+          component: () => import("../views/PlatformView.vue"),
+          meta: { platformSection: "overview" },
+        },
+        {
+          path: "empresas",
+          name: "platform-companies",
+          component: () => import("../views/PlatformCompaniesView.vue"),
+          meta: { platformSection: "companies" },
+        },
+        {
+          path: "accesos",
+          name: "platform-access",
+          component: () => import("../views/PlatformView.vue"),
+          meta: { platformSection: "access" },
+        },
+        {
+          path: "auditoria",
+          name: "platform-audit",
+          component: () => import("../views/PlatformView.vue"),
+          meta: { platformSection: "audit" },
+        },
+      ],
+    },
     {
       path: "/iniciar-sesion",
       name: "login",
@@ -30,31 +67,37 @@ const router = createRouter({
         {
           path: "clientes",
           name: "clients",
+          meta: { module: "clients" },
           component: () => import("../views/ClientsView.vue"),
         },
         {
           path: "catalogo",
           name: "catalog",
+          meta: { module: "catalog" },
           component: () => import("../views/CatalogView.vue"),
         },
         {
           path: "ventas",
           name: "sales",
+          meta: { module: "sales" },
           component: () => import("../views/SalesView.vue"),
         },
         {
           path: "caja",
           name: "cash",
+          meta: { module: "cash" },
           component: () => import("../views/CashView.vue"),
         },
         {
           path: "compras",
           name: "purchases",
+          meta: { module: "purchases" },
           component: () => import("../views/PurchasesView.vue"),
         },
         {
           path: "gastos",
           name: "expenses",
+          meta: { module: "expenses" },
           component: () => import("../views/ExpensesView.vue"),
         },
         {
@@ -62,6 +105,12 @@ const router = createRouter({
           name: "users",
           component: () => import("../views/UsersView.vue"),
           meta: { permission: "users:manage" },
+        },
+        {
+          path: "reportes",
+          name: "reports",
+          component: () => import("../views/ReportsView.vue"),
+          meta: { permission: "reports:read" },
         },
         {
           path: "roles",
@@ -80,8 +129,16 @@ const router = createRouter({
 });
 
 router.beforeEach((to) => {
+  const platform = usePlatformStore();
+  if (to.meta.requiresPlatformAuth && !platform.accessToken)
+    return { name: "platform-login" };
+  if (to.name === "platform-login" && platform.accessToken)
+    return { name: "platform-overview" };
   const auth = useAuthStore();
   if (to.meta.requiresAuth && !auth.accessToken) return { name: "login" };
+  const module = to.meta.module;
+  if (typeof module === "string" && !auth.canAccessModule(module))
+    return { name: "home" };
   const permission = to.meta.permission;
   if (typeof permission === "string" && !auth.hasPermission(permission))
     return { name: "home" };

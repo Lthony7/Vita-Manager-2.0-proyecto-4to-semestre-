@@ -1,0 +1,17 @@
+# Exclusivamente pruebas locales. Credencial pública de prueba; nunca usar en producción.
+services:
+  db-test:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: traceflow_test
+      POSTGRES_PASSWORD: traceflow_local_test_only
+      POSTGRES_DB: traceflow_test_local
+    ports:
+      - "127.0.0.1:55440:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U traceflow_test -d traceflow_test_local"]
+      interval: 5s
+      timeout: 3s
+      retries: 12

@@ -16,11 +16,29 @@ export const useAuthStore = defineStore("auth", () => {
   const loading = ref(false);
 
   function hasPermission(code: string): boolean {
+    if (code === "users:manage" || code === "roles:manage")
+      return Boolean(profile.value?.role_codes.includes("owner"));
     return Boolean(
       profile.value?.role_codes.includes("owner") ||
       profile.value?.role_codes.includes("administrador") ||
-      profile.value?.permissions.includes(code),
+      profile.value?.permissions.includes(code) ||
+      (code.endsWith(":read") &&
+        profile.value?.permissions.includes(code.replace(":read", ":manage"))),
     );
+  }
+
+  function canAccessModule(module: string): boolean {
+    const requirements: Record<string, string[]> = {
+      clients: ["clients:manage"],
+      catalog: ["catalog:read"],
+      sales: ["sales:manage", "clients:manage", "catalog:read"],
+      purchases: ["purchases:manage", "catalog:read"],
+      cash: ["cash:manage"],
+      expenses: ["expenses:manage"],
+      users: ["users:manage"],
+      roles: ["roles:manage"],
+    };
+    return requirements[module]?.every(hasPermission) ?? false;
   }
 
   async function signIn(
@@ -63,5 +81,6 @@ export const useAuthStore = defineStore("auth", () => {
     signIn,
     signOut,
     hasPermission,
+    canAccessModule,
   };
 });

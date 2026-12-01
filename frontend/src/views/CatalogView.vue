@@ -9,7 +9,12 @@
           comercio.
         </p>
       </div>
-      <button class="clients-primary" type="button" @click="startCreate">
+      <button
+        v-if="canManage"
+        class="clients-primary"
+        type="button"
+        @click="startCreate"
+      >
         + {{ createLabel }}
       </button>
     </header>
@@ -47,6 +52,13 @@
 
     <template v-else-if="activeTab === 'products'">
       <div class="clients-toolbar">
+        <label class="client-field"
+          >Estado<select v-model="productState">
+            <option value="active">Activos</option>
+            <option value="inactive">Inactivos</option>
+            <option value="all">Todos</option>
+          </select></label
+        >
         <label class="client-search"
           ><span aria-hidden="true">⌕</span
           ><input
@@ -71,7 +83,7 @@
           }}
         </p>
         <button
-          v-if="!search"
+          v-if="!search && canManage"
           class="clients-primary"
           type="button"
           @click="startCreate"
@@ -114,26 +126,70 @@
                       item.stock <= item.minimum_stock,
                   }"
                   >{{
-                    item.minimum_stock > 0 && item.stock <= item.minimum_stock
-                      ? "Stock bajo"
-                      : "Disponible"
+                    !item.is_active
+                      ? "Inactivo"
+                      : item.minimum_stock > 0 &&
+                          item.stock <= item.minimum_stock
+                        ? "Stock bajo"
+                        : "Disponible"
                   }}</span
                 >
               </td>
               <td class="client-actions">
-                <button type="button" @click="editProduct(item)">Editar</button
-                ><button type="button" @click="startMovement(item, 'entry')">
+                <button
+                  v-if="item.is_active && canManage"
+                  type="button"
+                  @click="editProduct(item)"
+                >
+                  Editar</button
+                ><button
+                  v-if="
+                    item.is_active && auth.hasPermission('inventory:manage')
+                  "
+                  type="button"
+                  @click="startMovement(item, 'entry')"
+                >
                   Entrada</button
-                ><button type="button" @click="startMovement(item, 'exit')">
+                ><button
+                  v-if="
+                    item.is_active && auth.hasPermission('inventory:manage')
+                  "
+                  type="button"
+                  @click="startMovement(item, 'exit')"
+                >
                   Salida</button
-                ><button type="button" @click="startHistory(item)">
+                ><button
+                  v-if="auth.hasPermission('inventory:manage')"
+                  type="button"
+                  @click="startHistory(item)"
+                >
                   Kardex</button
                 ><button
                   type="button"
                   class="danger-action"
+                  v-if="item.is_active && canManage"
                   @click="removeProduct(item)"
                 >
                   Dar de baja
+                </button>
+                <button
+                  type="button"
+                  @click="
+                    recordHistory = {
+                      kind: 'products',
+                      id: item.id,
+                      name: item.name,
+                    }
+                  "
+                >
+                  Cambios
+                </button>
+                <button
+                  v-if="!item.is_active && canManage"
+                  type="button"
+                  @click="reactivate('products', item.id)"
+                >
+                  Reactivar
                 </button>
               </td>
             </tr>
@@ -143,33 +199,69 @@
     </template>
 
     <template v-else-if="activeTab === 'categories'">
-      <div v-if="!categories.length" class="clients-state clients-empty">
+      <label class="client-field"
+        >Estado<select v-model="categoryState">
+          <option value="active">Activas</option>
+          <option value="inactive">Inactivas</option>
+          <option value="all">Todas</option>
+        </select></label
+      >
+      <div v-if="!visibleCategories.length" class="clients-state clients-empty">
         <div class="empty-symbol" aria-hidden="true">◇</div>
         <h2>No hay categorías</h2>
         <p>Organiza el catálogo creando una categoría.</p>
-        <button class="clients-primary" type="button" @click="startCreate">
+        <button
+          v-if="canManage"
+          class="clients-primary"
+          type="button"
+          @click="startCreate"
+        >
           Nueva categoría
         </button>
       </div>
       <div v-else class="catalog-list">
         <article
-          v-for="category in categories"
+          v-for="category in visibleCategories"
           :key="category.id"
           class="catalog-list-item"
         >
           <div>
             <strong>{{ category.name }}</strong
-            ><small>Categoría de productos</small>
+            ><small>{{ category.is_active ? "Activa" : "Inactiva" }}</small>
           </div>
           <div class="client-actions">
-            <button type="button" @click="editCategory(category)">
+            <button
+              v-if="category.is_active && canManage"
+              type="button"
+              @click="editCategory(category)"
+            >
               Renombrar</button
             ><button
               type="button"
               class="danger-action"
+              v-if="category.is_active && canManage"
               @click="removeCategory(category)"
             >
               Desactivar
+            </button>
+            <button
+              type="button"
+              @click="
+                recordHistory = {
+                  kind: 'categories',
+                  id: category.id,
+                  name: category.name,
+                }
+              "
+            >
+              Cambios
+            </button>
+            <button
+              v-if="!category.is_active && canManage"
+              type="button"
+              @click="reactivate('categories', category.id)"
+            >
+              Reactivar
             </button>
           </div>
         </article>
@@ -177,11 +269,39 @@
     </template>
 
     <template v-else>
+      <div class="clients-toolbar">
+        <label class="client-field"
+          >Buscar proveedor<input
+            v-model="supplierSearch"
+            type="search"
+            @input="
+              supplierPage = 1;
+              loadCatalog();
+            " /></label
+        ><label class="client-field"
+          >Estado<select
+            v-model="supplierState"
+            @change="
+              supplierPage = 1;
+              loadCatalog();
+            "
+          >
+            <option value="active">Activos</option>
+            <option value="inactive">Inactivos</option>
+            <option value="all">Todos</option>
+          </select></label
+        >
+      </div>
       <div v-if="!suppliers.length" class="clients-state clients-empty">
         <div class="empty-symbol" aria-hidden="true">▤</div>
         <h2>No hay proveedores</h2>
         <p>Registra los contactos que abastecen tu comercio.</p>
-        <button class="clients-primary" type="button" @click="startCreate">
+        <button
+          v-if="canManage"
+          class="clients-primary"
+          type="button"
+          @click="startCreate"
+        >
           Nuevo proveedor
         </button>
       </div>
@@ -192,26 +312,80 @@
           class="catalog-list-item"
         >
           <div>
-            <strong>{{ supplier.name }}</strong
+            <strong
+              >{{ supplier.name }} ·
+              {{ supplier.is_active ? "Activo" : "Inactivo" }}</strong
             ><small
               >{{ supplier.tax_id || "Sin identificación" }} ·
               {{ supplier.email || supplier.phone || "Sin contacto" }}</small
             >
           </div>
           <div class="client-actions">
-            <button type="button" @click="editSupplier(supplier)">Editar</button
+            <button
+              v-if="supplier.is_active && canManage"
+              type="button"
+              @click="editSupplier(supplier)"
+            >
+              Editar</button
             ><button
               type="button"
               class="danger-action"
+              v-if="supplier.is_active && canManage"
               @click="removeSupplier(supplier)"
             >
               Dar de baja
+            </button>
+            <button
+              type="button"
+              @click="
+                recordHistory = {
+                  kind: 'suppliers',
+                  id: supplier.id,
+                  name: supplier.name,
+                }
+              "
+            >
+              Historial
+            </button>
+            <button
+              v-if="!supplier.is_active && canManage"
+              type="button"
+              @click="reactivate('suppliers', supplier.id)"
+            >
+              Reactivar
             </button>
           </div>
         </article>
       </div>
     </template>
 
+    <nav v-if="activeTab === 'suppliers'" class="client-pagination">
+      <button
+        :disabled="supplierPage === 1 || loading"
+        @click="
+          supplierPage--;
+          loadCatalog();
+        "
+      >
+        Anterior</button
+      ><span>Página {{ supplierPage }}</span
+      ><button
+        :disabled="suppliers.length < 20 || loading"
+        @click="
+          supplierPage++;
+          loadCatalog();
+        "
+      >
+        Siguiente
+      </button>
+    </nav>
+    <PartnerHistory
+      v-if="recordHistory"
+      :id="recordHistory.id"
+      :name="recordHistory.name"
+      :kind="recordHistory.kind"
+      @close="recordHistory = null"
+    />
     <div v-if="formKind" class="client-modal-backdrop" @click.self="closeForm">
       <form class="client-modal" @submit.prevent="submitForm">
         <button
@@ -252,7 +426,7 @@
                 step="0.01"
                 required /></label
             ><label class="client-field"
-              >Costo unitario<input
+              >Costo de referencia<input
                 v-model="form.cost_price"
                 type="number"
                 min="0"
@@ -264,7 +438,19 @@
               >Categoría<select v-model="form.category_id">
                 <option value="">Sin categoría</option>
                 <option
-                  v-for="item in categories"
+                  v-if="
+                    productEditing?.category_id &&
+                    !categoryOptions.some(
+                      (item) => item.id === productEditing?.category_id,
+                    )
+                  "
+                  :value="productEditing.category_id"
+                >
+                  {{ productEditing.category_name }} (inactiva; relación
+                  existente)
+                </option>
+                <option
+                  v-for="item in categoryOptions"
                   :key="item.id"
                   :value="item.id"
                 >
@@ -275,7 +461,19 @@
               >Proveedor<select v-model="form.supplier_id">
                 <option value="">Sin proveedor</option>
                 <option
-                  v-for="item in suppliers"
+                  v-if="
+                    productEditing?.supplier_id &&
+                    !supplierOptions.some(
+                      (item) => item.id === productEditing?.supplier_id,
+                    )
+                  "
+                  :value="productEditing.supplier_id"
+                >
+                  {{ productEditing.supplier_name }} (inactivo; relación
+                  existente)
+                </option>
+                <option
+                  v-for="item in supplierOptions"
                   :key="item.id"
                   :value="item.id"
                 >
@@ -285,11 +483,21 @@
             >
           </div>
           <label class="client-field"
+            ><span
+              ><input v-model="form.allow_fractional" type="checkbox" />
+              Permitir cantidades fraccionarias (hasta 3 decimales)</span
+            ></label
+          >
+          <p class="modal-hint">
+            La unidad y esta política no se pueden cambiar después de registrar
+            movimientos.
+          </p>
+          <label class="client-field"
             >Alerta de stock mínimo<input
               v-model.number="form.minimum_stock"
               type="number"
               min="0"
-              step="1"
+              :step="form.allow_fractional ? 0.001 : 1"
           /></label>
           <p class="modal-hint">
             El stock empieza en cero. Registra una entrada en el kardex para
@@ -332,44 +540,7 @@
               maxlength="100" /></label
         ></template>
         <template v-else-if="formKind === 'history'">
-          <p class="modal-description">
-            Movimientos del producto {{ selectedProduct?.name }} en las
-            sucursales autorizadas.
-          </p>
-          <div v-if="historyLoading" class="clients-state">
-            Consultando historial…
-          </div>
-          <p
-            v-else-if="historyError"
-            class="form-message is-error"
-            role="alert"
-          >
-            {{ historyError }}
-          </p>
-          <p v-else-if="!movements.length" class="modal-description">
-            Todavía no existen movimientos para este producto.
-          </p>
-          <div v-else class="movement-history">
-            <article v-for="movement in movements" :key="movement.id">
-              <div>
-                <strong>{{ movement.reason }}</strong
-                ><small
-                  >{{ movement.movement_type }} · Sucursal
-                  {{ movement.branch_id.slice(0, 8) }} ·
-                  {{ formatDate(movement.created_at) }}</small
-                >
-              </div>
-              <span
-                :class="
-                  movement.quantity_delta > 0
-                    ? 'movement-entry'
-                    : 'movement-exit'
-                "
-                >{{ movement.quantity_delta > 0 ? "+" : ""
-                }}{{ movement.quantity_delta }}</span
-              >
-            </article>
-          </div>
+          <InventoryDetail v-if="selectedProduct" :product="selectedProduct" />
         </template>
         <template v-else
           ><p class="modal-description">
@@ -394,9 +565,19 @@
             >Cantidad<input
               v-model.number="movementQuantity"
               type="number"
-              min="1"
-              step="1"
+              :min="selectedProduct?.allow_fractional ? 0.001 : 1"
+              :step="selectedProduct?.allow_fractional ? 0.001 : 1"
               required /></label
+          ><label v-if="movementKind === 'entry'" class="client-field"
+            >Costo unitario de esta entrada (opcional)<input
+              v-model="movementCost"
+              type="number"
+              min="0"
+              step="0.01"
+            /><small
+              >Si no está documentado, deja vacío: la valoración se registrará
+              como desconocida.</small
+            ></label
           ><label class="client-field"
             >Motivo<input
               v-model.trim="movementReason"
@@ -430,6 +611,8 @@
 </template>
 
 <script setup lang="ts">
+import PartnerHistory from "../components/PartnerHistory.vue";
+import { apiRequest } from "../services/apiClient";
 import { computed, onMounted, reactive, ref } from "vue";
 import { ApiError } from "../services/apiClient";
 import {
@@ -438,19 +621,19 @@ import {
   deactivateProduct,
   deactivateSupplier,
   listCategories,
-  listMovements,
   listProducts,
   listSuppliers,
+  listSupplierOptions,
   saveCategory,
   saveProduct,
   saveSupplier,
   type CategoryRecord,
-  type MovementRecord,
   type ProductInput,
   type ProductRecord,
   type SupplierInput,
   type SupplierRecord,
 } from "../services/catalogService";
+import InventoryDetail from "../components/InventoryDetail.vue";
 import { useAuthStore } from "../stores/authStore";
 
 type TabId = "products" | "categories" | "suppliers";
@@ -477,13 +660,36 @@ const units = [
   "Docena",
 ];
 const auth = useAuthStore();
+const recordHistory = ref<{
+  kind: "suppliers" | "products" | "categories";
+  id: string;
+  name: string;
+} | null>(null);
+const canManage = computed(() => auth.hasPermission("catalog:manage"));
+const productState = ref("active"),
+  categoryState = ref("active");
+const supplierPage = ref(1),
+  supplierSearch = ref(""),
+  supplierState = ref("active");
 const activeTab = ref<TabId>("products");
 const products = ref<ProductRecord[]>([]);
 const categories = ref<CategoryRecord[]>([]);
 const suppliers = ref<SupplierRecord[]>([]);
+const supplierOptions = ref<SupplierRecord[]>([]);
+const visibleCategories = computed(() =>
+  categories.value.filter(
+    (item) =>
+      categoryState.value === "all" ||
+      item.is_active === (categoryState.value === "active"),
+  ),
+);
+const categoryOptions = computed(() =>
+  categories.value.filter((item) => item.is_active),
+);
 const loading = ref(true);
 const loadFailed = ref(false);
 const saving = ref(false);
+const movementKey = ref(crypto.randomUUID());
 const message = ref("");
 const messageIsError = ref(false);
 const search = ref("");
@@ -493,18 +699,17 @@ const productEditing = ref<ProductRecord | null>(null);
 const supplierEditing = ref<SupplierRecord | null>(null);
 const categoryEditing = ref<CategoryRecord | null>(null);
 const selectedProduct = ref<ProductRecord | null>(null);
-const movements = ref<MovementRecord[]>([]);
-const historyLoading = ref(false);
-const historyError = ref("");
 const movementKind = ref<"entry" | "exit">("entry");
 const movementBranch = ref("");
 const movementQuantity = ref(1);
 const movementReason = ref("");
+const movementCost = ref("");
 const categoryName = ref("");
 const form = reactive({
   name: "",
   sku: "",
   unit: "Unidad",
+  allow_fractional: false,
   sale_price: "0.00",
   cost_price: "0.00",
   category_id: "",
@@ -522,9 +727,11 @@ const filteredProducts = computed(() => {
   const term = search.value.trim().toLocaleLowerCase();
   return products.value.filter(
     (item) =>
-      !term ||
-      item.name.toLocaleLowerCase().includes(term) ||
-      item.sku?.toLocaleLowerCase().includes(term),
+      (productState.value === "all" ||
+        item.is_active === (productState.value === "active")) &&
+      (!term ||
+        item.name.toLocaleLowerCase().includes(term) ||
+        item.sku?.toLocaleLowerCase().includes(term)),
   );
 });
 const createLabel = computed(() =>
@@ -576,26 +783,30 @@ function money(value: string): string {
     currency: "USD",
   }).format(Number(value));
 }
-function formatDate(value: string): string {
-  return new Intl.DateTimeFormat("es-EC", {
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
+let loadSequence = 0;
 async function loadCatalog(): Promise<void> {
   const token = auth.accessToken;
   if (!token) return;
+  const sequence = ++loadSequence;
   loading.value = true;
   try {
-    [categories.value, suppliers.value, products.value] = await Promise.all([
-      listCategories(token),
-      listSuppliers(token),
-      listProducts(token),
+    const result = await Promise.all([
+      listCategories(token, "all"),
+      listSuppliers(
+        token,
+        supplierSearch.value,
+        supplierPage.value,
+        supplierState.value,
+      ),
+      listProducts(token, "", "all"),
+      listSupplierOptions(token),
     ]);
+    if (sequence !== loadSequence) return;
+    [categories.value, suppliers.value, products.value, supplierOptions.value] =
+      result;
     loadFailed.value = false;
-    message.value = "";
-    messageIsError.value = false;
   } catch (error) {
+    if (sequence !== loadSequence) return;
     message.value =
       error instanceof ApiError
         ? error.message
@@ -603,7 +814,7 @@ async function loadCatalog(): Promise<void> {
     messageIsError.value = true;
     loadFailed.value = true;
   } finally {
-    loading.value = false;
+    if (sequence === loadSequence) loading.value = false;
   }
 }
 function clearProductForm(): void {
@@ -611,6 +822,7 @@ function clearProductForm(): void {
     name: "",
     sku: "",
     unit: "Unidad",
+    allow_fractional: false,
     sale_price: "0.00",
     cost_price: "0.00",
     category_id: "",
@@ -646,6 +858,7 @@ function editProduct(item: ProductRecord): void {
     name: item.name,
     sku: item.sku ?? "",
     unit: item.unit,
+    allow_fractional: item.allow_fractional,
     sale_price: item.sale_price,
     cost_price: item.cost_price,
     category_id: item.category_id ?? "",
@@ -679,27 +892,14 @@ function startMovement(item: ProductRecord, type: "entry" | "exit"): void {
   movementBranch.value = auth.profile?.branch_ids[0] ?? "";
   movementQuantity.value = 1;
   movementReason.value = "";
+  movementCost.value = "";
+  movementKey.value = crypto.randomUUID();
   formKind.value = "movement";
   formError.value = "";
 }
-async function startHistory(item: ProductRecord): Promise<void> {
+function startHistory(item: ProductRecord): void {
   selectedProduct.value = item;
-  movements.value = [];
-  historyError.value = "";
   formKind.value = "history";
-  historyLoading.value = true;
-  try {
-    if (auth.accessToken) {
-      movements.value = await listMovements(auth.accessToken, item.id);
-    }
-  } catch (error) {
-    historyError.value =
-      error instanceof ApiError
-        ? error.message
-        : "No se pudo consultar el kardex.";
-  } finally {
-    historyLoading.value = false;
-  }
 }
 function closeForm(): void {
   if (!saving.value) formKind.value = null;
@@ -717,6 +917,7 @@ async function submitForm(): Promise<void> {
         category_id: form.category_id || null,
         supplier_id: form.supplier_id || null,
         unit: form.unit,
+        allow_fractional: form.allow_fractional,
         sale_price: form.sale_price,
         cost_price: form.cost_price || "0",
         minimum_stock: form.minimum_stock,
@@ -738,15 +939,25 @@ async function submitForm(): Promise<void> {
         throw new Error(
           "Tu cuenta no tiene una sucursal habilitada para registrar movimientos.",
         );
-      await createMovement(token, selectedProduct.value.id, {
-        branch_id: movementBranch.value,
-        movement_type: movementKind.value,
-        quantity_delta:
-          movementKind.value === "entry"
-            ? movementQuantity.value
-            : -movementQuantity.value,
-        reason: movementReason.value,
-      });
+      await createMovement(
+        token,
+        selectedProduct.value.id,
+        {
+          branch_id: movementBranch.value,
+          movement_type: movementKind.value,
+          quantity_delta:
+            movementKind.value === "entry"
+              ? movementQuantity.value
+              : -movementQuantity.value,
+          reason: movementReason.value,
+          unit_cost:
+            movementKind.value === "entry" && movementCost.value !== ""
+              ? movementCost.value
+              : null,
+        },
+        movementKey.value,
+      );
+      movementKey.value = crypto.randomUUID();
     }
     formKind.value = null;
     message.value = "Cambios guardados correctamente.";
@@ -771,6 +982,19 @@ async function removeProduct(item: ProductRecord): Promise<void> {
     return;
   await runAction(() => deactivateProduct(auth.accessToken!, item.id));
 }
+async function reactivate(
+  kind: "suppliers" | "products" | "categories",
+  id: string,
+): Promise<void> {
+  if (!auth.accessToken) return;
+  await runAction(() =>
+    apiRequest<void>(`/${kind}/${id}/state`, {
+      method: "PATCH",
+      accessToken: auth.accessToken!,
+      body: { is_active: true },
+    }),
+  );
+}
 async function removeSupplier(item: SupplierRecord): Promise<void> {
   if (
     !auth.accessToken ||
@@ -790,7 +1014,7 @@ async function removeCategory(item: CategoryRecord): Promise<void> {
 async function runAction(action: () => Promise<void>): Promise<void> {
   try {
     await action();
-    message.value = "Registro desactivado. El historial se conserva.";
+    message.value = "Estado actualizado. El historial se conserva.";
     messageIsError.value = false;
     await loadCatalog();
   } catch (error) {

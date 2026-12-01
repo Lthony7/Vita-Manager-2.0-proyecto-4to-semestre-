@@ -82,6 +82,9 @@ def list_memberships(db: Session, context: TenantContext) -> list[Membership]:
         db.scalars(
             select(Membership)
             .where(Membership.company_id == context.company_id)
+            .where(
+                ~Membership.branch_links.any(MembershipBranch.branch_id.not_in(context.branch_ids))
+            )
             .options(
                 selectinload(Membership.user),
                 selectinload(Membership.role_links).joinedload(MembershipRole.role),
@@ -153,6 +156,8 @@ def update_membership(
         .options(selectinload(Membership.role_links).joinedload(MembershipRole.role))
     )
     if membership is None:
+        raise _not_found("membership_not_found", "No se encontró la cuenta del comercio.")
+    if any(link.branch_id not in context.branch_ids for link in membership.branch_links):
         raise _not_found("membership_not_found", "No se encontró la cuenta del comercio.")
     has_owner = any(link.role.code == "owner" for link in membership.role_links)
     if payload.status is None and payload.role_ids is None and payload.branch_ids is None:
@@ -266,7 +271,7 @@ def update_role(db: Session, context: TenantContext, role_id: UUID, payload: Rol
     )
     if role is None:
         raise _not_found("role_not_found", "No se encontró el rol del comercio.")
-    if role.code == "owner":
+    if role.code in {"owner", "administrador"}:
         raise HTTPException(
             status_code=409,
             detail={

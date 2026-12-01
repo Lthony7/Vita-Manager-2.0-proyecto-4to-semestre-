@@ -1,5 +1,8 @@
 import logging
+from pathlib import Path
 
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -20,6 +23,20 @@ def liveness() -> dict[str, str]:
 def readiness(db: Session = Depends(get_db)) -> dict[str, str]:
     try:
         db.execute(text("SELECT 1"))
+        config = Config()
+        config.set_main_option(
+            "script_location", str(Path(__file__).resolve().parents[2] / "db" / "migrations")
+        )
+        expected = ScriptDirectory.from_config(config).get_current_head()
+        actual = set(db.execute(text("SELECT version_num FROM alembic_version")).scalars())
+        if actual != {expected}:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "schema_outdated",
+                    "message": "El esquema requiere actualización.",
+                },
+            )
     except (SQLAlchemyError, RuntimeError) as exc:
         driver_error = getattr(exc, "orig", exc)
         sqlstate = getattr(driver_error, "sqlstate", None) or "unavailable"
@@ -55,4 +72,4 @@ def readiness(db: Session = Depends(get_db)) -> dict[str, str]:
             status_code=503,
             detail={"code": "database_unavailable", "message": "Base de datos no disponible."},
         ) from exc
-    return {"status": "ready", "database": "connected"}
+    return {"status": "ready", "database": "connected", "schema": "current"}

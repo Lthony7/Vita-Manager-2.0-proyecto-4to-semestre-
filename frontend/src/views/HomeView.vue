@@ -16,7 +16,11 @@
 
     <ReadinessCard />
 
-    <section class="dashboard-metrics" aria-label="Resumen del comercio">
+    <section
+      v-if="auth.hasPermission('reports:read')"
+      class="dashboard-metrics"
+      aria-label="Resumen del comercio"
+    >
       <article>
         <span>Ventas de hoy</span
         ><strong>{{ summary ? money(summary.today_sales) : "—" }}</strong>
@@ -54,7 +58,11 @@
         </div>
         <span class="section-note">Módulos disponibles en esta entrega</span>
       </div>
-      <RouterLink class="workspace-card" to="/clientes">
+      <RouterLink
+        v-if="auth.canAccessModule('clients')"
+        class="workspace-card"
+        to="/clientes"
+      >
         <div class="workspace-card-icon" aria-hidden="true">♧</div>
         <div class="workspace-card-copy">
           <h3>Clientes</h3>
@@ -67,7 +75,11 @@
           >Abrir módulo <span aria-hidden="true">→</span></span
         >
       </RouterLink>
-      <RouterLink class="workspace-card" to="/catalogo">
+      <RouterLink
+        v-if="auth.canAccessModule('catalog')"
+        class="workspace-card"
+        to="/catalogo"
+      >
         <div class="workspace-card-icon" aria-hidden="true">▦</div>
         <div class="workspace-card-copy">
           <h3>Productos, categorías e inventario</h3>
@@ -80,7 +92,11 @@
           >Abrir módulo <span aria-hidden="true">→</span></span
         >
       </RouterLink>
-      <RouterLink class="workspace-card" to="/ventas">
+      <RouterLink
+        v-if="auth.canAccessModule('sales')"
+        class="workspace-card"
+        to="/ventas"
+      >
         <div class="workspace-card-icon" aria-hidden="true">＄</div>
         <div class="workspace-card-copy">
           <h3>Ventas y facturas</h3>
@@ -93,7 +109,11 @@
           >Abrir módulo <span aria-hidden="true">→</span></span
         >
       </RouterLink>
-      <RouterLink class="workspace-card" to="/caja">
+      <RouterLink
+        v-if="auth.canAccessModule('cash')"
+        class="workspace-card"
+        to="/caja"
+      >
         <div class="workspace-card-icon" aria-hidden="true">▣</div>
         <div class="workspace-card-copy">
           <h3>Caja</h3>
@@ -105,7 +125,11 @@
           >Abrir módulo <span aria-hidden="true">→</span></span
         >
       </RouterLink>
-      <RouterLink class="workspace-card" to="/compras">
+      <RouterLink
+        v-if="auth.canAccessModule('purchases')"
+        class="workspace-card"
+        to="/compras"
+      >
         <div class="workspace-card-icon" aria-hidden="true">▤</div>
         <div class="workspace-card-copy">
           <h3>Compras y proveedores</h3>
@@ -118,7 +142,11 @@
           >Abrir módulo <span aria-hidden="true">→</span></span
         >
       </RouterLink>
-      <RouterLink class="workspace-card" to="/gastos">
+      <RouterLink
+        v-if="auth.canAccessModule('expenses')"
+        class="workspace-card"
+        to="/gastos"
+      >
         <div class="workspace-card-icon" aria-hidden="true">−</div>
         <div class="workspace-card-copy">
           <h3>Gastos</h3>
@@ -161,7 +189,7 @@ const money = (value: string) =>
   );
 onMounted(() => {
   void system.refreshReadiness();
-  if (auth.accessToken)
+  if (auth.accessToken && auth.hasPermission("reports:read"))
     void getDashboardSummary(auth.accessToken)
       .then((data) => {
         summary.value = data;
