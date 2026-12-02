@@ -3,7 +3,7 @@
 La tabla se obtiene de decoradores FastAPI. Los modelos de entrada/salida y dependencias son la fuente del contrato completo; FastAPI expone OpenAPI en `/docs` al iniciar el backend.
 
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-11-30T22:17:31-05:00** · Fuente: routers FastAPI bajo `backend/app/` (lectura AST).
+Generado: **2026-12-01T21:24:21-05:00** · Fuente: routers FastAPI bajo `backend/app/` (lectura AST).
 
 | Método | Ruta | Módulo/etiqueta | Handler |
 |---|---|---|---|
@@ -12,8 +12,8 @@ Generado: **2026-11-30T22:17:31-05:00** · Fuente: routers FastAPI bajo `backend
 | `GET` | `/api/v1/administration/permissions` | identity | `get_permissions` |
 | `GET` | `/api/v1/administration/roles` | identity | `get_roles` |
 | `POST` | `/api/v1/administration/roles` | identity | `post_role` |
-| `PUT` | `/api/v1/administration/roles/{role_id}` | identity | `put_role` |
 | `DELETE` | `/api/v1/administration/roles/{role_id}` | identity | `delete_role_route` |
+| `PUT` | `/api/v1/administration/roles/{role_id}` | identity | `put_role` |
 | `GET` | `/api/v1/administration/users` | identity | `get_users` |
 | `POST` | `/api/v1/administration/users` | identity | `post_user` |
 | `PATCH` | `/api/v1/administration/users/{membership_id}` | identity | `patch_user` |
@@ -49,7 +49,25 @@ Generado: **2026-11-30T22:17:31-05:00** · Fuente: routers FastAPI bajo `backend
 | `GET` | `/api/v1/platform/auth/me` | platform | `profile` |
 | `POST` | `/api/v1/platform/auth/token` | platform | `token` |
 | `GET` | `/api/v1/platform/companies` | platform | `companies` |
+| `POST` | `/api/v1/platform/companies/` | platform | `create_company` |
+| `GET` | `/api/v1/platform/companies/{company_id}` | platform | `detail` |
+| `PUT` | `/api/v1/platform/companies/{company_id}` | platform | `update_company` |
+| `POST` | `/api/v1/platform/companies/{company_id}/branches` | platform | `create_branch` |
+| `PUT` | `/api/v1/platform/companies/{company_id}/branches/{branch_id}` | platform | `update_branch` |
+| `PUT` | `/api/v1/platform/companies/{company_id}/memberships` | platform | `save_member` |
+| `GET` | `/api/v1/platform/companies/{company_id}/subscription` | platform | `company_subscription` |
+| `PUT` | `/api/v1/platform/companies/{company_id}/subscription` | platform | `assign_company_subscription` |
+| `POST` | `/api/v1/platform/companies/{company_id}/subscription/cancel` | platform | `cancel_company_subscription` |
+| `POST` | `/api/v1/platform/companies/{company_id}/subscription/renew` | platform | `renew_company_subscription` |
 | `GET` | `/api/v1/platform/overview` | platform | `overview` |
+| `GET` | `/api/v1/platform/plans` | platform | `list_plans` |
+| `POST` | `/api/v1/platform/plans` | platform | `create_plan` |
+| `GET` | `/api/v1/platform/plans/versions/available` | platform | `available_plan_versions` |
+| `GET` | `/api/v1/platform/plans/{plan_id}` | platform | `plan_detail` |
+| `PUT` | `/api/v1/platform/plans/{plan_id}` | platform | `update_plan` |
+| `GET` | `/api/v1/platform/plans/{plan_id}/subscriptions` | platform | `plan_subscriptions` |
+| `POST` | `/api/v1/platform/plans/{plan_id}/versions` | platform | `create_plan_version` |
+| `GET` | `/api/v1/platform/subscriptions` | platform | `list_subscriptions` |
 | `GET` | `/api/v1/products` | catalog | `list_products` |
 | `POST` | `/api/v1/products` | catalog | `create_product` |
 | `DELETE` | `/api/v1/products/{product_id}` | catalog | `deactivate_product` |
@@ -68,6 +86,7 @@ Generado: **2026-11-30T22:17:31-05:00** · Fuente: routers FastAPI bajo `backend
 | `GET` | `/api/v1/sales/{invoice_id}` | transactions | `get_sale` |
 | `GET` | `/api/v1/sales/{invoice_id}/payments` | transactions | `list_sale_payments` |
 | `POST` | `/api/v1/sales/{invoice_id}/payments` | transactions | `create_sale_payment` |
+| `GET` | `/api/v1/subscription` | subscriptions | `current_subscription` |
 | `GET` | `/api/v1/suppliers` | catalog | `list_suppliers` |
 | `POST` | `/api/v1/suppliers` | catalog | `create_supplier` |
 | `DELETE` | `/api/v1/suppliers/{supplier_id}` | catalog | `deactivate_supplier` |

@@ -3,7 +3,7 @@
 Este inventario se obtiene de las clases SQLAlchemy nuevas. El DDL efectivo debe verificarse en las migraciones versionadas. El modelo histórico en `sql/` pertenece al sistema Tkinter y no es el esquema de la API.
 
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-12-01T08:42:45-05:00** · Fuente: clases declarativas SQLAlchemy de `backend/app/db/models/`.
+Generado: **2026-12-01T21:24:21-05:00** · Fuente: clases declarativas SQLAlchemy de `backend/app/db/models/`.
 
 | Clase | Tabla | Columnas mapeadas | Relaciones ORM declaradas | Archivo |
 |---|---|---|---|---|
