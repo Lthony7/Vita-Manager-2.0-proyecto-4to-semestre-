@@ -78,7 +78,7 @@ def subscription_or_404(db: Session, company_id: UUID) -> Subscription:
         select(Subscription)
         .where(Subscription.company_id == company_id)
         .options(joinedload(Subscription.plan_version).joinedload(PlanVersion.plan))
-        .with_for_update()
+        .with_for_update(of=Subscription)
     )
     if subscription is None:
         raise HTTPException(
@@ -153,7 +153,7 @@ def assign_subscription(db: Session, company_id: UUID, payload: SubscriptionAssi
         select(Subscription)
         .where(Subscription.company_id == company_id)
         .options(joinedload(Subscription.plan_version).joinedload(PlanVersion.plan))
-        .with_for_update()
+        .with_for_update(of=Subscription)
     )
     if subscription is not None:
         period = current_period(db, subscription.id)
