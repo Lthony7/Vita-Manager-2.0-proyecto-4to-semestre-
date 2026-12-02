@@ -3,7 +3,7 @@
 La tabla se obtiene de decoradores FastAPI. Los modelos de entrada/salida y dependencias son la fuente del contrato completo; FastAPI expone OpenAPI en `/docs` al iniciar el backend.
 
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-12-01T21:24:21-05:00** · Fuente: routers FastAPI bajo `backend/app/` (lectura AST).
+Generado: **2026-12-01T21:50:20-05:00** · Fuente: routers FastAPI bajo `backend/app/` (lectura AST).
 
 | Método | Ruta | Módulo/etiqueta | Handler |
 |---|---|---|---|

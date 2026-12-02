@@ -1,5 +1,5 @@
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-12-01T21:24:21-05:00** · Fuente: routers presentes bajo `backend/app/modules/`.
+Generado: **2026-12-01T21:50:20-05:00** · Fuente: routers presentes bajo `backend/app/modules/`.
 
 - `catalog`: router detectado
 - `clients`: router detectado

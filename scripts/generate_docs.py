@@ -329,17 +329,22 @@ def project_tree() -> list[str]:
         ".ruff_cache",
         ".mypy_cache",
     }
-    for path in sorted(ROOT.rglob("*")):
+    tracked = subprocess.run(
+        ["git", "ls-files", "--cached", "-z"],
+        cwd=ROOT,
+        check=True,
+        stdout=subprocess.PIPE,
+        text=True,
+    ).stdout
+    for name in tracked.split("\0"):
+        if not name:
+            continue
+        path = Path(name)
         if any(part in excluded or part.endswith(".egg-info") for part in path.parts):
             continue
-        if not path.is_file():
+        if path.name in {".coverage", "coverage.xml"} or path.name.endswith(".egg-info"):
             continue
-        if path.name in {".coverage", "coverage.xml"} or path.name.endswith(
-            ".egg-info"
-        ):
-            continue
-        relative = path.relative_to(ROOT)
-        lines.append(relative.as_posix())
+        lines.append(path.as_posix())
     return lines
 
 
@@ -626,7 +631,7 @@ def generate(check_only: bool = False) -> list[Path]:
         ]
     )
     tree_md = (
-        f"Generado: **{now}** · Fuente: archivos presentes en el checkout; se excluyen artefactos de entorno, dependencias instaladas y caches.\n\n```text\n"
+        f"Generado: **{now}** · Fuente: archivos versionados en Git; se excluyen artefactos de entorno, dependencias instaladas y caches.\n\n```text\n"
         + "\n".join(project_tree())
         + "\n```"
     )
