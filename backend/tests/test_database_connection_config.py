@@ -1,8 +1,10 @@
 from configparser import ConfigParser
 
+import pytest
 from sqlalchemy.engine import make_url
 from sqlalchemy.pool import NullPool
 
+from app.core.config import Settings
 from app.db.connection import (
     alembic_config_url,
     is_supabase_transaction_pooler,
@@ -10,6 +12,31 @@ from app.db.connection import (
     psycopg_connect_args,
     runtime_engine_options,
 )
+
+
+def test_production_accepts_postgres_scheme_and_normalizes_to_psycopg() -> None:
+    settings = Settings(
+        _env_file=None,
+        app_environment="production",
+        database_url="postgres://postgres:sample-password@db.example.test:5432/postgres",
+        jwt_secret_key="test-only-secret-with-more-than-32-characters",
+        cors_origins=["https://web.example.test"],
+    )
+
+    url = normalize_database_url(settings.database_url)
+
+    assert url.drivername == "postgresql+psycopg"
+
+
+def test_production_rejects_non_psycopg_postgresql_driver() -> None:
+    with pytest.raises(ValueError, match="PostgreSQL con Psycopg 3"):
+        Settings(
+            _env_file=None,
+            app_environment="production",
+            database_url="postgresql+psycopg2://postgres:password@db.example.test:5432/postgres",
+            jwt_secret_key="test-only-secret-with-more-than-32-characters",
+            cors_origins=["https://web.example.test"],
+        )
 
 
 def test_alembic_url_keeps_encoded_password_and_driver() -> None:

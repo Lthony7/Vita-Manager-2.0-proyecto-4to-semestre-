@@ -38,7 +38,9 @@ class Settings(BaseSettings):
         if self.app_environment == "production":
             if not self.database_url or self.jwt_secret_key is None:
                 raise ValueError("Producción requiere DATABASE_URL y JWT_SECRET_KEY")
-            if not self.database_url.startswith(("postgresql://", "postgresql+psycopg://")):
+            if not self.database_url.startswith(
+                ("postgres://", "postgresql://", "postgresql+psycopg://")
+            ):
                 raise ValueError("Producción requiere PostgreSQL con Psycopg 3")
             if not self.cors_origins or any(
                 not origin.startswith("https://") or "*" in origin for origin in self.cors_origins
