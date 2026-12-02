@@ -8,7 +8,7 @@
           Administra quién puede entrar y a qué sucursales puede acceder.
         </p>
       </div>
-      <button class="clients-primary" type="button" @click="open = true">
+      <button class="clients-primary" type="button" @click="openCreate">
         + Nuevo usuario
       </button>
     </header>
@@ -85,6 +85,13 @@
           acceso propietario.
         </p>
         <label class="client-field"
+          >Empresa asociada<input
+            :value="auth.profile?.company_name ?? 'Empresa activa'"
+            readonly
+          />
+          <small>Se asignará al comercio de la sesión actual.</small>
+        </label>
+        <label class="client-field"
           >Nombre completo<input
             v-model.trim="form.full_name"
             required
@@ -106,23 +113,40 @@
             autocomplete="new-password"
         /></label>
         <fieldset class="access-options">
-          <legend>Roles</legend>
+          <legend>Roles (selecciona de 1 a 10)</legend>
           <label v-for="role in assignableRoles" :key="role.id"
-            ><input v-model="form.role_ids" type="checkbox" :value="role.id" />
+            ><input
+              v-model="form.role_ids"
+              type="checkbox"
+              :value="role.id"
+              :disabled="
+                form.role_ids.length >= 10 && !form.role_ids.includes(role.id)
+              "
+            />
             {{ role.name }}</label
-          ><span v-if="!assignableRoles.length"
-            >Crea un rol personalizado primero.</span
           >
+          <div v-if="!assignableRoles.length" class="user-form-help">
+            <span>Primero crea un rol personalizado para este usuario.</span>
+            <RouterLink class="text-button" :to="{ name: 'roles' }">
+              Ir a Roles y permisos
+            </RouterLink>
+          </div>
         </fieldset>
         <fieldset class="access-options">
-          <legend>Sucursales disponibles</legend>
+          <legend>Sucursales (selecciona de 1 a 50)</legend>
           <label v-for="branch in branches" :key="branch.id"
             ><input
               v-model="form.branch_ids"
               type="checkbox"
               :value="branch.id"
+              :disabled="
+                form.branch_ids.length >= 50 &&
+                !form.branch_ids.includes(branch.id)
+              "
             />
             {{ branch.name }}</label
+          ><span v-if="!branches.length"
+            >No tienes sucursales activas disponibles.</span
           >
         </fieldset>
         <p v-if="formError" class="form-message is-error" role="alert">
@@ -136,7 +160,11 @@
             @click="open = false"
           >
             Cancelar</button
-          ><button class="clients-primary" type="submit" :disabled="saving">
+          ><button
+            class="clients-primary"
+            type="submit"
+            :disabled="saving || !canCreateUser"
+          >
             {{ saving ? "Creando…" : "Crear usuario" }}
           </button>
         </div>
@@ -180,6 +208,13 @@ const form = reactive({
 const assignableRoles = computed(() =>
   roles.value.filter((role) => !role.is_system),
 );
+const canCreateUser = computed(
+  () =>
+    assignableRoles.value.length > 0 &&
+    form.role_ids.length > 0 &&
+    branches.value.length > 0 &&
+    form.branch_ids.length > 0,
+);
 
 onMounted(() => void load());
 async function load(): Promise<void> {
@@ -201,8 +236,27 @@ async function load(): Promise<void> {
     loading.value = false;
   }
 }
+function openCreate(): void {
+  Object.assign(form, {
+    full_name: "",
+    email: "",
+    password: "",
+    role_ids: [],
+    branch_ids: [],
+  });
+  formError.value = "";
+  open.value = true;
+}
 async function submit(): Promise<void> {
   if (!auth.accessToken) return;
+  if (!form.role_ids.length) {
+    formError.value = "Selecciona un rol personalizado antes de continuar.";
+    return;
+  }
+  if (!form.branch_ids.length) {
+    formError.value = "Selecciona al menos una sucursal.";
+    return;
+  }
   saving.value = true;
   formError.value = "";
   try {
@@ -264,6 +318,10 @@ async function toggle(user: UserRecord): Promise<void> {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+.user-form-help {
+  display: grid;
+  gap: 8px;
 }
 .clients-table td small {
   display: block;

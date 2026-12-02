@@ -3,7 +3,7 @@
 La tabla siguiente se genera desde manifiestos y lockfiles del checkout. Las restricciones del manifiesto, versiones resueltas y versiones del runtime son conceptos distintos; no se sustituye una por otra.
 
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-11-30T22:17:31-05:00** · Fuentes: `backend/pyproject.toml`, `frontend/package.json`, `frontend/package-lock.json`, `infrastructure/compose.yaml`.
+Generado: **2026-12-01T08:42:45-05:00** · Fuentes: `backend/pyproject.toml`, `frontend/package.json`, `frontend/package-lock.json`, `infrastructure/compose.yaml`.
 
 | Componente/dependencia | Versión declarada o bloqueada | Fuente |
 |---|---|---|

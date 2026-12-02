@@ -14,8 +14,26 @@ export const useAuthStore = defineStore("auth", () => {
   const profile = ref<TenantProfile | null>(null);
   const memberships = ref<MembershipOption[]>([]);
   const loading = ref(false);
+  const subscriptionModules = new Set([
+    "clients",
+    "catalog",
+    "inventory",
+    "sales",
+    "purchases",
+    "cash",
+    "expenses",
+    "reports",
+  ]);
 
   function hasPermission(code: string): boolean {
+    const feature = code.split(":", 1)[0];
+    if (
+      subscriptionModules.has(feature) &&
+      profile.value?.features !== null &&
+      profile.value?.features !== undefined &&
+      !profile.value.features.includes(feature)
+    )
+      return false;
     if (code === "users:manage" || code === "roles:manage")
       return Boolean(profile.value?.role_codes.includes("owner"));
     return Boolean(
@@ -28,6 +46,13 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   function canAccessModule(module: string): boolean {
+    if (
+      subscriptionModules.has(module) &&
+      profile.value?.features !== null &&
+      profile.value?.features !== undefined &&
+      !profile.value.features.includes(module)
+    )
+      return false;
     const requirements: Record<string, string[]> = {
       clients: ["clients:manage"],
       catalog: ["catalog:read"],

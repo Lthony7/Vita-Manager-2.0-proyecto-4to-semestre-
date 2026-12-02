@@ -1,17 +1,29 @@
+from datetime import date, timedelta
+from decimal import Decimal
 from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.core.config import Settings, get_settings
-from app.db.models import Branch, Company, Membership, PlatformAccess, PlatformAuditEvent, User
+from app.db.models import (
+    Branch,
+    Company,
+    Membership,
+    PlanVersion,
+    PlatformAccess,
+    PlatformAuditEvent,
+    Subscription,
+    User,
+)
 from app.db.session import get_db
 from app.modules.identity.schemas import TokenResponse
 from app.modules.platform.context import PlatformContext, ensure_administrator, get_platform_context
 from app.modules.platform.schemas import AccessGrant, AccessUpdate, PlatformLogin
 from app.modules.platform.service import login_platform, logout_platform, set_access
+from app.modules.subscriptions.service import effective_status, money
 
 router = APIRouter(prefix="/platform", tags=["Administración global"])
 
@@ -49,7 +61,7 @@ def logout(
 @router.get("/overview")
 def overview(
     context: PlatformContext = Depends(get_platform_context), db: Session = Depends(get_db)
-) -> dict[str, int]:
+) -> dict[str, object]:
     def count(
         model: type[Company] | type[Branch] | type[PlatformAccess], *conditions: object
     ) -> int:
@@ -58,6 +70,38 @@ def overview(
             statement = statement.where(condition)  # type: ignore[arg-type]
         return db.scalar(statement) or 0
 
+    today = date.today()
+    active_states = ("active", "trial", "past_due")
+    active_filter = (
+        Subscription.status.in_(active_states),
+        Subscription.ends_on >= today,
+    )
+    active_subscriptions = (
+        db.scalar(select(func.count()).select_from(Subscription).where(*active_filter)) or 0
+    )
+    expiring = (
+        db.scalar(
+            select(func.count())
+            .select_from(Subscription)
+            .where(*active_filter, Subscription.ends_on <= today + timedelta(days=30))
+        )
+        or 0
+    )
+    without_subscription = (
+        db.scalar(
+            select(func.count())
+            .select_from(Company)
+            .outerjoin(Subscription, Subscription.company_id == Company.id)
+            .where(Subscription.id.is_(None))
+        )
+        or 0
+    )
+    revenue = db.scalar(
+        select(func.coalesce(func.sum(PlanVersion.price_monthly), 0))
+        .select_from(Subscription)
+        .join(PlanVersion, PlanVersion.id == Subscription.plan_version_id)
+        .where(*active_filter)
+    )
     return {
         "companies": count(Company),
         "active_companies": count(Company, Company.status == "active"),
@@ -69,6 +113,10 @@ def overview(
             .where(PlatformAccess.is_active.is_(True), User.is_active.is_(True))
         )
         or 0,
+        "active_subscriptions": active_subscriptions,
+        "expiring_30_days": expiring,
+        "companies_without_subscription": without_subscription,
+        "monthly_recurring_revenue": money(Decimal(str(revenue or 0))),
     }
 
 
@@ -111,6 +159,15 @@ def companies(
         .offset((page - 1) * 20)
         .limit(20)
     ).all()
+    subscriptions = {
+        item.company_id: item
+        for item in db.scalars(
+            select(Subscription)
+            .where(Subscription.company_id.in_([company.id for company, _, _ in rows]))
+            .options(joinedload(Subscription.plan_version).joinedload(PlanVersion.plan))
+        )
+    }
+    today = date.today()
     return {
         "items": [
             {
@@ -120,6 +177,15 @@ def companies(
                 "status": company.status,
                 "branches": branches,
                 "active_memberships": members,
+                "subscription_status": effective_status(subscriptions.get(company.id), today),
+                "plan_name": (
+                    subscriptions[company.id].plan_version.plan.name
+                    if company.id in subscriptions
+                    else None
+                ),
+                "ends_on": (
+                    subscriptions[company.id].ends_on if company.id in subscriptions else None
+                ),
             }
             for company, branches, members in rows
         ],
@@ -206,7 +272,21 @@ def update_access(
 def audit(
     page: int = Query(1, ge=1),
     action: Literal[
-        "all", "access_granted", "access_updated", "login_succeeded", "sessions_revoked"
+        "all",
+        "access_granted",
+        "access_updated",
+        "login_succeeded",
+        "sessions_revoked",
+        "plan_created",
+        "plan_updated",
+        "plan_version_created",
+        "subscription_assigned",
+        "subscription_renewed",
+        "subscription_canceled",
+        "company_created",
+        "company_updated",
+        "branch_saved",
+        "membership_saved",
     ] = "all",
     context: PlatformContext = Depends(get_platform_context),
     db: Session = Depends(get_db),

@@ -69,4 +69,6 @@ def get_profile(
         role_codes=sorted(context.role_codes),
         permissions=sorted(context.permissions),
         branch_ids=sorted(context.branch_ids),
+        subscription_status=context.subscription_status,
+        features=sorted(context.features) if context.features is not None else None,
     )

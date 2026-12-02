@@ -71,7 +71,7 @@
       >
         <article v-for="(label, key) in metrics" :key="key">
           <span>{{ label }}</span
-          ><strong>{{ overview[key] }}</strong>
+          ><strong>{{ metricValue(key) }}</strong>
         </article>
       </section>
       <div v-else class="clients-table-wrap">
@@ -154,7 +154,7 @@
               </td>
               <td>
                 {{ actions[event.action] || event.action
-                }}<small>Cuenta: {{ event.entity_id }}</small>
+                }}<small>{{ event.entity_type }}: {{ event.entity_id }}</small>
               </td>
               <td>
                 {{ event.reason
@@ -279,6 +279,7 @@ import {
   type PlatformAccessRecord,
   type PlatformCompany,
   type PlatformAudit,
+  type PlatformOverview,
   type PlatformRole,
 } from "../services/platformService";
 import { usePlatformStore } from "../stores/platformStore";
@@ -300,14 +301,28 @@ const metrics: Record<string, string> = {
   active_companies: "Empresas activas",
   active_branches: "Sucursales activas",
   active_platform_accounts: "Accesos globales activos",
+  active_subscriptions: "Suscripciones activas",
+  expiring_30_days: "Vencen en 30 días",
+  companies_without_subscription: "Empresas sin suscripción",
+  monthly_recurring_revenue: "Ingreso recurrente mensual",
 };
 const actions: Record<string, string> = {
   access_granted: "Acceso habilitado",
   access_updated: "Acceso actualizado",
   login_succeeded: "Inicio de sesión",
   sessions_revoked: "Sesiones cerradas",
+  plan_created: "Plan creado",
+  plan_updated: "Plan actualizado",
+  plan_version_created: "Versión de plan creada",
+  subscription_assigned: "Suscripción asignada",
+  subscription_renewed: "Suscripción renovada",
+  subscription_canceled: "Suscripción cancelada",
+  company_created: "Empresa creada",
+  company_updated: "Empresa actualizada",
+  branch_saved: "Sucursal guardada",
+  membership_saved: "Membresía guardada",
 };
-const overview = ref<Record<string, number> | null>(null),
+const overview = ref<PlatformOverview | null>(null),
   companies = ref<PlatformCompany[]>([]),
   accounts = ref<PlatformAccessRecord[]>([]),
   events = ref<PlatformAudit[]>([]);
@@ -333,6 +348,16 @@ const form = reactive({
 });
 const describe = (value: { role: PlatformRole; is_active: boolean }) =>
   `${roles[value.role]} · ${value.is_active ? "Activo" : "Suspendido"}`;
+function metricValue(key: string): string {
+  if (!overview.value) return "—";
+  if (key === "monthly_recurring_revenue")
+    return new Intl.NumberFormat("es-EC", {
+      style: "currency",
+      currency: "USD",
+    }).format(Number(overview.value.monthly_recurring_revenue));
+  const value = overview.value[key as keyof PlatformOverview];
+  return typeof value === "number" ? String(value) : "—";
+}
 async function load() {
   if (!auth.accessToken) return;
   const request = ++sequence,
@@ -347,7 +372,7 @@ async function load() {
   if (current === "audit") query.set("action", filters.action);
   try {
     if (current === "overview") {
-      const data = await platformRequest<Record<string, number>>(
+      const data = await platformRequest<PlatformOverview>(
         "/overview",
         auth.accessToken,
       );

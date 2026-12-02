@@ -1,8 +1,20 @@
 # Progreso de desarrollo
 
-Estado local más reciente: [fase 4, grupo 1: administración global](FASE_4_SAAS.md), sobre la [consolidación comercial de fase 3](FASE_3_CONSOLIDACION.md). Sin despliegue. Las secciones siguientes conservan el historial de cada entrega.
+Estado local más reciente: [fase 4 completa: administración SaaS](FASE_4_SAAS.md), sobre la [consolidación comercial de fase 3](FASE_3_CONSOLIDACION.md). Sin despliegue. Las secciones siguientes conservan el historial de cada entrega.
 
-Cierre automatizado actual: **126 pruebas PostgreSQL aprobadas, 88 % de cobertura**; Ruff, formato, mypy, TypeScript/Vite y Prettier aprobados. Comprobación en navegador local del acceso global, perfil auditor e historial realizada con cuentas de prueba aisladas. La última ejecución completa SQLite corresponde a fase 3 (104 aprobadas y 7 omitidas); no representa la suite actual. Verificación responsive integral, carga y ensayo con copia controlada de producción pendientes. Los grupos 2–7 de fase 4 aún no están implementados.
+Cierre automatizado actual: **129 pruebas SQLite aprobadas, 8 omitidas**, cobertura 89 %; Ruff, formato, mypy (91 fuentes), TypeScript/Vite y Prettier aprobados. Las omitidas son comprobaciones específicas PostgreSQL por no existir `TEST_DATABASE_URL` ni Docker en este entorno. La migración local llega a `20261130_0016`. La suite PostgreSQL/CI, la verificación responsive en navegador y el ensayo con copia controlada de producción siguen pendientes. Los grupos 1–7 de fase 4 están implementados localmente.
+
+## Fase 4 — cierre SaaS (local)
+
+**Estado:** grupos 1–7 implementados y verificados localmente. Sin migraciones ni publicación en producción.
+
+- Grupo 2: API global de empresas, sucursales y membresías con propietario, RUC único, suspensión conservadora y auditoría.
+- Grupo 3: planes globales y versiones inmutables con precio `NUMERIC`, periodicidad, límites y funcionalidades; migración `20261130_0016`.
+- Grupo 4: suscripción por empresa, periodos administrativos, renovación, cancelación al vencimiento/inmediata, reactivación y bloqueo por vencimiento; sin pasarela de pago.
+- Grupo 5: límites efectivos de usuarios/sucursales/productos activos y módulos habilitados; `409 plan_limit_reached`, `403 module_not_in_plan` y `403 subscription_inactive`. Empresas sin suscripción conservan acceso completo heredado.
+- Grupo 6: vistas globales de planes y suscripciones, ficha de empresa con plan, tarjeta de suscripción en el inicio, navegación filtrada por funcionalidades y corrección del enlace de suscripciones.
+- Grupo 7: 8 pruebas nuevas de suscripciones y regresión completa; Ruff/formato/mypy, TypeScript/build/Prettier y migración SQLite hasta `0016` aprobados.
+- Pendiente: suite PostgreSQL/CI, navegador responsive, respaldo y `alembic upgrade head` verificado en producción. Detalle en [FASE_4_SAAS.md](FASE_4_SAAS.md).
 
 ## Fase 1 — fundamentos técnicos
 

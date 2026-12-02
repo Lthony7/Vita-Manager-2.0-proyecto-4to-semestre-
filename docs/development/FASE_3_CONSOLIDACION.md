@@ -43,6 +43,10 @@ Revisión de integración: botones de historial/reactivación conectados en Clie
 
 La revisión final conectó los filtros de fecha de Compras a su consulta real. Los listados de documentos, caja, gastos y kardex normalizan instantes a UTC, rechazan fechas sin zona e intervalos invertidos. Se añadieron regresiones específicas para el límite de día ecuatoriano y estos filtros; la limpieza SQLite cierra su base en memoria sin desactivar claves foráneas.
 
+## Roles y permisos
+
+Los propietarios pueden crear, consultar y editar roles personalizados asignando permisos existentes del catálogo. También pueden eliminar roles personalizados que no estén asignados a ninguna membresía; los roles asignados deben reasignarse primero y los roles del sistema no se pueden editar ni eliminar. Los cambios se aplican desde la API dentro del comercio autenticado.
+
 ## Verificación integral
 
 Resultados finales del 30 de noviembre de 2026, registrados en `docs/_generated/verification.json` y `docs/09_PRUEBAS/PRUEBAS.md`:

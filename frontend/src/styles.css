@@ -1533,3 +1533,69 @@ h2 {
     padding: 32px 22px 45px;
   }
 }
+
+.saas-section {
+  display: grid;
+  gap: 16px;
+  margin-top: 26px;
+  padding: 22px;
+  border: 1px solid var(--tf-line);
+  border-radius: 14px;
+  background: var(--tf-surface, #fff);
+}
+.saas-section h2,
+.saas-section h3 {
+  margin: 0;
+}
+.saas-section .clients-heading {
+  gap: 12px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.detail-grid article {
+  padding: 16px;
+  border: 1px solid var(--tf-line);
+  border-radius: 11px;
+  background: var(--tf-paper, #f8f7f3);
+}
+.detail-grid article h3 {
+  margin-bottom: 8px;
+}
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #eef0f2;
+  color: #475467;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.status-pill.is-active {
+  background: #e7f6ec;
+  color: #17663a;
+}
+.status-pill.is-trial,
+.status-pill.is-past_due {
+  background: #fff4dc;
+  color: #8a5a00;
+}
+.status-pill.is-canceled,
+.status-pill.is-expired {
+  background: #fdecec;
+  color: #a12828;
+}
+.status-pill.is-unsubscribed {
+  background: #eef0f2;
+  color: #475467;
+}

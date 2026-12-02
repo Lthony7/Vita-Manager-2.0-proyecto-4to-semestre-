@@ -74,7 +74,7 @@ Las rutas de clientes filtran por la empresa derivada del token y no aceptan ide
 
 Inventario se calcula desde los movimientos del kardex autorizados para la membresía. Los movimientos se guardan con usuario, sucursal, tipo, cantidad firmada y motivo; una salida que dejaría existencias negativas se rechaza. Ventas y compras registran sus movimientos dentro de la misma transacción que el documento y usan claves de idempotencia. Los pagos requieren una caja abierta para la sucursal y crean movimientos de ingreso/egreso; solo pagos en efectivo alteran el efectivo contado.
 
-La fase 3 añade las operaciones siguientes. La administración de usuarios/roles del comercio y los gastos clasificados ya existen. La administración SaaS central, planes/suscripciones y emisión tributaria SRI siguen pendientes.
+La fase 3 añade las operaciones siguientes. La fase 4 incorpora administración global de empresas/sucursales, planes versionados, suscripciones/periodos, límites y módulos efectivos; el propietario no evita esos controles. La emisión tributaria SRI y la pasarela de cobros siguen pendientes.
 
 ## Consolidación comercial — fase 3
 

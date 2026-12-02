@@ -29,6 +29,7 @@ from app.modules.platform.context import (
     validate_access,
 )
 from app.modules.platform.service import lock_platform_changes
+from app.modules.subscriptions.service import enforce_limit
 
 router = APIRouter(prefix="/platform/companies", tags=["Empresas de plataforma"])
 
@@ -307,8 +308,12 @@ def save_branch(
         ) <= 1:
             fail("last_active_branch", "Debe permanecer al menos una sucursal activa.")
     if branch is None:
+        if payload.status == "active":
+            enforce_limit(db, company_id, "branches")
         branch = Branch(company_id=company_id)
         db.add(branch)
+    elif payload.status == "active" and branch.status != "active":
+        enforce_limit(db, company_id, "branches")
     for key, value in payload.model_dump(exclude={"reason"}).items():
         setattr(branch, key, value)
     db.flush()
@@ -407,9 +412,13 @@ def save_member(
         if owners <= 1:
             fail("last_company_owner", "Debe permanecer al menos un propietario activo.")
     if member is None:
+        if payload.status == "active":
+            enforce_limit(db, company_id, "users")
         member = Membership(company_id=company_id, user_id=user.id)
         db.add(member)
         db.flush()
+    elif payload.status == "active" and member.status != "active":
+        enforce_limit(db, company_id, "users")
     member.status = payload.status
     db.execute(delete(MembershipRole).where(MembershipRole.membership_id == member.id))
     db.execute(delete(MembershipBranch).where(MembershipBranch.membership_id == member.id))

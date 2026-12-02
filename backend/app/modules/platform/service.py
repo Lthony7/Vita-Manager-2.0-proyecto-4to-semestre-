@@ -28,13 +28,14 @@ def record_platform_event(
     entity_id: UUID,
     reason: str,
     details: dict[str, Any] | None = None,
+    entity_type: str = "platform_access",
 ) -> None:
     db.add(
         PlatformAuditEvent(
             actor_user_id=actor.user_id if actor else None,
             source="api" if actor else "operator_cli",
             action=action,
-            entity_type="platform_access",
+            entity_type=entity_type,
             entity_id=entity_id,
             reason=reason,
             details=details or {},
@@ -48,6 +49,13 @@ def lock_platform_changes(db: Session) -> None:
     if db.get_bind().dialect.name == "postgresql":
         db.execute(text("SELECT pg_advisory_xact_lock(763492018441)"))
     db.expire_all()
+
+
+def authorize_change(db: Session, actor: PlatformContext) -> PlatformContext:
+    lock_platform_changes(db)
+    actor = validate_access(db, actor.user_id, actor.version)
+    ensure_administrator(actor)
+    return actor
 
 
 def set_access(

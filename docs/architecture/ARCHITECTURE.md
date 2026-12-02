@@ -16,7 +16,8 @@ Monolito modular: Vue web consume FastAPI; FastAPI es el único cliente de Postg
 - `backend/app/modules/catalog/`: catálogo, kardex, mínimos y costo promedio por sucursal.
 - `backend/app/modules/transactions/`: documentos, pagos, caja, gastos, devoluciones, reembolsos y reservas idempotentes.
 - `backend/app/modules/reports/`: dashboard y consultas/exportaciones con aislamiento por empresa y sucursal.
-- `backend/app/modules/platform/`: autenticación y accesos globales, directorio de metadatos y auditoría de plataforma. Independiente del contexto comercial; fases de planes/suscripciones aún pendientes.
+- `backend/app/modules/platform/`: autenticación y accesos globales, empresas/sucursales, planes versionados, suscripciones, periodos y auditoría de plataforma. Independiente del contexto comercial.
+- `backend/app/modules/subscriptions/`: estado efectivo, límites, funcionalidades y resumen de suscripción para el comercio autenticado.
 - `backend/app/commands/platform_admin.py`: alta explícita de accesos globales por operador autorizado, sin seed de credenciales.
 - `database/`: documentación/diagrama del esquema objetivo; no contiene otra fuente ejecutable de DDL.
 - `infrastructure/`: único contenedor requerido en esta fase: PostgreSQL para desarrollo local.

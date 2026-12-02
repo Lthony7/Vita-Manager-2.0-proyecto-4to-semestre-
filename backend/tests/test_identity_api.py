@@ -1,4 +1,6 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
+
+from sqlalchemy import delete
 
 from app.core.security import create_access_token
 
@@ -156,3 +158,163 @@ def test_owner_role_and_foreign_branch_cannot_be_assigned(client, identity_data,
         },
     )
     assert hidden_branch.status_code == 403
+
+
+def test_owner_can_delete_unused_custom_role(client, identity_data, settings) -> None:
+    token, _ = create_access_token(
+        user_id=identity_data["user_id"],
+        membership_id=identity_data["membership_a"],
+        settings=settings,
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    created = client.post(
+        "/api/v1/administration/roles",
+        headers=headers,
+        json={"name": "Temporal", "permission_codes": ["clients:manage"]},
+    )
+    assert created.status_code == 201
+
+    deleted = client.delete(f"/api/v1/administration/roles/{created.json()['id']}", headers=headers)
+
+    assert deleted.status_code == 204
+    roles = client.get("/api/v1/administration/roles", headers=headers).json()
+    assert all(role["id"] != created.json()["id"] for role in roles)
+
+
+def test_assigned_custom_role_cannot_be_deleted(client, identity_data, settings, db_factory):
+    from app.db.models import MembershipRole
+
+    token, _ = create_access_token(
+        user_id=identity_data["user_id"],
+        membership_id=identity_data["membership_a"],
+        settings=settings,
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    created = client.post(
+        "/api/v1/administration/roles",
+        headers=headers,
+        json={"name": "Asignado", "permission_codes": ["clients:manage"]},
+    )
+    assert created.status_code == 201
+
+    with db_factory() as db:
+        db.add(
+            MembershipRole(
+                membership_id=identity_data["membership_a"],
+                role_id=UUID(created.json()["id"]),
+                company_id=identity_data["company_a"],
+            )
+        )
+        db.commit()
+
+    response = client.delete(
+        f"/api/v1/administration/roles/{created.json()['id']}", headers=headers
+    )
+
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "role_in_use"
+    assert any(
+        role["id"] == created.json()["id"]
+        for role in client.get("/api/v1/administration/roles", headers=headers).json()
+    )
+
+
+def test_system_roles_are_marked_and_cannot_be_deleted(
+    client, identity_data, settings, db_factory
+) -> None:
+    from app.db.models import Role
+
+    with db_factory() as db:
+        db.add(
+            Role(
+                company_id=identity_data["company_a"],
+                code="administrador",
+                name="Administrador",
+            )
+        )
+        db.commit()
+
+    token, _ = create_access_token(
+        user_id=identity_data["user_id"],
+        membership_id=identity_data["membership_a"],
+        settings=settings,
+    )
+    headers = {"Authorization": f"Bearer {token}"}
+    roles = client.get("/api/v1/administration/roles", headers=headers).json()
+
+    for role in roles:
+        if role["code"] not in {"owner", "administrador"}:
+            continue
+        assert role["is_system"] is True
+        response = client.delete(f"/api/v1/administration/roles/{role['id']}", headers=headers)
+        assert response.status_code == 409
+        assert response.json()["error"]["code"] == "system_role_protected"
+
+
+def test_role_deletion_is_tenant_scoped(client, identity_data, settings) -> None:
+    owner_a_token, _ = create_access_token(
+        user_id=identity_data["user_id"],
+        membership_id=identity_data["membership_a"],
+        settings=settings,
+    )
+    owner_b_token, _ = create_access_token(
+        user_id=identity_data["user_id"],
+        membership_id=identity_data["membership_b"],
+        settings=settings,
+    )
+    owner_a_headers = {"Authorization": f"Bearer {owner_a_token}"}
+    owner_b_headers = {"Authorization": f"Bearer {owner_b_token}"}
+    created = client.post(
+        "/api/v1/administration/roles",
+        headers=owner_a_headers,
+        json={"name": "Privado", "permission_codes": []},
+    )
+    assert created.status_code == 201
+
+    response = client.delete(
+        f"/api/v1/administration/roles/{created.json()['id']}",
+        headers=owner_b_headers,
+    )
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "role_not_found"
+
+
+def test_non_owner_cannot_delete_roles(client, identity_data, settings, db_factory) -> None:
+    from app.db.models import MembershipRole
+
+    owner_token, _ = create_access_token(
+        user_id=identity_data["user_id"],
+        membership_id=identity_data["membership_a"],
+        settings=settings,
+    )
+    owner_headers = {"Authorization": f"Bearer {owner_token}"}
+    created = client.post(
+        "/api/v1/administration/roles",
+        headers=owner_headers,
+        json={"name": "Protegido", "permission_codes": []},
+    )
+    assert created.status_code == 201
+
+    with db_factory() as db:
+        db.execute(
+            delete(MembershipRole).where(
+                MembershipRole.membership_id == identity_data["membership_a"]
+            )
+        )
+        db.add(
+            MembershipRole(
+                membership_id=identity_data["membership_a"],
+                role_id=identity_data["custom_role"],
+                company_id=identity_data["company_a"],
+            )
+        )
+        db.commit()
+
+    response = client.delete(
+        f"/api/v1/administration/roles/{created.json()['id']}",
+        headers=owner_headers,
+    )
+
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "owner_required"

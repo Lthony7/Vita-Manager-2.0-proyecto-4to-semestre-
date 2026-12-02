@@ -28,6 +28,18 @@
         >
         <RouterLink
           class="nav-link"
+          to="/plataforma/planes"
+          active-class="is-active"
+          >Planes</RouterLink
+        >
+        <RouterLink
+          class="nav-link"
+          to="/plataforma/suscripciones"
+          active-class="is-active"
+          >Suscripciones</RouterLink
+        >
+        <RouterLink
+          class="nav-link"
           to="/plataforma/accesos"
           active-class="is-active"
           >Accesos globales</RouterLink

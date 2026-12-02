@@ -3,7 +3,7 @@
 Este inventario se obtiene de las clases SQLAlchemy nuevas. El DDL efectivo debe verificarse en las migraciones versionadas. El modelo histórico en `sql/` pertenece al sistema Tkinter y no es el esquema de la API.
 
 <!-- BEGIN GENERATED CONTENT -->
-Generado: **2026-11-30T22:17:31-05:00** · Fuente: clases declarativas SQLAlchemy de `backend/app/db/models/`.
+Generado: **2026-12-01T08:42:45-05:00** · Fuente: clases declarativas SQLAlchemy de `backend/app/db/models/`.
 
 | Clase | Tabla | Columnas mapeadas | Relaciones ORM declaradas | Archivo |
 |---|---|---|---|---|
@@ -29,6 +29,10 @@ Generado: **2026-11-30T22:17:31-05:00** · Fuente: clases declarativas SQLAlchem
 | `CommercialReturn` | `commercial_returns` | `id PK`, `company_id`, `branch_id`, `user_id`, `sale_id`, `purchase_id`, `reason`, `is_cancellation`, `amount`, `created_at` | — | `backend/app/db/models/returns.py` |
 | `CommercialReturnLine` | `commercial_return_lines` | `id PK`, `company_id`, `return_id`, `product_id`, `sale_line_id`, `purchase_line_id`, `quantity`, `unit_cost`, `amount` | — | `backend/app/db/models/returns.py` |
 | `DocumentRefund` | `document_refunds` | `id PK`, `company_id`, `branch_id`, `user_id`, `sale_id`, `purchase_id`, `cash_movement_id`, `amount`, `method`, `created_at` | — | `backend/app/db/models/returns.py` |
+| `Plan` | `plans` | `id PK`, `code`, `name`, `description`, `status`, `created_at`, `updated_at` | `versions → PlanVersion` | `backend/app/db/models/subscription.py` |
+| `PlanVersion` | `plan_versions` | `id PK`, `plan_id FK`, `version`, `price_monthly`, `billing_months`, `max_users`, `max_branches`, `max_products`, `features`, `is_available`, `created_at` | — | `backend/app/db/models/subscription.py` |
+| `Subscription` | `subscriptions` | `id PK`, `company_id FK`, `plan_version_id FK`, `status`, `starts_on`, `ends_on`, `auto_renew`, `cancel_at_period_end`, `canceled_at`, `created_at`, `updated_at` | `periods → SubscriptionPeriod` | `backend/app/db/models/subscription.py` |
+| `SubscriptionPeriod` | `subscription_periods` | `id PK`, `subscription_id FK`, `starts_on`, `ends_on`, `amount`, `currency`, `status`, `created_at` | — | `backend/app/db/models/subscription.py` |
 | `SaleInvoice` | `sale_invoices` | `id PK`, `company_id FK`, `branch_id`, `client_id`, `user_id`, `code`, `idempotency_key`, `due_date`, `subtotal`, `tax_total`, `total`, `status`, `notes`, `created_at`, `updated_at` | — | `backend/app/db/models/transactions.py` |
 | `SaleLine` | `sale_lines` | `id PK`, `company_id`, `invoice_id`, `product_id`, `product_name`, `quantity`, `unit_cost`, `unit_price`, `line_total` | — | `backend/app/db/models/transactions.py` |
 | `CashSession` | `cash_sessions` | `id PK`, `company_id FK`, `branch_id`, `opened_by`, `closed_by`, `closing_note`, `opening_cash`, `counted_cash`, `expected_cash`, `status`, `opened_at`, `closed_at` | — | `backend/app/db/models/transactions.py` |
@@ -237,6 +241,51 @@ erDiagram
     string method
     datetime created_at
   }
+  PLANS {
+    uuid id PK
+    string code
+    string name
+    string description
+    string status
+    datetime created_at
+    datetime updated_at
+  }
+  PLAN_VERSIONS {
+    uuid id PK
+    uuid plan_id FK
+    int version
+    decimal price_monthly
+    int billing_months
+    int max_users
+    int max_branches
+    int max_products
+    string features
+    boolean is_available
+    datetime created_at
+  }
+  SUBSCRIPTIONS {
+    uuid id PK
+    uuid company_id FK
+    uuid plan_version_id FK
+    string status
+    date starts_on
+    date ends_on
+    boolean auto_renew
+    boolean cancel_at_period_end
+    datetime canceled_at
+    datetime created_at
+    datetime updated_at
+  }
+  SUBSCRIPTION_PERIODS {
+    uuid id PK
+    uuid subscription_id FK
+    date starts_on
+    date ends_on
+    decimal amount
+    string currency
+    string status
+    datetime created_at
+  }
   SALE_INVOICES {
     uuid id PK
     uuid company_id FK
@@ -371,6 +420,8 @@ erDiagram
   ROLES ||--o{ MEMBERSHIP_ROLES : membership_links
   ROLES ||--o{ ROLE_PERMISSIONS : permission_links
   PERMISSIONS ||--o{ ROLE_PERMISSIONS : role_links
+  PLANS ||--o{ PLAN_VERSIONS : versions
+  SUBSCRIPTIONS ||--o{ SUBSCRIPTION_PERIODS : periods
 ```
 
 El diagrama obtiene columnas y relaciones ORM declaradas en el código; no enumera todas las restricciones de base. La cardinalidad se representa de forma orientativa a partir de relaciones de colección y debe contrastarse con la migración.

@@ -96,3 +96,10 @@ export function saveRole(
     },
   );
 }
+
+export function deleteRole(token: string, id: string): Promise<void> {
+  return apiRequest(`/administration/roles/${id}`, {
+    method: "DELETE",
+    accessToken: token,
+  });
+}

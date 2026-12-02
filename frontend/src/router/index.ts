@@ -29,6 +29,18 @@ const router = createRouter({
           meta: { platformSection: "companies" },
         },
         {
+          path: "planes",
+          name: "platform-plans",
+          component: () => import("../views/PlatformPlansView.vue"),
+          meta: { platformSection: "plans" },
+        },
+        {
+          path: "suscripciones",
+          name: "platform-subscriptions",
+          component: () => import("../views/PlatformSubscriptionsView.vue"),
+          meta: { platformSection: "subscriptions" },
+        },
+        {
           path: "accesos",
           name: "platform-access",
           component: () => import("../views/PlatformView.vue"),

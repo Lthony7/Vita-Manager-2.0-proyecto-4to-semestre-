@@ -19,6 +19,9 @@ from app.db.models import (
 )
 from app.modules.identity.context import TenantContext
 from app.modules.identity.schemas import MembershipCreate, MembershipUpdate, RoleCreate, RoleUpdate
+from app.modules.subscriptions.service import enforce_limit
+
+PROTECTED_ROLE_CODES = frozenset({"owner", "administrador"})
 
 
 def _forbidden(code: str, message: str) -> HTTPException:
@@ -67,9 +70,7 @@ def _role_ids(db: Session, context: TenantContext, requested: Sequence[UUID]) ->
             select(Role).where(Role.id.in_(normalized), Role.company_id == context.company_id)
         )
     )
-    if len(roles) != len(normalized) or any(
-        role.code in {"owner", "administrador"} for role in roles
-    ):
+    if len(roles) != len(normalized) or any(role.code in PROTECTED_ROLE_CODES for role in roles):
         raise _forbidden(
             "role_assignment_denied", "El rol no existe o está reservado para propietarios."
         )
@@ -97,6 +98,7 @@ def list_memberships(db: Session, context: TenantContext) -> list[Membership]:
 
 def create_membership(db: Session, context: TenantContext, payload: MembershipCreate) -> Membership:
     _ensure_owner(context)
+    enforce_limit(db, context.company_id, "users")
     email = str(payload.email).strip().lower()
     # Do not reveal whether an email belongs to a user in a different tenant.
     if db.scalar(select(User.id).where(User.email == email)) is not None:
@@ -271,12 +273,12 @@ def update_role(db: Session, context: TenantContext, role_id: UUID, payload: Rol
     )
     if role is None:
         raise _not_found("role_not_found", "No se encontró el rol del comercio.")
-    if role.code in {"owner", "administrador"}:
+    if role.code in PROTECTED_ROLE_CODES:
         raise HTTPException(
             status_code=409,
             detail={
                 "code": "owner_role_protected",
-                "message": "El rol propietario no puede modificarse.",
+                "message": "El rol del sistema no puede modificarse.",
             },
         )
     role.name = payload.name
@@ -289,6 +291,48 @@ def update_role(db: Session, context: TenantContext, role_id: UUID, payload: Rol
     )
     db.commit()
     return _load_role(db, context, role.id)
+
+
+def delete_role(db: Session, context: TenantContext, role_id: UUID) -> None:
+    _ensure_owner(context)
+    role = db.scalar(select(Role).where(Role.id == role_id, Role.company_id == context.company_id))
+    if role is None:
+        raise _not_found("role_not_found", "No se encontró el rol del comercio.")
+    if role.code in PROTECTED_ROLE_CODES:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "system_role_protected",
+                "message": "Los roles del sistema no se pueden eliminar.",
+            },
+        )
+    if (
+        db.scalar(
+            select(MembershipRole.membership_id).where(MembershipRole.role_id == role.id).limit(1)
+        )
+        is not None
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "role_in_use",
+                "message": "Reasigna a los usuarios antes de eliminar este rol.",
+            },
+        )
+
+    try:
+        db.execute(delete(RolePermission).where(RolePermission.role_id == role.id))
+        db.execute(delete(Role).where(Role.id == role.id, Role.company_id == context.company_id))
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "code": "role_in_use",
+                "message": "Reasigna a los usuarios antes de eliminar este rol.",
+            },
+        ) from exc
 
 
 def _permissions(db: Session, codes: Sequence[str]) -> list[Permission]:
@@ -360,7 +404,7 @@ def role_response(role: Role) -> dict[str, object]:
         "description": role.description,
         "permission_codes": sorted(link.permission.code for link in role.permission_links),
         "permission_names": sorted(link.permission.name for link in role.permission_links),
-        "is_system": role.code == "owner",
+        "is_system": role.code in PROTECTED_ROLE_CODES,
     }
 
 

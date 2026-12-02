@@ -22,7 +22,7 @@ La aplicación web utiliza la API mediante `/api/v1`. El endpoint `/api/v1/syste
 ## API (backend)
 
 - Variable CORS: `CORS_ORIGINS=["https://vita-manager-web.onrender.com"]`.
-- `DATABASE_URL` debe ser la URI PostgreSQL completa de Supabase, copiada desde **Connect** y guardada como secreto únicamente en el servicio API de Render. Para el pooler compartido, el usuario lleva la referencia del proyecto (`postgres.<project-ref>`); reemplaza solo el marcador de contraseña y codifica los caracteres reservados de URL. Nunca publiques la URI.
+- `DATABASE_URL` debe ser la URI PostgreSQL completa de Supabase, copiada desde **Connect** y guardada como secreto únicamente en el servicio API de Render. Se aceptan los esquemas `postgres://` y `postgresql://`; ambos se normalizan a Psycopg 3. Para el pooler compartido, el usuario lleva la referencia del proyecto (`postgres.<project-ref>`); reemplaza solo el marcador de contraseña y codifica los caracteres reservados de URL. Nunca publiques la URI.
 - Si se usa el Transaction pooler (puerto `6543`), el backend selecciona `NullPool` y Psycopg desactiva las sentencias preparadas. Alembic conserva la contraseña al renderizar la URL en su configuración interna; no la registra en logs.
 - Para habilitar temporalmente el alta única de tres propietarios, definir `INITIAL_ADMIN_SETUP_KEY` en Render con un secreto aleatorio de al menos 32 caracteres. Tras el alta exitosa de los tres usuarios, retirar esta variable y volver a desplegar. El endpoint se cierra también automáticamente cuando ya existe cualquier usuario.
 - La API debe mantener sus otras variables requeridas (por ejemplo, entorno y clave de firma JWT) definidas en el panel de Render. No documentar aquí los valores secretos.
@@ -33,7 +33,7 @@ Los servicios están conectados a la rama `main`. Al publicar un cambio de códi
 
 El último intento antes de la corrección de conexión falló antes de iniciar FastAPI al ejecutar Alembic. La revisión actual preserva la contraseña al configurar Alembic; verificar en el nuevo despliegue que las migraciones terminen antes de declarar sincronizada la API.
 
-Los módulos comerciales requieren aplicar las revisiones Alembic `20261130_0002` a `20261130_0006` usando el mismo `DATABASE_URL` de la API, desde un entorno que tenga instaladas las dependencias del backend. Hacerlo antes de abrir las rutas nuevas; el proceso es aditivo y conserva las tablas de identidad existentes:
+Los módulos comerciales y de administración SaaS requieren aplicar las revisiones Alembic `20261130_0002` a `20261130_0016` usando el mismo `DATABASE_URL` de la API, desde un entorno que tenga instaladas las dependencias del backend. Hacerlo antes de abrir las rutas nuevas; el proceso es aditivo y conserva las tablas existentes:
 
 ```powershell
 cd backend
@@ -41,7 +41,7 @@ alembic upgrade head
 alembic current
 ```
 
-No abrir los módulos comerciales en producción hasta confirmar que `alembic current` informa `20261130_0006`.
+No abrir los módulos nuevos ni el panel de planes/suscripciones en producción hasta confirmar que `alembic current` informa `20261130_0016`. Antes de aplicar, crear un respaldo revisado y comprobar que las empresas existentes quedarán sin suscripción y con acceso completo heredado hasta que se les asigne un plan.
 
 Comprobar:
 
@@ -50,7 +50,7 @@ Comprobar:
 3. Abrir <https://vita-manager-2-0.onrender.com/api/v1/system/health/live> para revisar liveness.
 4. Abrir <https://vita-manager-2-0.onrender.com/api/v1/system/health/ready> para revisar readiness y conectividad PostgreSQL.
 
-El acceso visual y readiness se verificaron previamente. Esta entrega local añade operaciones comerciales; hace falta aplicar la migración hasta `20261130_0006` y publicar el código en Render antes de que estén disponibles en producción. La administración de usuarios/roles, las anulaciones compensatorias, reportes ampliados y suscripciones siguen pendientes.
+El acceso visual y readiness se verificaron previamente. Esta entrega local añade operaciones comerciales, administración global, planes y suscripciones; hace falta aplicar la migración hasta `20261130_0016` y publicar el código en Render antes de que estén disponibles en producción. La administración de usuarios/roles y empresas/sucursales, los reportes ampliados, las anulaciones y las suscripciones ya están implementados localmente; faltan invitaciones por correo, pasarela de cobros, tareas de vencimiento y verificación PostgreSQL/CI.
 
 ### Crear el primer comercio y sus tres propietarios
 

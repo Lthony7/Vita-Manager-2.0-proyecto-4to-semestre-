@@ -1,4 +1,19 @@
 import { apiRequest, type ApiRequestOptions } from "./apiClient";
+import type {
+  PlatformPlan,
+  PlatformPlanDetail,
+  PlatformSubscriptionRow,
+  PlanVersion,
+  SubscriptionSummary,
+} from "./subscriptionService";
+
+export type {
+  PlatformPlan,
+  PlatformPlanDetail,
+  PlatformSubscriptionRow,
+  PlanVersion,
+  SubscriptionSummary,
+};
 
 export type PlatformRole = "administrator" | "auditor";
 export interface PlatformProfile {
@@ -6,6 +21,16 @@ export interface PlatformProfile {
   email: string;
   full_name: string;
   role: PlatformRole;
+}
+export interface PlatformOverview {
+  companies: number;
+  active_companies: number;
+  active_branches: number;
+  active_platform_accounts: number;
+  active_subscriptions: number;
+  expiring_30_days: number;
+  companies_without_subscription: number;
+  monthly_recurring_revenue: string;
 }
 export interface PlatformAccessRecord extends PlatformProfile {
   is_active: boolean;
@@ -18,12 +43,22 @@ export interface PlatformCompany {
   status: "active" | "suspended";
   branches: number;
   active_memberships: number;
+  subscription_status:
+    | "unsubscribed"
+    | "active"
+    | "trial"
+    | "past_due"
+    | "canceled"
+    | "expired";
+  plan_name: string | null;
+  ends_on: string | null;
 }
 export interface PlatformAudit {
   id: string;
   actor_name: string | null;
   source: "api" | "operator_cli";
   action: string;
+  entity_type: string;
   entity_id: string;
   reason: string;
   details: {

@@ -381,7 +381,7 @@ def test_sqlite_migration_chain_and_cash_index():
             migrate(connection)
             assert (
                 connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-                == "20261130_0015"
+                == "20261130_0016"
             )
             index = next(
                 item

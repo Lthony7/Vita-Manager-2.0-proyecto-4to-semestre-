@@ -41,6 +41,8 @@ class TenantProfile(BaseModel):
     role_codes: list[str]
     permissions: list[str]
     branch_ids: list[UUID]
+    subscription_status: str = "unsubscribed"
+    features: list[str] | None = None
 
 
 class InitialOwner(InputModel):

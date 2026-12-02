@@ -13,6 +13,7 @@ Generado: **2026-11-30T22:17:31-05:00** · Fuente: routers FastAPI bajo `backend
 | `GET` | `/api/v1/administration/roles` | identity | `get_roles` |
 | `POST` | `/api/v1/administration/roles` | identity | `post_role` |
 | `PUT` | `/api/v1/administration/roles/{role_id}` | identity | `put_role` |
+| `DELETE` | `/api/v1/administration/roles/{role_id}` | identity | `delete_role_route` |
 | `GET` | `/api/v1/administration/users` | identity | `get_users` |
 | `POST` | `/api/v1/administration/users` | identity | `post_user` |
 | `PATCH` | `/api/v1/administration/users/{membership_id}` | identity | `patch_user` |

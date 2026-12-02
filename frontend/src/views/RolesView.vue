@@ -32,10 +32,19 @@
           <li v-for="name in role.permission_names" :key="name">{{ name }}</li>
           <li v-if="!role.permission_names.length">Sin permisos asignados</li>
         </ul>
-        <button v-if="!role.is_system" type="button" @click="startEdit(role)">
-          Editar permisos</button
-        ><span v-else class="role-lock"
-          >El rol propietario conserva acceso completo.</span
+        <div v-if="!role.is_system" class="role-card-actions">
+          <button type="button" @click="startEdit(role)">Editar rol</button>
+          <button
+            class="danger-action"
+            type="button"
+            :disabled="deletingRoleId !== null"
+            @click="removeRole(role)"
+          >
+            {{ deletingRoleId === role.id ? "Eliminando…" : "Eliminar rol" }}
+          </button>
+        </div>
+        <span v-else class="role-lock"
+          >El rol del sistema conserva acceso protegido.</span
         >
       </article>
     </div>
@@ -99,6 +108,7 @@ import { ApiError } from "../services/apiClient";
 import {
   listPermissions,
   listRoles,
+  deleteRole,
   saveRole,
   type PermissionOption,
   type RoleRecord,
@@ -110,6 +120,7 @@ const roles = ref<RoleRecord[]>([]);
 const permissions = ref<PermissionOption[]>([]);
 const loading = ref(true);
 const saving = ref(false);
+const deletingRoleId = ref<string | null>(null);
 const open = ref(false);
 const editing = ref<RoleRecord | null>(null);
 const message = ref("");
@@ -175,6 +186,33 @@ async function submit(): Promise<void> {
     saving.value = false;
   }
 }
+async function removeRole(role: RoleRecord): Promise<void> {
+  if (
+    !auth.accessToken ||
+    deletingRoleId.value !== null ||
+    role.is_system ||
+    !window.confirm(
+      `¿Eliminar el rol "${role.name}"? Solo se puede eliminar si no está asignado a usuarios.`,
+    )
+  )
+    return;
+
+  deletingRoleId.value = role.id;
+  try {
+    await deleteRole(auth.accessToken, role.id);
+    error.value = false;
+    message.value = "Rol eliminado.";
+    await load();
+  } catch (reason) {
+    error.value = true;
+    message.value =
+      reason instanceof ApiError
+        ? reason.message
+        : "No se pudo eliminar el rol.";
+  } finally {
+    deletingRoleId.value = null;
+  }
+}
 </script>
 
 <style scoped>
@@ -203,6 +241,27 @@ async function submit(): Promise<void> {
   margin: 0;
   padding-left: 20px;
   color: var(--tf-ink);
+}
+.role-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.role-card-actions button {
+  padding: 0;
+  border: 0;
+  color: var(--tf-blue-700);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+.role-card-actions .danger-action {
+  color: var(--tf-danger);
+}
+.role-card-actions button:disabled {
+  cursor: wait;
+  opacity: 0.65;
 }
 .role-badge {
   color: var(--tf-teal-700);

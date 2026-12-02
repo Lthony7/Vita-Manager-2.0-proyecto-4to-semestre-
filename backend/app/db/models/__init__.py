@@ -15,6 +15,10 @@ from app.db.models.identity import (
 )
 from app.db.models.platform import PlatformAccess as PlatformAccess
 from app.db.models.platform import PlatformAuditEvent as PlatformAuditEvent
+from app.db.models.subscription import Plan as Plan
+from app.db.models.subscription import PlanVersion as PlanVersion
+from app.db.models.subscription import Subscription as Subscription
+from app.db.models.subscription import SubscriptionPeriod as SubscriptionPeriod
 from app.db.models.transactions import (
     CashMovement,
     CashSession,

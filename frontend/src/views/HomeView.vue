@@ -17,6 +17,49 @@
     <ReadinessCard />
 
     <section
+      v-if="subscription"
+      class="workspace-section"
+      aria-labelledby="subscription-heading"
+    >
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PLAN DEL COMERCIO</p>
+          <h2 id="subscription-heading">Tu suscripción</h2>
+        </div>
+        <span
+          class="status-pill"
+          :class="`is-${subscription.effective_status}`"
+          >{{ subscriptionStatus }}</span
+        >
+      </div>
+      <p v-if="subscription.plan">
+        {{ subscription.plan.name }} · versión
+        {{ subscription.plan.version.version }} · vence
+        {{ subscription.subscription?.ends_on }}
+      </p>
+      <p v-else>
+        Este comercio no tiene una suscripción registrada y conserva acceso
+        completo heredado.
+      </p>
+      <div class="dashboard-metrics" aria-label="Uso del plan">
+        <article v-for="limit in subscription.limits" :key="limit.key">
+          <span>{{ limit.label }}</span>
+          <strong>{{ limit.used }}</strong>
+          <small>
+            {{
+              limit.limit === null
+                ? "Sin límite"
+                : `de ${limit.limit} · ${limit.remaining} disponible(s)`
+            }}
+          </small>
+        </article>
+      </div>
+    </section>
+    <p v-if="subscriptionError" class="client-message is-error" role="status">
+      {{ subscriptionError }}
+    </p>
+
+    <section
       v-if="auth.hasPermission('reports:read')"
       class="dashboard-metrics"
       aria-label="Resumen del comercio"
@@ -160,16 +203,16 @@
         >
       </RouterLink>
       <p class="migration-note">
-        La administración de usuarios y roles, las anulaciones con reversa, los
-        reportes ampliados y la suscripción se incorporarán en las siguientes
-        entregas.
+        La administración de usuarios y roles, las devoluciones, los reportes
+        ampliados y los controles de suscripción están disponibles en esta
+        entrega.
       </p>
     </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { RouterLink } from "vue-router";
 import ReadinessCard from "../components/ReadinessCard.vue";
 import { useAuthStore } from "../stores/authStore";
@@ -178,17 +221,46 @@ import {
   getDashboardSummary,
   type DashboardSummary,
 } from "../services/reportsService";
+import {
+  getSubscription,
+  type SubscriptionSummary,
+} from "../services/subscriptionService";
 
 const auth = useAuthStore();
 const system = useSystemStore();
 const summary = ref<DashboardSummary | null>(null);
+const subscription = ref<SubscriptionSummary | null>(null);
 const summaryError = ref("");
+const subscriptionError = ref("");
 const money = (value: string) =>
   new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(
     Number(value),
   );
+const statusLabels: Record<string, string> = {
+  unsubscribed: "Sin suscripción",
+  active: "Activa",
+  trial: "En prueba",
+  past_due: "Pago pendiente",
+  canceled: "Cancelada",
+  expired: "Vencida",
+};
+const subscriptionStatus = computed(
+  () => statusLabels[subscription.value?.effective_status ?? ""] ?? "",
+);
 onMounted(() => {
   void system.refreshReadiness();
+  if (auth.accessToken) {
+    void getSubscription(auth.accessToken)
+      .then((data) => {
+        subscription.value = data;
+      })
+      .catch((error: unknown) => {
+        subscriptionError.value =
+          error instanceof Error
+            ? error.message
+            : "No se pudo cargar la suscripción.";
+      });
+  }
   if (auth.accessToken && auth.hasPermission("reports:read"))
     void getDashboardSummary(auth.accessToken)
       .then((data) => {

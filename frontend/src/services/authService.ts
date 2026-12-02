@@ -22,6 +22,14 @@ export interface TenantProfile {
   role_codes: string[];
   permissions: string[];
   branch_ids: string[];
+  subscription_status:
+    | "unsubscribed"
+    | "active"
+    | "trial"
+    | "past_due"
+    | "canceled"
+    | "expired";
+  features: string[] | null;
 }
 
 export interface InitialOwnerInput {

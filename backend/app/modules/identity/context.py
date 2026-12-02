@@ -12,6 +12,12 @@ from app.core.config import Settings, get_settings
 from app.core.security import decode_access_token
 from app.db.models import Membership, MembershipBranch, MembershipRole, Role, RolePermission
 from app.db.session import get_db
+from app.modules.subscriptions.service import (
+    FEATURE_LABELS,
+    effective_subscription,
+    feature_for_permission,
+    subscription_inactive,
+)
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -25,6 +31,8 @@ class TenantContext:
     branch_ids: frozenset[UUID]
     role_codes: frozenset[str]
     permissions: frozenset[str]
+    subscription_status: str = "unsubscribed"
+    features: frozenset[str] | None = None
 
 
 def get_current_tenant_context(
@@ -77,6 +85,9 @@ def get_current_tenant_context(
     branches = {
         link.branch_id for link in membership.branch_links if link.branch.status == "active"
     }
+    effective = effective_subscription(db, membership.company_id)
+    if not effective.allowed:
+        raise subscription_inactive()
     return TenantContext(
         user_id=membership.user_id,
         membership_id=membership.id,
@@ -85,6 +96,8 @@ def get_current_tenant_context(
         branch_ids=frozenset(branches),
         role_codes=frozenset(roles),
         permissions=frozenset(permissions),
+        subscription_status=effective.status,
+        features=effective.features,
     )
 
 
@@ -92,6 +105,15 @@ def require_permission(permission_code: str) -> Callable[..., TenantContext]:
     def dependency(
         context: TenantContext = Depends(get_current_tenant_context),
     ) -> TenantContext:
+        feature = feature_for_permission(permission_code)
+        if feature and context.features is not None and feature not in context.features:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail={
+                    "code": "module_not_in_plan",
+                    "message": f"Tu plan no incluye el módulo: {FEATURE_LABELS[feature]}.",
+                },
+            )
         allowed = permission_code in context.permissions or (
             permission_code.endswith(":read")
             and permission_code.replace(":read", ":manage") in context.permissions

@@ -9,6 +9,7 @@ from app.modules.identity.management import (
     branch_response,
     create_membership,
     create_role,
+    delete_role,
     list_accessible_branches,
     list_memberships,
     list_permissions,
@@ -88,3 +89,12 @@ def put_role(
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
     return role_response(update_role(db, context, role_id, payload))
+
+
+@router.delete("/roles/{role_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_role_route(
+    role_id: UUID,
+    context: TenantContext = Depends(get_current_tenant_context),
+    db: Session = Depends(get_db),
+) -> None:
+    delete_role(db, context, role_id)

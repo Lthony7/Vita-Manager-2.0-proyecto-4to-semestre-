@@ -34,6 +34,7 @@ from app.modules.identity.context import (
     get_current_tenant_context,
     require_permission,
 )
+from app.modules.subscriptions.service import enforce_limit
 from app.modules.transactions.idempotency import reserve_request, validate_replay
 
 router = APIRouter(tags=["Catálogo e inventario"])
@@ -429,6 +430,7 @@ def create_product(
     db: Session = Depends(get_db),
 ) -> dict[str, object]:
     require_permission("catalog:manage")(context)
+    enforce_limit(db, context.company_id, "products")
     ensure_related_records(db, context, payload)
     product = Product(company_id=context.company_id, **payload.model_dump())
     validate_quantity(product, payload.minimum_stock)
