@@ -123,7 +123,10 @@ import { onMounted, ref } from "vue";
 import { apiRequest } from "../services/apiClient";
 import type { ProductRecord, MovementRecord } from "../services/catalogService";
 import { useAuthStore } from "../stores/authStore";
-const props = defineProps<{ product: ProductRecord }>();
+const props = defineProps<{
+  product: ProductRecord;
+  initialBranchId?: string;
+}>();
 const auth = useAuthStore();
 interface Stock {
   branch_id: string;
@@ -143,7 +146,7 @@ const loading = ref(true),
   historyLoading = ref(false),
   error = ref(""),
   message = ref("");
-const branch = ref(""),
+const branch = ref(props.initialBranchId ?? ""),
   from = ref(""),
   to = ref(""),
   page = ref(1);

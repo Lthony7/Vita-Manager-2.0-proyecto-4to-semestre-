@@ -1,7 +1,9 @@
+import re
 from datetime import datetime
+from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.core.schemas import InputModel
 
@@ -11,6 +13,7 @@ def clean_optional(value: str | None) -> str | None:
 
 
 class ClientFields(InputModel):
+    document_type: Literal["cedula", "ruc", "passport", "other"] | None = None
     document_number: str | None = Field(default=None, max_length=32)
     full_name: str = Field(min_length=2, max_length=180)
     email: EmailStr | None = None
@@ -35,6 +38,20 @@ class ClientFields(InputModel):
     def clean_email(cls, value: object) -> object:
         return value.strip().lower() if isinstance(value, str) and value.strip() else None
 
+    @model_validator(mode="after")
+    def validate_document(self) -> Self:
+        if bool(self.document_type) != bool(self.document_number):
+            raise ValueError("Selecciona el tipo de identificación e ingresa su número")
+        if self.document_type == "cedula" and not re.fullmatch(
+            r"[0-9]{10}", self.document_number or ""
+        ):
+            raise ValueError("La cédula debe tener 10 dígitos")
+        if self.document_type == "ruc" and not re.fullmatch(
+            r"[0-9]{13}", self.document_number or ""
+        ):
+            raise ValueError("El RUC debe tener 13 dígitos")
+        return self
+
 
 class ClientCreate(ClientFields):
     pass
@@ -48,6 +65,7 @@ class ClientRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
+    document_type: Literal["cedula", "ruc", "passport", "other"] | None
     document_number: str | None
     full_name: str
     email: EmailStr | None

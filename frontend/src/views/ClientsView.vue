@@ -91,7 +91,13 @@
               <strong>{{ client.full_name }}</strong
               ><small>{{ client.is_active ? "Activo" : "Inactivo" }}</small>
             </td>
-            <td>{{ client.document_number || "—" }}</td>
+            <td>
+              {{
+                client.document_number
+                  ? `${documentTypeLabel(client.document_type)} · ${client.document_number}`
+                  : "—"
+              }}
+            </td>
             <td>
               <span>{{ client.email || "—" }}</span
               ><small>{{ client.phone || "" }}</small>
@@ -104,6 +110,7 @@
               <button
                 v-if="!client.is_active"
                 type="button"
+                :disabled="busyClientId === client.id"
                 @click="reactivate(client)"
               >
                 Reactivar
@@ -118,6 +125,7 @@
                 type="button"
                 v-if="client.is_active"
                 class="danger-action"
+                :disabled="busyClientId === client.id"
                 @click="removeClient(client)"
               >
                 Dar de baja
@@ -150,40 +158,95 @@
     </nav>
 
     <div v-if="formOpen" class="client-modal-backdrop" @click.self="closeForm">
-      <form class="client-modal" @submit.prevent="submitForm">
+      <form
+        ref="formElement"
+        class="client-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="client-form-title"
+        :aria-busy="saving"
+        @submit.prevent="submitForm"
+        @keydown.esc.prevent="closeForm"
+        @keydown.tab="trapFocus"
+      >
         <button
           class="modal-close"
           type="button"
           aria-label="Cerrar"
+          :disabled="saving"
           @click="closeForm"
         >
           ×
         </button>
         <p class="eyebrow">DIRECTORIO DEL COMERCIO</p>
-        <h2>{{ editing ? "Editar cliente" : "Nuevo cliente" }}</h2>
+        <h2 id="client-form-title">
+          {{ editing ? "Editar cliente" : "Nuevo cliente" }}
+        </h2>
         <p class="modal-description">
           Los datos de tus clientes se guardan de forma privada en TraceFlow.
         </p>
         <label class="client-field"
-          >Nombre completo<input
+          >Nombre completo
+          <span class="field-required" aria-hidden="true">*</span
+          ><input
             v-model.trim="form.full_name"
             required
             minlength="2"
             maxlength="180"
             autocomplete="name"
+            placeholder="Ej. Carlos Mendoza"
         /></label>
-        <div class="client-form-row">
+        <div class="client-form-row client-document-row">
           <label class="client-field"
-            >Identificación<input
+            >Tipo de identificación<select
+              v-model="form.document_type"
+              :required="Boolean(form.document_number)"
+            >
+              <option value="">Selecciona un tipo</option>
+              <option value="cedula">Cédula</option>
+              <option value="ruc">RUC</option>
+              <option value="passport">Pasaporte</option>
+              <option value="other">Otro documento</option>
+            </select></label
+          >
+          <label class="client-field"
+            >Número de identificación<input
               v-model.trim="form.document_number"
-              maxlength="32"
+              :required="Boolean(form.document_type)"
+              :maxlength="
+                form.document_type === 'cedula'
+                  ? 10
+                  : form.document_type === 'ruc'
+                    ? 13
+                    : 32
+              "
+              :pattern="
+                form.document_type === 'cedula'
+                  ? '[0-9]{10}'
+                  : form.document_type === 'ruc'
+                    ? '[0-9]{13}'
+                    : undefined
+              "
+              :title="
+                form.document_type === 'cedula'
+                  ? 'Ingresa 10 dígitos'
+                  : form.document_type === 'ruc'
+                    ? 'Ingresa 13 dígitos'
+                    : undefined
+              "
               autocomplete="off"
+              :placeholder="
+                form.document_type === 'passport'
+                  ? 'Número de pasaporte'
+                  : 'Número de documento'
+              "
           /></label>
           <label class="client-field"
             >Teléfono<input
               v-model.trim="form.phone"
               maxlength="40"
               autocomplete="tel"
+              placeholder="Ej. 099 123 4567"
           /></label>
         </div>
         <label class="client-field"
@@ -192,12 +255,14 @@
             type="email"
             maxlength="254"
             autocomplete="email"
+            placeholder="cliente@dominio.com"
         /></label>
         <label class="client-field"
           >Dirección<input
             v-model.trim="form.address"
             maxlength="240"
             autocomplete="street-address"
+            placeholder="Av. Principal y Calle Secundaria"
         /></label>
         <p v-if="formError" class="form-message is-error" role="alert">
           {{ formError }}
@@ -226,10 +291,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref } from "vue";
+import { nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import PartnerHistory from "../components/PartnerHistory.vue";
 import { apiRequest, ApiError } from "../services/apiClient";
 import {
+  type DocumentType,
   deactivateClient,
   listClients,
   saveClient,
@@ -248,22 +314,65 @@ const pageCount = ref(1);
 const search = ref("");
 const loading = ref(true);
 const saving = ref(false);
+const busyClientId = ref<string | null>(null);
 const formOpen = ref(false);
+const formElement = ref<HTMLFormElement | null>(null);
 const editing = ref<ClientRecord | null>(null);
 const message = ref("");
 const error = ref(false);
 const formError = ref("");
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
+let previousFocus: HTMLElement | null = null;
 const form = reactive({
   full_name: "",
+  document_type: "" as DocumentType | "",
   document_number: "",
   email: "",
   phone: "",
   address: "",
 });
 
+function documentTypeLabel(value: DocumentType | null): string {
+  return value
+    ? {
+        cedula: "Cédula",
+        ruc: "RUC",
+        passport: "Pasaporte",
+        other: "Otro documento",
+      }[value]
+    : "Sin clasificar";
+}
+
 onMounted(() => void loadClients());
 onUnmounted(() => clearTimeout(searchTimer));
+watch(formOpen, async (open) => {
+  if (open) {
+    previousFocus = document.activeElement as HTMLElement;
+    await nextTick();
+    formElement.value
+      ?.querySelector<HTMLInputElement>("input:not(:disabled)")
+      ?.focus();
+  } else {
+    previousFocus?.focus();
+  }
+});
+
+function trapFocus(event: KeyboardEvent): void {
+  const nodes = Array.from(
+    formElement.value?.querySelectorAll<HTMLElement>(
+      "button:not(:disabled), input:not(:disabled), select:not(:disabled)",
+    ) ?? [],
+  );
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last?.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first?.focus();
+  }
+}
 
 async function loadClients(): Promise<void> {
   const token = auth.accessToken;
@@ -312,6 +421,7 @@ function startEdit(client: ClientRecord): void {
   editing.value = client;
   Object.assign(form, {
     full_name: client.full_name,
+    document_type: client.document_type ?? "",
     document_number: client.document_number ?? "",
     email: client.email ?? "",
     phone: client.phone ?? "",
@@ -324,6 +434,7 @@ function startEdit(client: ClientRecord): void {
 function resetForm(): void {
   Object.assign(form, {
     full_name: "",
+    document_type: "",
     document_number: "",
     email: "",
     phone: "",
@@ -342,6 +453,7 @@ async function submitForm(): Promise<void> {
   formError.value = "";
   const payload: ClientInput = {
     full_name: form.full_name,
+    document_type: form.document_type || null,
     document_number: form.document_number || null,
     email: form.email || null,
     phone: form.phone || null,
@@ -367,7 +479,8 @@ async function submitForm(): Promise<void> {
 }
 
 async function reactivate(client: ClientRecord): Promise<void> {
-  if (!auth.accessToken) return;
+  if (!auth.accessToken || busyClientId.value) return;
+  busyClientId.value = client.id;
   try {
     await apiRequest(`/clients/${client.id}/state`, {
       method: "PATCH",
@@ -380,17 +493,21 @@ async function reactivate(client: ClientRecord): Promise<void> {
   } catch (e) {
     error.value = true;
     message.value = e instanceof Error ? e.message : "No se pudo reactivar.";
+  } finally {
+    busyClientId.value = null;
   }
 }
 
 async function removeClient(client: ClientRecord): Promise<void> {
   if (
     !auth.accessToken ||
+    busyClientId.value ||
     !window.confirm(
       `¿Dar de baja a ${client.full_name}? El registro se conservará en el historial.`,
     )
   )
     return;
+  busyClientId.value = client.id;
   try {
     await deactivateClient(auth.accessToken, client.id);
     page.value = 1;
@@ -403,6 +520,8 @@ async function removeClient(client: ClientRecord): Promise<void> {
       reason instanceof ApiError
         ? reason.message
         : "No se pudo dar de baja al cliente.";
+  } finally {
+    busyClientId.value = null;
   }
 }
 </script>

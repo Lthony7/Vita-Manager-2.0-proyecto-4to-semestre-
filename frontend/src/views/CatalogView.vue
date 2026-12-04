@@ -105,7 +105,11 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in filteredProducts" :key="item.id">
+            <tr
+              v-for="item in filteredProducts"
+              :key="item.id"
+              :class="{ 'catalog-target': route.query.product === item.id }"
+            >
               <td>
                 <strong>{{ item.name }}</strong
                 ><small>{{ item.sku || "Sin código" }} · {{ item.unit }}</small>
@@ -540,7 +544,27 @@
               maxlength="100" /></label
         ></template>
         <template v-else-if="formKind === 'history'">
-          <InventoryDetail v-if="selectedProduct" :product="selectedProduct" />
+          <p v-if="selectedSupplier" class="catalog-supplier-contact">
+            Proveedor: <strong>{{ selectedSupplier.name }}</strong>
+            <a
+              v-if="selectedSupplier.email"
+              :href="`mailto:${selectedSupplier.email}`"
+              >{{ selectedSupplier.email }}</a
+            >
+            <a
+              v-if="selectedSupplier.phone"
+              :href="`tel:${selectedSupplier.phone}`"
+              >{{ selectedSupplier.phone }}</a
+            >
+          </p>
+          <p v-else class="catalog-supplier-contact">
+            Este producto no tiene un proveedor activo asignado.
+          </p>
+          <InventoryDetail
+            v-if="selectedProduct"
+            :product="selectedProduct"
+            :initial-branch-id="targetBranch"
+          />
         </template>
         <template v-else
           ><p class="modal-description">
@@ -613,7 +637,8 @@
 <script setup lang="ts">
 import PartnerHistory from "../components/PartnerHistory.vue";
 import { apiRequest } from "../services/apiClient";
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import { ApiError } from "../services/apiClient";
 import {
   createMovement,
@@ -660,6 +685,7 @@ const units = [
   "Docena",
 ];
 const auth = useAuthStore();
+const route = useRoute();
 const recordHistory = ref<{
   kind: "suppliers" | "products" | "categories";
   id: string;
@@ -699,6 +725,18 @@ const productEditing = ref<ProductRecord | null>(null);
 const supplierEditing = ref<SupplierRecord | null>(null);
 const categoryEditing = ref<CategoryRecord | null>(null);
 const selectedProduct = ref<ProductRecord | null>(null);
+const selectedSupplier = computed(() =>
+  supplierOptions.value.find(
+    (item) => item.id === selectedProduct.value?.supplier_id,
+  ),
+);
+const targetBranch = computed(() =>
+  typeof route.query.branch === "string" &&
+  auth.profile?.branch_ids.includes(route.query.branch)
+    ? route.query.branch
+    : "",
+);
+const revealedTarget = ref("");
 const movementKind = ref<"entry" | "exit">("entry");
 const movementBranch = ref("");
 const movementQuantity = ref(1);
@@ -714,7 +752,7 @@ const form = reactive({
   cost_price: "0.00",
   category_id: "",
   supplier_id: "",
-  minimum_stock: 0,
+  minimum_stock: 10,
 });
 const supplierForm = reactive({
   name: "",
@@ -773,6 +811,29 @@ const formEyebrow = computed(() =>
 );
 
 onMounted(() => void loadCatalog());
+watch(
+  () => route.query.product,
+  () => {
+    revealedTarget.value = "";
+    revealTarget();
+  },
+);
+function revealTarget(): void {
+  const id = route.query.product;
+  if (
+    typeof id !== "string" ||
+    !products.value.length ||
+    id === revealedTarget.value
+  )
+    return;
+  const product = products.value.find((item) => item.id === id);
+  if (!product) return;
+  revealedTarget.value = id;
+  activeTab.value = "products";
+  productState.value = "all";
+  search.value = product.sku || product.name;
+  if (auth.hasPermission("inventory:manage")) startHistory(product);
+}
 function selectTab(tab: TabId): void {
   activeTab.value = tab;
   message.value = "";
@@ -805,6 +866,7 @@ async function loadCatalog(): Promise<void> {
     [categories.value, suppliers.value, products.value, supplierOptions.value] =
       result;
     loadFailed.value = false;
+    revealTarget();
   } catch (error) {
     if (sequence !== loadSequence) return;
     message.value =
@@ -827,7 +889,7 @@ function clearProductForm(): void {
     cost_price: "0.00",
     category_id: "",
     supplier_id: "",
-    minimum_stock: 0,
+    minimum_stock: 10,
   });
 }
 function startCreate(): void {

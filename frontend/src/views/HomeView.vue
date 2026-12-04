@@ -1,21 +1,165 @@
 <template>
   <div class="home-view">
-    <section class="welcome-block">
+    <header class="dashboard-heading">
       <div>
-        <p class="eyebrow">ESPACIO DE TRABAJO · TRACEFLOW</p>
-        <h1>Tu gestión comercial empieza aquí.</h1>
-        <p class="welcome-copy">
-          TraceFlow reúne las operaciones del comercio en un espacio conectado a
-          tus datos reales.
+        <p class="eyebrow">TRACEFLOW · RESUMEN OPERATIVO</p>
+        <h1>Panel de control</h1>
+        <p>Ventas, margen y existencias de tus sucursales autorizadas.</p>
+      </div>
+      <div v-if="auth.hasPermission('reports:read')" class="dashboard-filters">
+        <label
+          >Sucursal<select v-model="branchId" :disabled="loading">
+            <option value="">Todas las autorizadas</option>
+            <option
+              v-for="branch in overview?.branches ?? []"
+              :key="branch.id"
+              :value="branch.id"
+            >
+              {{ branch.name }}
+            </option>
+          </select></label
+        >
+        <label
+          >Periodo<select v-model.number="days" :disabled="loading">
+            <option :value="7">Últimos 7 días</option>
+            <option :value="30">Últimos 30 días</option>
+          </select></label
+        >
+      </div>
+    </header>
+    <template v-if="auth.hasPermission('reports:read')">
+      <p v-if="loading" class="clients-state" role="status">
+        Cargando indicadores…
+      </p>
+      <p v-if="dashboardError" class="client-message is-error" role="alert">
+        {{ dashboardError }}
+        <button type="button" @click="loadDashboard">Reintentar</button>
+      </p>
+      <template v-if="overview && summary">
+        <section
+          class="dashboard-metrics"
+          aria-label="Indicadores del comercio"
+        >
+          <article>
+            <span>Ventas de hoy</span
+            ><strong>{{ money(summary.today_sales) }}</strong>
+          </article>
+          <article>
+            <span>Ventas del mes</span
+            ><strong>{{ money(summary.month_sales) }}</strong>
+          </article>
+          <article>
+            <span>Cuentas por cobrar</span
+            ><strong>{{ money(summary.receivables) }}</strong>
+          </article>
+          <article>
+            <span>Cuentas por pagar</span
+            ><strong>{{ money(summary.payables) }}</strong>
+          </article>
+          <article>
+            <span>Clientes activos del comercio</span
+            ><strong>{{ summary.active_clients }}</strong>
+          </article>
+          <article>
+            <span>Productos activos del comercio</span
+            ><strong>{{ summary.active_products }}</strong>
+          </article>
+        </section>
+        <section
+          class="dashboard-chart-grid"
+          aria-label="Tendencias comerciales"
+        >
+          <DashboardChart
+            eyebrow="VENTAS"
+            title="Ventas netas"
+            field="sales"
+            :total="overview.sales_total"
+            :points="overview.series"
+          />
+          <DashboardChart
+            eyebrow="RENTABILIDAD"
+            title="Margen bruto"
+            field="gross_margin"
+            :total="overview.gross_margin_total"
+            :points="overview.series"
+          />
+        </section>
+        <p class="dashboard-footnote">
+          Ventas agrupadas por fecha de factura y ajustadas por devoluciones
+          acumuladas. Margen bruto antes de gastos e impuestos; no equivale a
+          utilidad neta.
         </p>
-      </div>
-      <div class="welcome-brand-art">
-        <img src="/brand/traceflow-logo.svg" alt="" />
-      </div>
-    </section>
-
-    <ReadinessCard />
-
+        <section class="workspace-section" aria-labelledby="stock-heading">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">INVENTARIO POR SUCURSAL</p>
+              <h2 id="stock-heading">Estado de existencias</h2>
+            </div>
+            <span>Producto × sucursal</span>
+          </div>
+          <div class="dashboard-stock-cards">
+            <article class="dashboard-stock-card is-available">
+              <span>Disponibles</span
+              ><strong>{{ overview.stock_counts.available }}</strong
+              ><small>Sobre el mínimo configurado</small>
+            </article>
+            <article class="dashboard-stock-card is-low">
+              <span>En el límite</span
+              ><strong>{{ overview.stock_counts.low }}</strong
+              ><small>Hasta el mínimo configurado</small>
+            </article>
+            <article class="dashboard-stock-card is-out">
+              <span>Agotados</span
+              ><strong>{{ overview.stock_counts.out }}</strong
+              ><small>Sin existencias</small>
+            </article>
+          </div>
+          <p class="dashboard-footnote">
+            El mínimo inicial de los productos nuevos es 10 unidades; cada
+            producto y sucursal puede tener otro valor.
+          </p>
+          <div class="section-heading">
+            <h3>Alertas prioritarias</h3>
+            <span>Primeras 10 alertas</span>
+          </div>
+          <p v-if="!overview.stock_alerts.length" class="dashboard-empty">
+            No hay productos agotados ni en el límite en las sucursales
+            seleccionadas.
+          </p>
+          <div v-else class="dashboard-alert-list">
+            <article
+              v-for="alert in overview.stock_alerts"
+              :key="`${alert.product_id}:${alert.branch_id}`"
+              class="dashboard-alert"
+              :class="alert.status === 'out' ? 'is-out' : 'is-low'"
+            >
+              <div>
+                <strong>{{ alert.product_name }}</strong
+                ><span
+                  >{{ alert.branch_name }} · {{ alert.quantity }}
+                  {{ alert.unit }} · mínimo {{ alert.minimum }}</span
+                ><small>{{
+                  alert.supplier_name
+                    ? `Proveedor: ${alert.supplier_name}`
+                    : "Sin proveedor asignado"
+                }}</small>
+              </div>
+              <RouterLink
+                v-if="auth.canAccessModule('catalog')"
+                :to="{
+                  name: 'catalog',
+                  query: { product: alert.product_id, branch: alert.branch_id },
+                }"
+                >Ver producto <span aria-hidden="true">→</span></RouterLink
+              >
+            </article>
+          </div>
+        </section>
+      </template>
+    </template>
+    <p v-else class="dashboard-empty">
+      Tu cuenta no tiene permiso para consultar los reportes comerciales.
+    </p>
     <section
       v-if="subscription"
       class="workspace-section"
@@ -43,182 +187,33 @@
       </p>
       <div class="dashboard-metrics" aria-label="Uso del plan">
         <article v-for="limit in subscription.limits" :key="limit.key">
-          <span>{{ limit.label }}</span>
-          <strong>{{ limit.used }}</strong>
-          <small>
-            {{
-              limit.limit === null
-                ? "Sin límite"
-                : `de ${limit.limit} · ${limit.remaining} disponible(s)`
-            }}
-          </small>
+          <span>{{ limit.label }}</span
+          ><strong>{{ limit.used }}</strong
+          ><small>{{
+            limit.limit === null
+              ? "Sin límite"
+              : `de ${limit.limit} · ${limit.remaining} disponible(s)`
+          }}</small>
         </article>
       </div>
     </section>
     <p v-if="subscriptionError" class="client-message is-error" role="status">
       {{ subscriptionError }}
     </p>
-
-    <section
-      v-if="auth.hasPermission('reports:read')"
-      class="dashboard-metrics"
-      aria-label="Resumen del comercio"
-    >
-      <article>
-        <span>Ventas de hoy</span
-        ><strong>{{ summary ? money(summary.today_sales) : "—" }}</strong>
-      </article>
-      <article>
-        <span>Ventas del mes</span
-        ><strong>{{ summary ? money(summary.month_sales) : "—" }}</strong>
-      </article>
-      <article>
-        <span>Cuentas por cobrar</span
-        ><strong>{{ summary ? money(summary.receivables) : "—" }}</strong>
-      </article>
-      <article>
-        <span>Cuentas por pagar</span
-        ><strong>{{ summary ? money(summary.payables) : "—" }}</strong>
-      </article>
-      <article>
-        <span>Productos con stock bajo</span
-        ><strong>{{ summary?.low_stock_products ?? "—" }}</strong>
-      </article>
-      <article>
-        <span>Clientes activos</span
-        ><strong>{{ summary?.active_clients ?? "—" }}</strong>
-      </article>
-    </section>
-    <p v-if="summaryError" class="client-message is-error" role="status">
-      {{ summaryError }}
-    </p>
-
-    <section class="workspace-section" aria-labelledby="workspace-heading">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">OPERACIÓN COMERCIAL</p>
-          <h2 id="workspace-heading">Tu espacio de trabajo</h2>
-        </div>
-        <span class="section-note">Módulos disponibles en esta entrega</span>
-      </div>
-      <RouterLink
-        v-if="auth.canAccessModule('clients')"
-        class="workspace-card"
-        to="/clientes"
-      >
-        <div class="workspace-card-icon" aria-hidden="true">♧</div>
-        <div class="workspace-card-copy">
-          <h3>Clientes</h3>
-          <p>
-            Consulta, busca y mantiene actualizado el directorio de clientes de
-            tu comercio.
-          </p>
-        </div>
-        <span class="workspace-card-action"
-          >Abrir módulo <span aria-hidden="true">→</span></span
-        >
-      </RouterLink>
-      <RouterLink
-        v-if="auth.canAccessModule('catalog')"
-        class="workspace-card"
-        to="/catalogo"
-      >
-        <div class="workspace-card-icon" aria-hidden="true">▦</div>
-        <div class="workspace-card-copy">
-          <h3>Productos, categorías e inventario</h3>
-          <p>
-            Administra el catálogo, proveedores y movimientos de existencias por
-            sucursal.
-          </p>
-        </div>
-        <span class="workspace-card-action"
-          >Abrir módulo <span aria-hidden="true">→</span></span
-        >
-      </RouterLink>
-      <RouterLink
-        v-if="auth.canAccessModule('sales')"
-        class="workspace-card"
-        to="/ventas"
-      >
-        <div class="workspace-card-icon" aria-hidden="true">＄</div>
-        <div class="workspace-card-copy">
-          <h3>Ventas y facturas</h3>
-          <p>
-            Registra ventas con control de existencias, saldos pendientes y
-            pagos.
-          </p>
-        </div>
-        <span class="workspace-card-action"
-          >Abrir módulo <span aria-hidden="true">→</span></span
-        >
-      </RouterLink>
-      <RouterLink
-        v-if="auth.canAccessModule('cash')"
-        class="workspace-card"
-        to="/caja"
-      >
-        <div class="workspace-card-icon" aria-hidden="true">▣</div>
-        <div class="workspace-card-copy">
-          <h3>Caja</h3>
-          <p>
-            Abre la caja por sucursal, registra movimientos y realiza el cierre.
-          </p>
-        </div>
-        <span class="workspace-card-action"
-          >Abrir módulo <span aria-hidden="true">→</span></span
-        >
-      </RouterLink>
-      <RouterLink
-        v-if="auth.canAccessModule('purchases')"
-        class="workspace-card"
-        to="/compras"
-      >
-        <div class="workspace-card-icon" aria-hidden="true">▤</div>
-        <div class="workspace-card-copy">
-          <h3>Compras y proveedores</h3>
-          <p>
-            Registra compras, recibe inventario con trazabilidad y controla los
-            saldos pendientes a proveedores.
-          </p>
-        </div>
-        <span class="workspace-card-action"
-          >Abrir módulo <span aria-hidden="true">→</span></span
-        >
-      </RouterLink>
-      <RouterLink
-        v-if="auth.canAccessModule('expenses')"
-        class="workspace-card"
-        to="/gastos"
-      >
-        <div class="workspace-card-icon" aria-hidden="true">−</div>
-        <div class="workspace-card-copy">
-          <h3>Gastos</h3>
-          <p>
-            Clasifica egresos por sucursal y deja el comprobante enlazado a la
-            caja.
-          </p>
-        </div>
-        <span class="workspace-card-action"
-          >Abrir módulo <span aria-hidden="true">→</span></span
-        >
-      </RouterLink>
-      <p class="migration-note">
-        La administración de usuarios y roles, las devoluciones, los reportes
-        ampliados y los controles de suscripción están disponibles en esta
-        entrega.
-      </p>
-    </section>
+    <ReadinessCard />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
-import { RouterLink } from "vue-router";
+import { computed, onMounted, ref, watch } from "vue";
+import DashboardChart from "../components/DashboardChart.vue";
 import ReadinessCard from "../components/ReadinessCard.vue";
 import { useAuthStore } from "../stores/authStore";
 import { useSystemStore } from "../stores/systemStore";
 import {
+  getDashboardOverview,
   getDashboardSummary,
+  type DashboardOverview,
   type DashboardSummary,
 } from "../services/reportsService";
 import {
@@ -229,9 +224,13 @@ import {
 const auth = useAuthStore();
 const system = useSystemStore();
 const summary = ref<DashboardSummary | null>(null);
+const overview = ref<DashboardOverview | null>(null);
 const subscription = ref<SubscriptionSummary | null>(null);
-const summaryError = ref("");
+const dashboardError = ref("");
 const subscriptionError = ref("");
+const loading = ref(false);
+const branchId = ref("");
+const days = ref<7 | 30>(7);
 const money = (value: string) =>
   new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(
     Number(value),
@@ -247,9 +246,36 @@ const statusLabels: Record<string, string> = {
 const subscriptionStatus = computed(
   () => statusLabels[subscription.value?.effective_status ?? ""] ?? "",
 );
+let requestSequence = 0;
+async function loadDashboard(): Promise<void> {
+  const token = auth.accessToken;
+  if (!token || !auth.hasPermission("reports:read")) return;
+  const sequence = ++requestSequence;
+  loading.value = true;
+  dashboardError.value = "";
+  try {
+    const [newSummary, newOverview] = await Promise.all([
+      getDashboardSummary(token, branchId.value),
+      getDashboardOverview(token, days.value, branchId.value),
+    ]);
+    if (sequence !== requestSequence) return;
+    summary.value = newSummary;
+    overview.value = newOverview;
+  } catch (error) {
+    if (sequence !== requestSequence) return;
+    dashboardError.value =
+      error instanceof Error ? error.message : "No se pudo cargar el panel.";
+    summary.value = null;
+    overview.value = null;
+  } finally {
+    if (sequence === requestSequence) loading.value = false;
+  }
+}
+watch([branchId, days], () => void loadDashboard());
 onMounted(() => {
   void system.refreshReadiness();
-  if (auth.accessToken) {
+  void loadDashboard();
+  if (auth.accessToken)
     void getSubscription(auth.accessToken)
       .then((data) => {
         subscription.value = data;
@@ -259,18 +285,6 @@ onMounted(() => {
           error instanceof Error
             ? error.message
             : "No se pudo cargar la suscripción.";
-      });
-  }
-  if (auth.accessToken && auth.hasPermission("reports:read"))
-    void getDashboardSummary(auth.accessToken)
-      .then((data) => {
-        summary.value = data;
-      })
-      .catch((error: unknown) => {
-        summaryError.value =
-          error instanceof Error
-            ? error.message
-            : "No se pudo cargar el resumen.";
       });
 });
 </script>

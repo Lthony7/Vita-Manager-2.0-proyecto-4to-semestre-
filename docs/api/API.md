@@ -49,6 +49,7 @@ Las mutaciones de acceso se auditan y revocan tokens anteriores cuando cambia el
 | `GET /api/v1/purchases/{id}` / `POST /api/v1/purchases/{id}/payments` | `purchases:manage` | Detalle, saldo por pagar y abonos enlazados a egreso de caja |
 | `GET /api/v1/expenses` / `POST /api/v1/expenses` | `expenses:manage` | Consulta y registra gastos clasificados con comprobante opcional, idempotencia y movimiento de caja |
 | `GET /api/v1/dashboard/summary` | `reports:read` | Ventas, cuentas pendientes, productos con stock bajo y clientes para las sucursales asignadas |
+| `GET /api/v1/dashboard/overview` | `reports:read` | Series de ventas/margen y alertas de inventario por sucursal autorizada |
 
 La aplicación web ofrece el formulario `/iniciar-sesion`, selección del comercio y salida local. El token permanece en memoria de la pestaña; al recargar se solicita autenticarse de nuevo. El `POST /auth/token` recibe email y password, y opcionalmente `membership_id` al escoger comercio.
 
@@ -71,6 +72,8 @@ El aprovisionamiento inicial está disponible una sola vez mediante `GET /auth/i
 Formato base `{ "error": { "code": "...", "message": "..." } }`. Se manejan validaciones (422), HTTP errors, errores inesperados (500 genérico) y errores de conexión/readiness. No se envían stack traces ni valores secretos al cliente.
 
 Las rutas de clientes filtran por la empresa derivada del token y no aceptan identificadores de empresa del navegador. La identificación es única por empresa; los registros dados de baja se excluyen de la consulta ordinaria y no se borran físicamente.
+
+Clientes acepta `document_type` con valores `cedula`, `ruc`, `passport` u `other`, junto con `document_number`. Los dos pueden ser `null`; si se informa uno, se exige el otro. Cédula requiere 10 dígitos y RUC 13 como comprobación básica de formato. La respuesta incluye ambos campos. Los registros previos a la revisión `20261204_0017` conservan su número con `document_type: null` hasta que se editen; al actualizarlos con número se debe seleccionar el tipo.
 
 Inventario se calcula desde los movimientos del kardex autorizados para la membresía. Los movimientos se guardan con usuario, sucursal, tipo, cantidad firmada y motivo; una salida que dejaría existencias negativas se rechaza. Ventas y compras registran sus movimientos dentro de la misma transacción que el documento y usan claves de idempotencia. Los pagos requieren una caja abierta para la sucursal y crean movimientos de ingreso/egreso; solo pagos en efectivo alteran el efectivo contado.
 
@@ -108,3 +111,9 @@ Los reportes usan fechas `YYYY-MM-DD`. En cambio, los listados de ventas, compra
 ## Contratos de estabilización
 
 JWT requiere audiencia `traceflow-web` por defecto. Entradas adicionales se rechazan con 422; empresa/operador se derivan del contexto autenticado. `Idempotency-Key` es obligatorio también para movimientos manuales de inventario. Un reintento debe mantener clave y contenido; reutilización incompatible o documento antiguo sin huella devuelve 409. Las repeticiones vuelven a comprobar sucursal. Los errores no incluyen valores recibidos y las respuestas llevan `X-Request-ID`. Ver [fase 2](../development/FASE_2_ESTABILIZACION.md).
+
+## Panel operativo
+
+`GET /dashboard/overview?days=7|30&branch_id=<uuid opcional>` requiere `reports:read`. El servidor deriva la empresa desde la membresía y valida la sucursal. Devuelve la serie diaria, ventas netas, margen bruto, sucursales permitidas, conteos de estado de stock y hasta diez alertas ordenadas con agotados primero. `GET /dashboard/summary` también admite `branch_id` para sus importes y stock; los conteos de clientes y productos activos siguen siendo de la empresa completa.
+
+La serie de `overview` agrupa ventas por fecha de factura y aplica devoluciones acumuladas al momento de consultar; el resumen de hoy/mes asigna devoluciones al día en que se registran. `gross_margin` y `gross_margin_total` son `null` si falta costo histórico, sin sustituirlo por el costo de catálogo. Cada conteo de stock representa un par producto-sucursal activo: rojo cuando cantidad ≤ 0, amarillo cuando 0 < cantidad ≤ mínimo efectivo, verde en otro caso. El mínimo efectivo toma la configuración de sucursal, si existe, o la del producto. El contacto con el proveedor es manual desde el catálogo; este endpoint no crea compras ni envía pedidos.

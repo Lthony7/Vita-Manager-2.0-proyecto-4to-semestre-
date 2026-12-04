@@ -1,5 +1,34 @@
 # Changelog
 
+## Navegación del comercio — 2026-12-04
+
+- Se ocultó el enlace a la administración global en el acceso y las rutas `/plataforma` redirigen al inicio del comercio. Su implementación se conserva para una fase posterior; la API administrativa mantiene sus controles de autenticación y permisos.
+
+## Panel operativo — 2026-12-04 (local)
+
+- Home muestra indicadores reales, gráficas de ventas netas y margen bruto de 7/30 días, y conteos/alertas de stock verde, amarillo y rojo por sucursal autorizada. Las alertas abren el producto, el kardex cuando hay permiso y el contacto del proveedor asignado.
+- El mínimo inicial del formulario para productos nuevos es 10; no se alteraron mínimos ya guardados. `GET /dashboard/overview` y el filtro de sucursal en `GET /dashboard/summary` derivan el comercio y validan la sucursal desde la membresía.
+- El margen sin costo histórico se indica como desconocido. No se registran compras ni mensajes automáticos desde Home. Sin migraciones ni despliegue.
+
+## Inicio informativo — 2026-12-04 (local)
+
+- Se retiró de Home el catálogo de enlaces «Tu espacio de trabajo» y su texto de entrega. La navegación permanece en el menú lateral.
+- El inicio muestra el estado de servicios, la suscripción y los indicadores autorizados; la comprobación de salud se consulta automáticamente al abrirlo.
+- Verificación local: typecheck, build Vite y Prettier aprobados. Sin despliegue.
+
+## Identificación de clientes — 2026-12-04 (local)
+
+- Se añadió el tipo Cédula, RUC, Pasaporte u Otro documento al modelo, API y formulario de Clientes. El número y el tipo se informan juntos; cédula y RUC tienen validación básica de longitud y dígitos.
+- La migración aditiva `20261204_0017` conserva los números existentes con tipo nulo, mostrados como «Sin clasificar» hasta su edición. No se ejecutó en producción.
+- Verificación: 10 pruebas de esquema aprobadas; migración SQLite hasta `0017`, incluido un cliente anterior, conservó los datos; Ruff/formato/mypy de los archivos afectados y build web aprobados. Las pruebas HTTP de clientes quedaron detenidas en `TestClient` en Windows y requieren repetición en CI/Linux. Los chequeos completos de Ruff/mypy encuentran errores en `backend/app/modules/internal_ai/`, una carpeta no versionada ajena a este cambio.
+
+## Formularios web — 2026-12-04 (local)
+
+- Formularios modales compartidos ampliados hasta 920 px, con controles legibles, foco visible, acciones persistentes y adaptación móvil. Las columnas se usan donde los campos tienen una relación clara.
+- Formulario de clientes alineado con la referencia visual: nombre, correo y dirección a todo el ancho; identificación y teléfono en dos columnas. El nombre sigue siendo el único campo obligatorio según la API. El cierre, guardado, reactivación y baja conservan sus acciones reales, con protección frente a operaciones repetidas.
+- Se retiró de este archivo una contraseña literal presente en el árbol local. Si esa credencial sigue vigente, debe rotarse; quitarla del archivo no elimina posibles copias del historial.
+- Verificación web: TypeScript, Prettier y compilación Vite con `--configLoader native` aprobados. Sin despliegue.
+
 ## Fase 4 — acceso global (local, 2026-11-30)
 
 - Sesión y permisos de plataforma separados de las membresías comerciales; administrador y auditor.

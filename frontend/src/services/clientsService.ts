@@ -1,7 +1,10 @@
 import { apiRequest } from "./apiClient";
 
+export type DocumentType = "cedula" | "ruc" | "passport" | "other";
+
 export interface ClientRecord {
   id: string;
+  document_type: DocumentType | null;
   document_number: string | null;
   full_name: string;
   email: string | null;
@@ -13,6 +16,7 @@ export interface ClientRecord {
 }
 
 export interface ClientInput {
+  document_type: DocumentType | null;
   document_number: string | null;
   full_name: string;
   email: string | null;

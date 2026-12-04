@@ -1,7 +1,9 @@
 from datetime import UTC, datetime, time, timedelta
 from decimal import Decimal
+from typing import Literal
+from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -22,8 +24,25 @@ from app.modules.identity.context import (
     require_permission,
 )
 from app.modules.reports.commercial import BUSINESS_TIMEZONE, balance_expressions
+from app.modules.reports.dashboard import DashboardOverview, build_overview
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard y reportes"])
+
+
+@router.get("/overview", response_model=DashboardOverview)
+def dashboard_overview(
+    days: Literal[7, 30] = Query(7),
+    branch_id: UUID | None = None,
+    context: TenantContext = Depends(get_current_tenant_context),
+    db: Session = Depends(get_db),
+) -> DashboardOverview:
+    require_permission("reports:read")(context)
+    if branch_id is not None and branch_id not in context.branch_ids:
+        raise HTTPException(
+            403,
+            detail={"code": "branch_access_denied", "message": "No tienes acceso a esa sucursal."},
+        )
+    return build_overview(db, context, branch_id, days, datetime.now(BUSINESS_TIMEZONE))
 
 
 def as_money(value: Decimal | int | float) -> Decimal:
@@ -32,10 +51,17 @@ def as_money(value: Decimal | int | float) -> Decimal:
 
 @router.get("/summary")
 def dashboard_summary(
+    branch_id: UUID | None = None,
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, Decimal | int]:
     require_permission("reports:read")(context)
+    if branch_id is not None and branch_id not in context.branch_ids:
+        raise HTTPException(
+            403,
+            detail={"code": "branch_access_denied", "message": "No tienes acceso a esa sucursal."},
+        )
+    branch_ids = [branch_id] if branch_id else list(context.branch_ids)
     now = datetime.now(BUSINESS_TIMEZONE)
     today_start = datetime.combine(now.date(), time.min, tzinfo=BUSINESS_TIMEZONE).astimezone(UTC)
     next_day = today_start + timedelta(days=1)
@@ -44,7 +70,7 @@ def dashboard_summary(
     today_sales = db.scalar(
         select(func.coalesce(func.sum(SaleInvoice.total), 0)).where(
             SaleInvoice.company_id == context.company_id,
-            SaleInvoice.branch_id.in_(context.branch_ids),
+            SaleInvoice.branch_id.in_(branch_ids),
             SaleInvoice.created_at >= today_start,
             SaleInvoice.created_at < next_day,
         )
@@ -52,7 +78,7 @@ def dashboard_summary(
     month_sales = db.scalar(
         select(func.coalesce(func.sum(SaleInvoice.total), 0)).where(
             SaleInvoice.company_id == context.company_id,
-            SaleInvoice.branch_id.in_(context.branch_ids),
+            SaleInvoice.branch_id.in_(branch_ids),
             SaleInvoice.created_at >= month_start,
             SaleInvoice.created_at < next_day,
         )
@@ -62,7 +88,7 @@ def dashboard_summary(
         return db.scalar(
             select(func.coalesce(func.sum(CommercialReturn.amount), 0)).where(
                 CommercialReturn.company_id == context.company_id,
-                CommercialReturn.branch_id.in_(context.branch_ids),
+                CommercialReturn.branch_id.in_(branch_ids),
                 CommercialReturn.sale_id.is_not(None),
                 CommercialReturn.created_at >= start,
                 CommercialReturn.created_at < next_day,
@@ -78,15 +104,13 @@ def dashboard_summary(
         .select_from(SaleInvoice)
         .where(
             SaleInvoice.company_id == context.company_id,
-            SaleInvoice.branch_id.in_(context.branch_ids),
+            SaleInvoice.branch_id.in_(branch_ids),
         )
     ) or Decimal("0")
     payables = db.scalar(
         select(func.coalesce(func.sum(purchase_balances["balance"]), 0))
         .select_from(Purchase)
-        .where(
-            Purchase.company_id == context.company_id, Purchase.branch_id.in_(context.branch_ids)
-        )
+        .where(Purchase.company_id == context.company_id, Purchase.branch_id.in_(branch_ids))
     ) or Decimal("0")
 
     branch_stock = (
@@ -125,7 +149,7 @@ def dashboard_summary(
             .where(
                 Product.company_id == context.company_id,
                 Product.is_active.is_(True),
-                Branch.id.in_(context.branch_ids),
+                Branch.id.in_(branch_ids),
                 minimum > 0,
                 branch_stock <= minimum,
             )

@@ -1,5 +1,13 @@
 # Progreso de desarrollo
 
+## Navegación comercial — 2026-12-04
+
+La administración global se oculta de la web mientras se prioriza el ERP del comercio. El acceso a `/plataforma` redirige al login comercial; se conservan el código y las protecciones API para retomarlos al final.
+
+## Panel operativo local — 2026-12-04
+
+Home incorpora series reales de 7/30 días, margen bruto con costo desconocido explícito, indicadores, alertas de stock por sucursal y enlaces al producto/kardex. El mínimo sugerido para productos nuevos en el formulario es 10; no se modifican mínimos previos. Prueba directa del servicio con SQLite comprobó aislamiento de sucursal, conteos y cálculo/desconocimiento del margen. TypeScript, compilación web y formato aprobados. Sin migración ni despliegue; validación visual autenticada y PostgreSQL siguen pendientes.
+
 Estado local más reciente: [fase 4 completa: administración SaaS](FASE_4_SAAS.md), sobre la [consolidación comercial de fase 3](FASE_3_CONSOLIDACION.md). Sin despliegue. Las secciones siguientes conservan el historial de cada entrega.
 
 Cierre automatizado actual: **129 pruebas SQLite aprobadas, 8 omitidas**, cobertura 89 %; Ruff, formato, mypy (91 fuentes), TypeScript/Vite y Prettier aprobados. Las omitidas son comprobaciones específicas PostgreSQL por no existir `TEST_DATABASE_URL` ni Docker en este entorno. La migración local llega a `20261130_0016`. La suite PostgreSQL/CI, la verificación responsive en navegador y el ensayo con copia controlada de producción siguen pendientes. Los grupos 1–7 de fase 4 están implementados localmente.

@@ -3,6 +3,9 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "../stores/authStore";
 import { usePlatformStore } from "../stores/platformStore";
 
+// La administración global permanece implementada, pero fuera de la navegación actual.
+const platformUiEnabled = false;
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -141,6 +144,11 @@ const router = createRouter({
 });
 
 router.beforeEach((to) => {
+  if (
+    !platformUiEnabled &&
+    (to.path === "/plataforma" || to.path.startsWith("/plataforma/"))
+  )
+    return { name: "login" };
   const platform = usePlatformStore();
   if (to.meta.requiresPlatformAuth && !platform.accessToken)
     return { name: "platform-login" };

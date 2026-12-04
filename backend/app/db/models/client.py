@@ -1,7 +1,16 @@
 from datetime import datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, UniqueConstraint, Uuid, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    UniqueConstraint,
+    Uuid,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -12,6 +21,14 @@ class Client(Base):
     __table_args__ = (
         UniqueConstraint("id", "company_id", name="uq_clients_id_company"),
         UniqueConstraint("company_id", "document_number", name="uq_clients_company_document"),
+        CheckConstraint(
+            "document_type IS NULL OR document_type IN ('cedula', 'ruc', 'passport', 'other')",
+            name="valid_document_type",
+        ),
+        CheckConstraint(
+            "document_type IS NULL OR document_number IS NOT NULL",
+            name="document_type_requires_number",
+        ),
         Index("ix_clients_company_name", "company_id", "full_name"),
     )
 
@@ -20,6 +37,7 @@ class Client(Base):
         Uuid, ForeignKey("companies.id", ondelete="RESTRICT"), nullable=False
     )
     document_number: Mapped[str | None] = mapped_column(String(32))
+    document_type: Mapped[str | None] = mapped_column(String(16))
     full_name: Mapped[str] = mapped_column(String(180), nullable=False)
     email: Mapped[str | None] = mapped_column(String(254))
     phone: Mapped[str | None] = mapped_column(String(40))

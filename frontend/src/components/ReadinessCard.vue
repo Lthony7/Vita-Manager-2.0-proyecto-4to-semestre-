@@ -12,15 +12,6 @@
         </span>
       </div>
       <p class="readiness-description">{{ description }}</p>
-      <button
-        class="text-button"
-        type="button"
-        :disabled="store.isLoading"
-        @click="store.refreshReadiness"
-      >
-        {{ store.isLoading ? "Verificando…" : "Comprobar conexión" }}
-        <span aria-hidden="true">↗</span>
-      </button>
     </div>
   </section>
 </template>

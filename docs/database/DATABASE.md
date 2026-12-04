@@ -2,9 +2,11 @@
 
 ## Alcance de las revisiones Alembic
 
-Las revisiones `20261128_0001` a `20261130_0015` crean identidad, clientes, catálogo, inventario, ventas, caja, compras, auditoría, devoluciones y acceso global. Ninguna altera ni importa el esquema `vita_manager_bd` del proyecto heredado. En esta fase solo se aplicaron a bases locales desechables de pruebas.
+Las revisiones `20261128_0001` a `20261204_0017` crean identidad, clientes, catálogo, inventario, ventas, caja, compras, auditoría, devoluciones, acceso global, suscripciones y tipos de identificación de clientes. Ninguna altera ni importa el esquema `vita_manager_bd` del proyecto heredado. La revisión `0017` solo se aplicó a una base SQLite desechable de prueba.
 
-La revisión `0015` añade `platform_access` (PK/FK usuario, rol global, estado, versión de sesión y bloqueo temporal) y `platform_audit_events` (actor, fuente, motivo y cambio). Son tablas de control de la plataforma, independientes del tenant y de sus documentos financieros. No generan cuentas automáticamente; no hay tablas de planes ni suscripciones todavía. La reversión automática se rechaza para conservar el historial.
+La revisión `0015` añade `platform_access` (PK/FK usuario, rol global, estado, versión de sesión y bloqueo temporal) y `platform_audit_events` (actor, fuente, motivo y cambio). Son tablas de control de la plataforma, independientes del tenant y de sus documentos financieros. No generan cuentas automáticamente. La revisión `0016` añade los planes y suscripciones. La reversión automática de `0015` se rechaza para conservar el historial.
+
+La revisión `0017` añade `clients.document_type` nullable con valores Cédula, RUC, Pasaporte u Otro documento. Los clientes anteriores conservan su número y tipo nulo: no se adivina el tipo según longitud ni contenido. La restricción existente sigue impidiendo números duplicados dentro de la misma empresa. Esta migración debe aplicarse junto con la API y el frontend actualizados, después de ensayarla en una copia de PostgreSQL.
 
 | Tabla | Propósito | Clave de aislamiento |
 |---|---|---|
@@ -17,7 +19,7 @@ La revisión `0015` añade `platform_access` (PK/FK usuario, rol global, estado,
 | `membership_roles` | Roles asignados a membresía | FKs compuestas alinean rol y membresía con misma empresa |
 | `role_permissions` | Permisos de cada rol | PK compuesta evita duplicar asignación |
 | `membership_branches` | Sucursales asignadas a membresía | FKs compuestas alinean sucursal/membresía con empresa |
-| `clients` | Directorio de clientes del comercio | `company_id` obligatorio; identificación única por empresa; baja lógica |
+| `clients` | Directorio de clientes del comercio | `company_id` obligatorio; tipo y número de identificación; número único por empresa; baja lógica |
 | `product_categories` | Categorías del catálogo | Empresa; nombre único por empresa; baja lógica |
 | `suppliers` | Proveedores del comercio | Empresa; RUC único por empresa cuando está definido |
 | `products` | Catálogo de productos | Empresa; SKU único por empresa; precio/costo `NUMERIC(12,2)` |

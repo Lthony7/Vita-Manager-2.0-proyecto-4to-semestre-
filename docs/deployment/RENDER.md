@@ -29,6 +29,8 @@ La aplicación web utiliza la API mediante `/api/v1`. El endpoint `/api/v1/syste
 
 ## Cambios y verificación
 
+La entrega web actual oculta la administración global: el login comercial ya no enlaza a ella y las rutas `/plataforma` redirigen al acceso comercial. La API global conserva sus permisos y el código podrá retomarse en una fase posterior. La revisión Alembic nueva `20261204_0017` añade el tipo de identificación de clientes; verificar que el servicio API aplique `alembic upgrade head` y que readiness responda antes de probar los formularios actualizados. No se deben interpretar los pasos históricos de la revisión `0016` como confirmación del estado remoto actual.
+
 Los servicios están conectados a la rama `main`. Al publicar un cambio de código en esa rama, Render puede construir y desplegar los servicios según la configuración del servicio. Tras cualquier cambio de variables de entorno, confirmar que el nuevo despliegue haya finalizado correctamente.
 
 El último intento antes de la corrección de conexión falló antes de iniciar FastAPI al ejecutar Alembic. La revisión actual preserva la contraseña al configurar Alembic; verificar en el nuevo despliegue que las migraciones terminen antes de declarar sincronizada la API.

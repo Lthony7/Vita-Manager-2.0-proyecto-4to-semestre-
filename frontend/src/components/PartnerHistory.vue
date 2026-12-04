@@ -201,6 +201,7 @@ const fields: Record<string, string> = {
   full_name: "nombre",
   name: "nombre",
   document_number: "identificación",
+  document_type: "tipo de identificación",
   tax_id: "identificación",
   phone: "teléfono",
   email: "correo",
