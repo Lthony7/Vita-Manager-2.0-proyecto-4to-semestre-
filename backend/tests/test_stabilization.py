@@ -170,7 +170,10 @@ def test_role_edit_and_no_cross_tenant_role_update(client, identity_data, settin
     created = client.post(
         "/api/v1/administration/roles",
         headers=owner,
-        json={"name": "Ventas", "permission_codes": ["sales:manage"]},
+        json={
+            "name": "Ventas",
+            "permission_codes": ["sales:manage", "clients:read", "catalog:read"],
+        },
     )
     assert created.status_code == 201
     path = f"/api/v1/administration/roles/{created.json()['id']}"
@@ -381,7 +384,16 @@ def test_sqlite_migration_chain_and_cash_index():
             migrate(connection)
             assert (
                 connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-                == "20261204_0017"
+                == "20261204_0018"
+            )
+            assert (
+                connection.execute(
+                    text(
+                        "SELECT count(*) FROM permissions "
+                        "WHERE code IN ('clients:read', 'inventory:read')"
+                    )
+                ).scalar_one()
+                == 2
             )
             index = next(
                 item

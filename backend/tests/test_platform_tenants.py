@@ -1,10 +1,35 @@
+from decimal import Decimal
 from uuid import UUID
 
+import pytest
+from fastapi import HTTPException
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import func, select
 from test_platform_access import provision, sign_in
 from test_sales_cash_api import _headers
 
-from app.db.models import Membership, Permission, PlatformAccess, Role, RolePermission, User
+from app.core.security import create_access_token, hash_password
+from app.db.models import (
+    Membership,
+    MembershipBranch,
+    MembershipRole,
+    Permission,
+    PlatformAccess,
+    Product,
+    Role,
+    RolePermission,
+    User,
+)
+from app.modules.catalog.router import list_inventory_movements
+from app.modules.clients.router import create_client, list_clients
+from app.modules.clients.schemas import ClientCreate
+from app.modules.identity.context import (
+    TenantContext,
+    get_current_tenant_context,
+    require_permission,
+)
+from app.modules.identity.management import create_membership, create_role, list_roles, update_role
+from app.modules.identity.schemas import MembershipCreate, RoleCreate, RoleUpdate
 from app.modules.platform.context import PlatformContext
 from app.modules.platform.tenants import (
     DEFAULT_BUSINESS_ROLES,
@@ -40,14 +65,182 @@ def test_business_role_templates_are_scoped_and_repeatable(db_factory, identity_
         db.flush()
         assert db.scalar(select(func.count()).select_from(RolePermission)) == before
         permissions = {item.id: item.code for item in db.scalars(select(Permission))}
+        for role in roles:
+            if role.code not in {"manager", "seller", "warehouse"}:
+                continue
+            codes = {
+                permissions[link.permission_id]
+                for link in db.scalars(
+                    select(RolePermission).where(RolePermission.role_id == role.id)
+                )
+            }
+            assert codes == DEFAULT_BUSINESS_ROLES[role.code][2]
+        manager = next(role for role in roles if role.code == "manager")
         seller = next(role for role in roles if role.code == "seller")
-        seller_codes = {
-            permissions[link.permission_id]
-            for link in db.scalars(
-                select(RolePermission).where(RolePermission.role_id == seller.id)
+        warehouse = next(role for role in roles if role.code == "warehouse")
+        assert manager.code == "manager"
+        seller_context = TenantContext(
+            user_id=identity_data["user_id"],
+            membership_id=identity_data["membership_a"],
+            company_id=company_id,
+            company_name="Comercio Norte",
+            branch_ids=frozenset({identity_data["branch_a"]}),
+            role_codes=frozenset({seller.code}),
+            permissions=DEFAULT_BUSINESS_ROLES["seller"][2],
+        )
+        assert require_permission("inventory:read")(seller_context) == seller_context
+        assert (
+            list_clients(
+                search=None,
+                state="active",
+                page=1,
+                page_size=20,
+                context=seller_context,
+                db=db,
+            ).total
+            == 0
+        )
+        with pytest.raises(HTTPException) as client_write_denied:
+            create_client(ClientCreate(full_name="Cliente Nuevo"), seller_context, db)
+        assert client_write_denied.value.status_code == 403
+        product = Product(
+            company_id=company_id,
+            name="Artículo",
+            sale_price=Decimal("1.00"),
+        )
+        db.add(product)
+        db.flush()
+        assert (
+            list_inventory_movements(
+                product.id,
+                branch_id=None,
+                page=1,
+                date_from=None,
+                date_to=None,
+                context=seller_context,
+                db=db,
             )
-        }
-        assert seller_codes == DEFAULT_BUSINESS_ROLES["seller"][2]
+            == []
+        )
+        with pytest.raises(HTTPException) as denied:
+            require_permission("inventory:manage")(seller_context)
+        assert denied.value.status_code == 403
+        warehouse_context = TenantContext(
+            user_id=identity_data["user_id"],
+            membership_id=identity_data["membership_a"],
+            company_id=company_id,
+            company_name="Comercio Norte",
+            branch_ids=frozenset({identity_data["branch_a"]}),
+            role_codes=frozenset({warehouse.code}),
+            permissions=DEFAULT_BUSINESS_ROLES["warehouse"][2],
+        )
+        assert require_permission("inventory:read")(warehouse_context) == warehouse_context
+        with pytest.raises(HTTPException):
+            require_permission("sales:manage")(warehouse_context)
+
+
+def test_business_manager_assigns_employee_roles_without_crossing_tenants(
+    db_factory, identity_data, settings
+):
+    with db_factory() as db:
+        create_business_roles(db, identity_data["company_a"])
+        db.flush()
+        manager = db.scalar(
+            select(Role).where(
+                Role.company_id == identity_data["company_a"], Role.code == "manager"
+            )
+        )
+        seller = db.scalar(
+            select(Role).where(Role.company_id == identity_data["company_a"], Role.code == "seller")
+        )
+        assert manager is not None and seller is not None
+        manager_user = User(
+            email="manager@example.com",
+            full_name="Administradora Local",
+            password_hash=hash_password("manager-password-2026"),
+        )
+        db.add(manager_user)
+        db.flush()
+        manager_membership = Membership(
+            company_id=identity_data["company_a"], user_id=manager_user.id
+        )
+        db.add(manager_membership)
+        db.flush()
+        db.add_all(
+            [
+                MembershipRole(
+                    membership_id=manager_membership.id,
+                    role_id=manager.id,
+                    company_id=identity_data["company_a"],
+                ),
+                MembershipBranch(
+                    membership_id=manager_membership.id,
+                    branch_id=identity_data["branch_a"],
+                    company_id=identity_data["company_a"],
+                ),
+            ]
+        )
+        db.commit()
+        token, _ = create_access_token(
+            user_id=manager_user.id, membership_id=manager_membership.id, settings=settings
+        )
+        context = get_current_tenant_context(
+            HTTPAuthorizationCredentials(scheme="Bearer", credentials=token), db, settings
+        )
+        assert context.role_codes == frozenset({"manager"})
+        assert require_permission("users:manage")(context) == context
+        assert require_permission("roles:manage")(context) == context
+        assert len(list_roles(db, context)) >= 4
+        niche_role = create_role(
+            db,
+            context,
+            RoleCreate(name="Reparto", permission_codes=["catalog:read", "inventory:read"]),
+        )
+        updated = update_role(
+            db,
+            context,
+            seller.id,
+            RoleUpdate(
+                name="Mostrador",
+                permission_codes=[
+                    "clients:manage",
+                    "catalog:read",
+                    "inventory:read",
+                    "sales:manage",
+                ],
+            ),
+        )
+        assert updated.name == "Mostrador"
+        with pytest.raises(HTTPException) as protected:
+            update_role(db, context, manager.id, RoleUpdate(name="Recortado"))
+        assert protected.value.status_code == 409
+        member = create_membership(
+            db,
+            context,
+            MembershipCreate(
+                email="new-staff@example.com",
+                full_name="Empleado Nuevo",
+                password="secure-staff-password",
+                role_ids=[seller.id, niche_role.id],
+                branch_ids=[identity_data["branch_a"]],
+            ),
+        )
+        assert member.company_id == identity_data["company_a"]
+        assert {link.role_id for link in member.role_links} == {seller.id, niche_role.id}
+        with pytest.raises(HTTPException) as reserved:
+            create_role(
+                db,
+                context,
+                RoleCreate(name="Acceso oculto", permission_codes=["users:manage"]),
+            )
+        assert reserved.value.status_code == 422
+        with pytest.raises(HTTPException) as incomplete:
+            create_role(
+                db,
+                context,
+                RoleCreate(name="Venta incompleta", permission_codes=["sales:manage"]),
+            )
+        assert incomplete.value.status_code == 422
 
 
 def test_platform_creates_a_separate_business_with_owner_and_branch(db_factory, identity_data):

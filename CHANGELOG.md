@@ -1,5 +1,12 @@
 # Changelog
 
+## Permisos comerciales y conexión — 2026-12-04
+
+- El administrador de cada negocio puede gestionar usuarios y roles con acceso comercial completo; su rol protegido es asignable por el propietario o administrador.
+- Vendedor consulta clientes, productos e inventario y gestiona ventas; Bodega consulta productos y gestiona movimientos de inventario. Se separaron los permisos `clients:read` e `inventory:read` en la revisión Alembic `20261204_0018`.
+- Roles y permisos ahora muestra capacidades agrupadas por módulo y permite adaptar Vendedor/Bodega o crear roles específicos del negocio. Usuarios permite reasignar roles y sucursales de empleados existentes. El backend exige las dependencias necesarias y reserva permisos de administración de personal.
+- La API reutiliza un grupo pequeño de conexiones al pooler de Supabase, manteniendo comprobación de conexiones y el modo de sentencias preparadas compatible con el puerto 6543.
+
 ## Separación de TraceFlow y negocios — 2026-12-04
 
 - El alta inicial protegida de una instalación vacía crea tres administradores de la plataforma, sin crear una empresa TraceFlow.

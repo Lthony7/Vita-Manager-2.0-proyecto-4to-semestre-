@@ -8,6 +8,8 @@ La revisión `0015` añade `platform_access` (PK/FK usuario, rol global, estado,
 
 La revisión `0017` añade `clients.document_type` nullable con valores Cédula, RUC, Pasaporte u Otro documento. Los clientes anteriores conservan su número y tipo nulo: no se adivina el tipo según longitud ni contenido. La restricción existente sigue impidiendo números duplicados dentro de la misma empresa. La revisión ya figura aplicada en Supabase junto con la API y el frontend actualizados.
 
+La revisión local `20261204_0018` añade únicamente los permisos `clients:read` e `inventory:read` al catálogo global. No crea empresas ni concede permisos a membresías existentes. `*:manage` sigue permitiendo la lectura correspondiente. Esta revisión aún no se ha verificado aplicada en Supabase.
+
 | Tabla | Propósito | Clave de aislamiento |
 |---|---|---|
 | `companies` | Comercio/tenant | PK UUID; `tax_id` único cuando está definido |

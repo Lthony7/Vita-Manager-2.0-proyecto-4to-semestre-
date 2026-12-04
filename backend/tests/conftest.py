@@ -141,9 +141,11 @@ def identity_data(db_factory: sessionmaker[Session]):
         )
         for code in (
             "clients:manage",
+            "clients:read",
             "catalog:manage",
             "catalog:read",
             "inventory:manage",
+            "inventory:read",
             "sales:manage",
             "purchases:manage",
             "cash:manage",

@@ -21,7 +21,9 @@ from app.modules.identity.context import TenantContext
 from app.modules.identity.schemas import MembershipCreate, MembershipUpdate, RoleCreate, RoleUpdate
 from app.modules.subscriptions.service import enforce_limit
 
-PROTECTED_ROLE_CODES = frozenset({"owner", "administrador"})
+PROTECTED_ROLE_CODES = frozenset({"owner", "manager", "administrador"})
+NON_ASSIGNABLE_ROLE_CODES = frozenset({"owner", "administrador"})
+RESERVED_ROLE_PERMISSIONS = frozenset({"users:manage", "roles:manage"})
 
 
 def _forbidden(code: str, message: str) -> HTTPException:
@@ -33,9 +35,10 @@ def _not_found(code: str, message: str) -> HTTPException:
 
 
 def _ensure_owner(context: TenantContext) -> None:
-    if "owner" not in context.role_codes:
+    if not context.role_codes.intersection({"owner", "manager", "administrador"}):
         raise _forbidden(
-            "owner_required", "Solo un propietario puede administrar usuarios y roles."
+            "owner_required",
+            "Solo un propietario o administrador puede gestionar usuarios y roles.",
         )
 
 
@@ -70,7 +73,9 @@ def _role_ids(db: Session, context: TenantContext, requested: Sequence[UUID]) ->
             select(Role).where(Role.id.in_(normalized), Role.company_id == context.company_id)
         )
     )
-    if len(roles) != len(normalized) or any(role.code in PROTECTED_ROLE_CODES for role in roles):
+    if len(roles) != len(normalized) or any(
+        role.code in NON_ASSIGNABLE_ROLE_CODES for role in roles
+    ):
         raise _forbidden(
             "role_assignment_denied", "El rol no existe o está reservado para propietarios."
         )
@@ -337,6 +342,32 @@ def delete_role(db: Session, context: TenantContext, role_id: UUID) -> None:
 
 def _permissions(db: Session, codes: Sequence[str]) -> list[Permission]:
     normalized = list(dict.fromkeys(codes))
+    selected = set(normalized)
+    if selected.intersection(RESERVED_ROLE_PERMISSIONS):
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "reserved_role_permission",
+                "message": (
+                    "La gestión de usuarios y roles corresponde al propietario y administrador."
+                ),
+            },
+        )
+    can_read_catalog = bool(selected.intersection({"catalog:read", "catalog:manage"}))
+    can_read_clients = bool(selected.intersection({"clients:read", "clients:manage"}))
+    if (
+        selected.intersection({"inventory:read", "inventory:manage", "purchases:manage"})
+        and not can_read_catalog
+    ) or ("sales:manage" in selected and (not can_read_catalog or not can_read_clients)):
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "role_permission_dependencies",
+                "message": (
+                    "Ventas requiere clientes y catálogo; inventario y compras requieren catálogo."
+                ),
+            },
+        )
     permissions = (
         list(db.scalars(select(Permission).where(Permission.code.in_(normalized))))
         if normalized

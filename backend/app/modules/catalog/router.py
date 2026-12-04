@@ -610,7 +610,7 @@ def list_inventory_movements(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> list[InventoryMovement]:
-    require_permission("inventory:manage")(context)
+    require_permission("inventory:read")(context)
     if branch_id is not None and branch_id not in context.branch_ids:
         raise HTTPException(
             403,

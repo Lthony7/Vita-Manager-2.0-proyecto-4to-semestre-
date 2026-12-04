@@ -28,6 +28,8 @@ El panel `/plataforma` usa otro store Pinia en memoria y audiencia JWT derivada 
 
 TraceFlow representa el operador de la plataforma, no un registro en `companies`. En una instalación vacía, el alta protegida crea tres administradores globales sin un tenant. El módulo Negocios crea cada empresa, su sucursal inicial, una membresía propietaria y roles propios de la empresa (propietario, administrador, vendedor y bodega). La cuenta propietaria administra después usuarios y roles desde el ERP de su empresa. Los permisos comerciales siempre se resuelven en la membresía autenticada, y el JWT global no sirve para operar como comercio.
 
+Propietario y administrador comercial tienen acceso completo a los módulos del negocio y administran empleados y roles, dentro de las sucursales autorizadas y los límites de su plan. Esos dos roles de acceso total no son editables; el administrador sí puede asignar el suyo a otra cuenta. Los roles Vendedor y Bodega son plantillas editables por empresa. Vendedor puede gestionar ventas y consultar clientes, catálogo e inventario; Bodega consulta el catálogo y gestiona existencias. Los roles personalizados se crean con permisos por módulo; la API rechaza combinaciones que dejarían Ventas, Compras o Inventario sin sus lecturas necesarias y reserva la gestión de usuarios/roles a propietario y administrador. `inventory:read` habilita consultar kardex, mientras que `inventory:manage` permite movimientos.
+
 ```mermaid
 flowchart LR
     Operator[Operador autorizado] --> CLI[CLI interactiva]

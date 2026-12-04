@@ -118,7 +118,9 @@ def require_permission(permission_code: str) -> Callable[..., TenantContext]:
             permission_code.endswith(":read")
             and permission_code.replace(":read", ":manage") in context.permissions
         )
-        if not allowed and not context.role_codes.intersection({"owner", "administrador"}):
+        if not allowed and not context.role_codes.intersection(
+            {"owner", "manager", "administrador"}
+        ):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail={

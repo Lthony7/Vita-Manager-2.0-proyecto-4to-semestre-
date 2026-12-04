@@ -163,7 +163,7 @@
                 >
                   Salida</button
                 ><button
-                  v-if="auth.hasPermission('inventory:manage')"
+                  v-if="auth.hasPermission('inventory:read')"
                   type="button"
                   @click="startHistory(item)"
                 >
@@ -832,7 +832,7 @@ function revealTarget(): void {
   activeTab.value = "products";
   productState.value = "all";
   search.value = product.sku || product.name;
-  if (auth.hasPermission("inventory:manage")) startHistory(product);
+  if (auth.hasPermission("inventory:read")) startHistory(product);
 }
 function selectTab(tab: TabId): void {
   activeTab.value = tab;

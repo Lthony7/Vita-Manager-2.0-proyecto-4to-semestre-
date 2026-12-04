@@ -35,9 +35,14 @@ export const useAuthStore = defineStore("auth", () => {
     )
       return false;
     if (code === "users:manage" || code === "roles:manage")
-      return Boolean(profile.value?.role_codes.includes("owner"));
+      return Boolean(
+        profile.value?.role_codes.some((role) =>
+          ["owner", "manager", "administrador"].includes(role),
+        ),
+      );
     return Boolean(
       profile.value?.role_codes.includes("owner") ||
+      profile.value?.role_codes.includes("manager") ||
       profile.value?.role_codes.includes("administrador") ||
       profile.value?.permissions.includes(code) ||
       (code.endsWith(":read") &&
@@ -54,9 +59,9 @@ export const useAuthStore = defineStore("auth", () => {
     )
       return false;
     const requirements: Record<string, string[]> = {
-      clients: ["clients:manage"],
+      clients: ["clients:read"],
       catalog: ["catalog:read"],
-      sales: ["sales:manage", "clients:manage", "catalog:read"],
+      sales: ["sales:manage", "clients:read", "catalog:read"],
       purchases: ["purchases:manage", "catalog:read"],
       cash: ["cash:manage"],
       expenses: ["expenses:manage"],

@@ -40,7 +40,7 @@ def list_clients(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> ClientPage:
-    require_permission("clients:manage")(context)
+    require_permission("clients:read")(context)
     conditions = [Client.company_id == context.company_id]
     if state != "all":
         conditions.append(Client.is_active.is_(state == "active"))
@@ -102,7 +102,7 @@ def get_client(
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> Client:
-    require_permission("clients:manage")(context)
+    require_permission("clients:read")(context)
     client = find_client(db, context.company_id, client_id)
     if not client.is_active:
         raise HTTPException(

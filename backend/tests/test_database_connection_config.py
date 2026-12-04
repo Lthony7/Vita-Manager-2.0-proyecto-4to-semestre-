@@ -2,11 +2,12 @@ from configparser import ConfigParser
 
 import pytest
 from sqlalchemy.engine import make_url
-from sqlalchemy.pool import NullPool
+from sqlalchemy.pool import QueuePool
 
 from app.core.config import Settings
 from app.db.connection import (
     alembic_config_url,
+    is_supabase_pooler,
     is_supabase_transaction_pooler,
     normalize_database_url,
     psycopg_connect_args,
@@ -57,7 +58,7 @@ def test_alembic_url_keeps_encoded_password_and_driver() -> None:
     assert parser.get("alembic", "sqlalchemy.url") == url.render_as_string(hide_password=False)
 
 
-def test_transaction_pooler_disables_prepared_statements_and_client_pool() -> None:
+def test_transaction_pooler_disables_prepared_statements_and_bounds_client_pool() -> None:
     transaction_url = make_url(
         "postgresql://postgres.project-ref:password@aws-0-us-west-2.pooler.supabase.com:6543/postgres"
     )
@@ -71,12 +72,19 @@ def test_transaction_pooler_disables_prepared_statements_and_client_pool() -> No
         "connect_timeout": 10,
         "sslmode": "require",
     }
-    assert runtime_engine_options(transaction_url)["poolclass"] is NullPool
-    assert runtime_engine_options(transaction_url)["connect_args"] == {
+    options = runtime_engine_options(transaction_url)
+    assert options["poolclass"] is QueuePool
+    assert options["pool_size"] == 2
+    assert options["max_overflow"] == 2
+    assert options["pool_pre_ping"] is True
+    assert options["pool_use_lifo"] is True
+    assert options["connect_args"] == {
         "prepare_threshold": None,
         "connect_timeout": 10,
         "sslmode": "require",
     }
     assert not is_supabase_transaction_pooler(session_url)
+    assert is_supabase_pooler(session_url)
     assert psycopg_connect_args(session_url) == {"connect_timeout": 10, "sslmode": "require"}
-    assert "poolclass" not in runtime_engine_options(session_url)
+    assert runtime_engine_options(session_url)["poolclass"] is QueuePool
+    assert runtime_engine_options(session_url)["pool_size"] == 2

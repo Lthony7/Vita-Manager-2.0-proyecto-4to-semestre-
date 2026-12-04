@@ -38,9 +38,10 @@ router = APIRouter(prefix="/platform/companies", tags=["Empresas de plataforma"]
 DEFAULT_BUSINESS_ROLES = {
     "manager": (
         "Administrador",
-        "Operación comercial; la gestión de usuarios y roles queda con el propietario.",
+        "Gestión completa del negocio, incluidos usuarios y roles.",
         frozenset(
             {
+                "company:read",
                 "clients:manage",
                 "catalog:manage",
                 "inventory:manage",
@@ -49,13 +50,15 @@ DEFAULT_BUSINESS_ROLES = {
                 "purchases:manage",
                 "expenses:manage",
                 "reports:read",
+                "users:manage",
+                "roles:manage",
             }
         ),
     ),
     "seller": (
         "Vendedor",
-        "Clientes, consulta de catálogo, ventas y caja.",
-        frozenset({"clients:manage", "catalog:read", "sales:manage", "cash:manage"}),
+        "Ventas y clientes; consulta de productos y existencias sin ajustes de inventario.",
+        frozenset({"clients:read", "catalog:read", "inventory:read", "sales:manage"}),
     ),
     "warehouse": (
         "Bodega",

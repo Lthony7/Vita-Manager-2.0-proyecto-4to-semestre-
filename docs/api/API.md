@@ -55,6 +55,8 @@ La aplicación web ofrece el formulario `/iniciar-sesion`, selección del comerc
 
 El aprovisionamiento inicial está disponible una sola vez mediante `GET /auth/initial-setup` y `POST /auth/initial-setup`. Requiere `INITIAL_ADMIN_SETUP_KEY` (secreto de al menos 32 caracteres) y crea exactamente tres identidades con acceso global de administrador; no crea una empresa, sucursal ni membresía comercial. Solo se habilita mientras no haya usuarios en la base y una vez completado queda cerrado. El secreto debe retirarse del entorno tras el alta. Los administradores globales usan `/platform/auth/token` y registran negocios mediante `/platform/companies`; cada propietario comercial usa `/auth/token` y administra sus usuarios y roles dentro de su propio negocio.
 
+Los permisos comerciales son específicos de cada empresa. `clients:read` permite consultar clientes sin modificarlos; `inventory:read` permite consultar kardex sin registrar movimientos. Los permisos `*:manage` también habilitan la lectura correspondiente. Los roles personalizados no admiten `users:manage` ni `roles:manage`: esas operaciones quedan reservadas al propietario y al administrador comercial. Ventas necesita lectura de clientes y catálogo; Compras e Inventario necesitan lectura de catálogo. La autorización se verifica en el backend en cada solicitud.
+
 ## Selección tenant en login
 
 ```json

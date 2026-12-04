@@ -8,7 +8,12 @@
           Administra los contactos de tu comercio en un solo lugar.
         </p>
       </div>
-      <button class="clients-primary" type="button" @click="startCreate">
+      <button
+        v-if="canManage"
+        class="clients-primary"
+        type="button"
+        @click="startCreate"
+      >
         + Nuevo cliente
       </button>
     </header>
@@ -66,7 +71,7 @@
         }}
       </p>
       <button
-        v-if="!search"
+        v-if="!search && canManage"
         class="clients-primary"
         type="button"
         @click="startCreate"
@@ -108,7 +113,7 @@
                 Historial
               </button>
               <button
-                v-if="!client.is_active"
+                v-if="!client.is_active && canManage"
                 type="button"
                 :disabled="busyClientId === client.id"
                 @click="reactivate(client)"
@@ -116,14 +121,14 @@
                 Reactivar
               </button>
               <button
-                v-if="client.is_active"
+                v-if="client.is_active && canManage"
                 type="button"
                 @click="startEdit(client)"
               >
                 Editar</button
               ><button
                 type="button"
-                v-if="client.is_active"
+                v-if="client.is_active && canManage"
                 class="danger-action"
                 :disabled="busyClientId === client.id"
                 @click="removeClient(client)"
@@ -291,7 +296,15 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  watch,
+} from "vue";
 import PartnerHistory from "../components/PartnerHistory.vue";
 import { apiRequest, ApiError } from "../services/apiClient";
 import {
@@ -305,6 +318,7 @@ import {
 import { useAuthStore } from "../stores/authStore";
 
 const auth = useAuthStore();
+const canManage = computed(() => auth.hasPermission("clients:manage"));
 const historyTarget = ref<ClientRecord | null>(null);
 const state = ref("active");
 const clients = ref<ClientRecord[]>([]);

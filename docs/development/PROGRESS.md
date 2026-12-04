@@ -1,5 +1,9 @@
 # Progreso de desarrollo
 
+## Roles por negocio y latencia de Supabase — 2026-12-04
+
+Se corrigió el rol Administrador para que gestione empleados y roles y conserve acceso total comercial; los roles Vendedor y Bodega separan lectura y cambios de inventario. El editor agrupa permisos por módulo, permite adaptar plantillas comerciales y crear roles propios, y evita dependencias incompletas. Usuarios permite reasignar roles y sucursales existentes. La revisión local `20261204_0018` añade lectura independiente de clientes e inventario. El motor reutiliza un pool pequeño de conexiones al pooler de Supabase para reducir el costo de conexión en solicitudes sucesivas. Siete pruebas aisladas, Ruff, mypy y compilación Vue aprobadas; la suite completa se bloqueó en `TestClient` en Windows. La publicación se registrará al cerrar esta entrega.
+
 ## Identidad de plataforma y negocios — 2026-12-04
 
 El flujo inicial de una instalación vacía quedó separado: crea tres administradores globales y ninguna empresa. El registro de Negocios permite que un administrador global cree cada PYME con propietario y sucursal; cada negocio nuevo recibe roles comerciales iniciales. El acceso de plataforma conserva JWT y permisos independientes del ERP comercial. En bases existentes, el acceso global de fundadores requiere otorgamiento explícito y auditado; el tenant heredado llamado TraceFlow no se borra automáticamente porque contiene datos. La verificación y el estado de publicación se registran al cerrar esta entrega.

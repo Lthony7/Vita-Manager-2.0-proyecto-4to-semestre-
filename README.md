@@ -30,6 +30,8 @@ El último esquema local es `20261130_0015`. Estos cambios no se han desplegado:
 
 TraceFlow es la plataforma, no una empresa comercial. El alta inicial de una instalación vacía crea tres administradores globales, sin generar un comercio. Estos ingresan a `/plataforma/iniciar-sesion` y registran cada negocio con su propietario y sucursal en el módulo Negocios. El propietario entra por `/iniciar-sesion` y administra los usuarios y roles de su propio comercio. En instalaciones existentes, el acceso global se concede de forma explícita y auditada mediante la [CLI de plataforma](docs/development/FASE_4_SAAS.md); ser propietario comercial no lo concede automáticamente. Consulta [los pasos de Render](docs/deployment/RENDER.md).
 
+Cada negocio dispone de roles iniciales de propietario y administrador con acceso comercial completo, vendedor con ventas y consulta de clientes/productos/inventario, y bodega con gestión de existencias. El administrador puede asignar estos roles a sus empleados y adaptar Vendedor/Bodega o crear roles para su actividad. Los permisos se verifican en la API y el módulo Roles y permisos muestra los niveles disponibles por módulo.
+
 ## Inicio rápido
 
 1. Crear entorno e instalar backend:

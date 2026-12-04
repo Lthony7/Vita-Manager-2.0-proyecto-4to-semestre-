@@ -47,26 +47,109 @@
             <td>{{ user.status === "active" ? "Activo" : "Suspendido" }}</td>
             <td>
               <button
+                v-if="!isProtected(user)"
+                type="button"
+                @click="openEdit(user)"
+              >
+                Cambiar accesos
+              </button>
+              <button
                 v-if="
                   user.status === 'active' &&
                   user.user_id !== auth.profile?.user_id &&
-                  !user.role_names.includes('Propietario')
+                  !isProtected(user)
                 "
                 type="button"
                 @click="toggle(user)"
               >
                 Suspender</button
               ><button
-                v-else-if="user.status === 'suspended'"
+                v-else-if="user.status === 'suspended' && !isProtected(user)"
                 type="button"
                 @click="toggle(user)"
               >
                 Reactivar</button
-              ><span v-else>Cuenta protegida</span>
+              ><span v-else-if="isProtected(user)">Cuenta protegida</span>
             </td>
           </tr>
         </tbody>
       </table>
+    </div>
+    <div
+      v-if="editingUser"
+      class="client-modal-backdrop"
+      @click.self="editingUser = null"
+    >
+      <form class="client-modal" @submit.prevent="submitAccess">
+        <button
+          class="modal-close"
+          type="button"
+          aria-label="Cerrar"
+          :disabled="saving"
+          @click="editingUser = null"
+        >
+          ×
+        </button>
+        <p class="eyebrow">ACCESO DEL EMPLEADO</p>
+        <h2>Accesos de {{ editingUser.full_name }}</h2>
+        <p class="modal-description">
+          Selecciona los roles y sucursales que podrá utilizar esta cuenta.
+        </p>
+        <fieldset class="access-options">
+          <legend>Roles (selecciona de 1 a 10)</legend>
+          <label v-for="role in assignableRoles" :key="role.id">
+            <input
+              v-model="accessForm.role_ids"
+              type="checkbox"
+              :value="role.id"
+              :disabled="
+                accessForm.role_ids.length >= 10 &&
+                !accessForm.role_ids.includes(role.id)
+              "
+            />
+            {{ role.name }}
+          </label>
+        </fieldset>
+        <fieldset class="access-options">
+          <legend>Sucursales (selecciona de 1 a 50)</legend>
+          <label v-for="branch in branches" :key="branch.id">
+            <input
+              v-model="accessForm.branch_ids"
+              type="checkbox"
+              :value="branch.id"
+              :disabled="
+                accessForm.branch_ids.length >= 50 &&
+                !accessForm.branch_ids.includes(branch.id)
+              "
+            />
+            {{ branch.name }}
+          </label>
+        </fieldset>
+        <p v-if="formError" class="form-message is-error" role="alert">
+          {{ formError }}
+        </p>
+        <div class="modal-actions">
+          <button
+            class="modal-cancel"
+            type="button"
+            :disabled="saving"
+            @click="editingUser = null"
+          >
+            Cancelar
+          </button>
+          <button
+            class="clients-primary"
+            type="submit"
+            :disabled="
+              saving ||
+              !accessForm.role_ids.length ||
+              !accessForm.branch_ids.length
+            "
+          >
+            {{ saving ? "Guardando…" : "Guardar accesos" }}
+          </button>
+        </div>
+      </form>
     </div>
     <div v-if="open" class="client-modal-backdrop" @click.self="open = false">
       <form class="client-modal" @submit.prevent="submit">
@@ -198,6 +281,11 @@ const open = ref(false);
 const message = ref("");
 const error = ref(false);
 const formError = ref("");
+const editingUser = ref<UserRecord | null>(null);
+const accessForm = reactive({
+  role_ids: [] as string[],
+  branch_ids: [] as string[],
+});
 const form = reactive({
   full_name: "",
   email: "",
@@ -206,8 +294,45 @@ const form = reactive({
   branch_ids: [] as string[],
 });
 const assignableRoles = computed(() =>
-  roles.value.filter((role) => !role.is_system),
+  roles.value.filter((role) => !["owner", "administrador"].includes(role.code)),
 );
+function isProtected(user: UserRecord): boolean {
+  return user.role_ids.some((roleId) =>
+    roles.value.some(
+      (role) =>
+        role.id === roleId && ["owner", "administrador"].includes(role.code),
+    ),
+  );
+}
+function openEdit(user: UserRecord): void {
+  editingUser.value = user;
+  accessForm.role_ids = [...user.role_ids];
+  accessForm.branch_ids = [...user.branch_ids];
+  formError.value = "";
+}
+async function submitAccess(): Promise<void> {
+  if (!auth.accessToken || !editingUser.value) return;
+  if (!accessForm.role_ids.length || !accessForm.branch_ids.length) {
+    formError.value = "Selecciona al menos un rol y una sucursal.";
+    return;
+  }
+  saving.value = true;
+  formError.value = "";
+  try {
+    await updateUser(auth.accessToken, editingUser.value.id, { ...accessForm });
+    editingUser.value = null;
+    message.value = "Accesos actualizados.";
+    error.value = false;
+    await load();
+  } catch (reason) {
+    formError.value =
+      reason instanceof ApiError
+        ? reason.message
+        : "No se pudieron guardar los accesos.";
+  } finally {
+    saving.value = false;
+  }
+}
 const canCreateUser = computed(
   () =>
     assignableRoles.value.length > 0 &&

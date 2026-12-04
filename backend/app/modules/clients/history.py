@@ -38,7 +38,9 @@ def partner(
     db: Session, context: TenantContext, kind: Kind, entity_id: UUID, *, write: bool = False
 ) -> Any:
     require_permission(
-        "clients:manage" if kind == "clients" else ("catalog:manage" if write else "catalog:read")
+        ("clients:manage" if write else "clients:read")
+        if kind == "clients"
+        else ("catalog:manage" if write else "catalog:read")
     )(context)
     model: Any = {
         "clients": Client,
