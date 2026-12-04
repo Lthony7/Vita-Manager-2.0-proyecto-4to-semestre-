@@ -16,8 +16,10 @@ from app.db.models import (
     Membership,
     MembershipBranch,
     MembershipRole,
+    Permission,
     PlatformAuditEvent,
     Role,
+    RolePermission,
     User,
 )
 from app.db.session import get_db
@@ -32,6 +34,75 @@ from app.modules.platform.service import lock_platform_changes
 from app.modules.subscriptions.service import enforce_limit
 
 router = APIRouter(prefix="/platform/companies", tags=["Empresas de plataforma"])
+
+DEFAULT_BUSINESS_ROLES = {
+    "manager": (
+        "Administrador",
+        "Operación comercial; la gestión de usuarios y roles queda con el propietario.",
+        frozenset(
+            {
+                "clients:manage",
+                "catalog:manage",
+                "inventory:manage",
+                "sales:manage",
+                "cash:manage",
+                "purchases:manage",
+                "expenses:manage",
+                "reports:read",
+            }
+        ),
+    ),
+    "seller": (
+        "Vendedor",
+        "Clientes, consulta de catálogo, ventas y caja.",
+        frozenset({"clients:manage", "catalog:read", "sales:manage", "cash:manage"}),
+    ),
+    "warehouse": (
+        "Bodega",
+        "Consulta de catálogo y movimientos de inventario.",
+        frozenset({"catalog:read", "inventory:manage"}),
+    ),
+}
+
+
+def create_business_roles(db: Session, company_id: UUID) -> Role:
+    """Add missing role templates without changing existing custom assignments."""
+    permissions = {item.code: item for item in db.scalars(select(Permission))}
+    required = set().union(*(template[2] for template in DEFAULT_BUSINESS_ROLES.values()))
+    if not required.issubset(permissions):
+        raise RuntimeError("El catálogo de permisos requiere aplicar las migraciones pendientes")
+    roles = {
+        role.code: role for role in db.scalars(select(Role).where(Role.company_id == company_id))
+    }
+    new_codes: set[str] = set()
+    if "owner" not in roles:
+        roles["owner"] = Role(company_id=company_id, code="owner", name="Propietario")
+        new_codes.add("owner")
+    for code, (name, description, _) in DEFAULT_BUSINESS_ROLES.items():
+        if code not in roles:
+            roles[code] = Role(company_id=company_id, code=code, name=name, description=description)
+            new_codes.add(code)
+    db.add_all(roles[code] for code in new_codes)
+    db.flush()
+    role_ids = [role.id for role in roles.values()]
+    existing_links = {
+        (role_id, permission_id)
+        for role_id, permission_id in db.execute(
+            select(RolePermission.role_id, RolePermission.permission_id).where(
+                RolePermission.role_id.in_(role_ids)
+            )
+        )
+    }
+    for code, role in roles.items():
+        if code not in new_codes and code != "owner":
+            continue
+        codes = permissions.keys() if code == "owner" else DEFAULT_BUSINESS_ROLES[code][2]
+        db.add_all(
+            RolePermission(role_id=role.id, permission_id=permissions[permission_code].id)
+            for permission_code in codes
+            if (role.id, permissions[permission_code].id) not in existing_links
+        )
+    return roles["owner"]
 
 
 class Reason(InputModel):
@@ -181,10 +252,10 @@ def create_company(
     branch = Branch(
         company_id=company.id, name=payload.branch_name.strip(), code=payload.branch_code.upper()
     )
-    role = Role(company_id=company.id, code="owner", name="Propietario")
     member = Membership(company_id=company.id, user_id=user.id)
-    db.add_all([branch, role, member])
+    db.add_all([branch, member])
     db.flush()
+    role = create_business_roles(db, company.id)
     db.add_all(
         [
             MembershipBranch(company_id=company.id, membership_id=member.id, branch_id=branch.id),

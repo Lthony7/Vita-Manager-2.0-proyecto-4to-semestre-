@@ -3,7 +3,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "../stores/authStore";
 import { usePlatformStore } from "../stores/platformStore";
 
-// La administración global permanece implementada, pero fuera de la navegación actual.
+// Solo se habilita el registro de negocios; el resto del panel SaaS queda para otra fase.
 const platformUiEnabled = false;
 
 const router = createRouter({
@@ -64,7 +64,7 @@ const router = createRouter({
       meta: { public: true },
     },
     {
-      path: "/configurar-propietarios",
+      path: "/configurar-plataforma",
       name: "initial-setup",
       component: () => import("../views/InitialSetupView.vue"),
       meta: { public: true },
@@ -146,14 +146,16 @@ const router = createRouter({
 router.beforeEach((to) => {
   if (
     !platformUiEnabled &&
-    (to.path === "/plataforma" || to.path.startsWith("/plataforma/"))
+    (to.path === "/plataforma" || to.path.startsWith("/plataforma/")) &&
+    to.name !== "platform-login" &&
+    to.name !== "platform-companies"
   )
-    return { name: "login" };
+    return { name: "platform-companies" };
   const platform = usePlatformStore();
   if (to.meta.requiresPlatformAuth && !platform.accessToken)
     return { name: "platform-login" };
   if (to.name === "platform-login" && platform.accessToken)
-    return { name: "platform-overview" };
+    return { name: "platform-companies" };
   const auth = useAuthStore();
   if (to.meta.requiresAuth && !auth.accessToken) return { name: "login" };
   const module = to.meta.module;

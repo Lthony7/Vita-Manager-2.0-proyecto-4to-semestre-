@@ -1,5 +1,13 @@
 # Desarrollo local
 
+## Separación de plataforma y negocios (2026-12-04)
+
+TraceFlow es la plataforma SaaS. El alta protegida de una instalación sin usuarios crea tres administradores globales, sin empresa ni sucursal. El acceso global usa `/plataforma/iniciar-sesion`; el módulo Negocios registra cada empresa con una sucursal y un propietario. Cada negocio nuevo dispone de roles Propietario, Administrador, Vendedor y Bodega con permisos propios. El propietario entra por `/iniciar-sesion` y puede administrar usuarios y roles comerciales. La administración global de planes y suscripciones permanece oculta en la web.
+
+Una base existente no vuelve a usar el alta inicial. Para convertir cuentas fundadoras existentes en administradores globales se requiere un otorgamiento explícito y auditado mediante la CLI de plataforma; las membresías comerciales se conservan. Si hay una empresa heredada llamada TraceFlow, se debe revisar su información antes de suspenderla o renombrarla. No hay migración de esquema en este cambio.
+
+Para esta instalación, `backend/app/commands/separate_legacy_tenant.py` verifica que las tres cuentas propietarias activas coincidan en el registro heredado y el minimarket, que no exista acceso global previo y que el registro heredado no tenga ventas, compras ni movimientos de inventario. La ejecución sin `--apply` crea los cambios solo dentro de una transacción que revierte; con `--apply` otorgaría acceso global auditado, prepararía los roles comerciales del minimarket y suspendería el registro heredado sin borrar sus contactos o productos. La prueba con rollback pasó en Supabase. La aplicación persistente fue rechazada por la revisión automática de permisos y sigue pendiente de autorización expresa. No se ha desplegado este cambio.
+
 ## Datos optativos del minimarket (2026-12-04)
 
 El archivo [database/demo/minimarket_la_esquina.sql](../../database/demo/minimarket_la_esquina.sql) prepara una empresa ficticia y una sucursal con 10 categorías, 5 proveedores, 20 clientes, 80 productos y entradas iniciales de kardex para los artículos con existencias. Vincula a los tres propietarios activos de la única empresa existente que cumpla esa condición; no genera usuarios ni contraseñas. Se ejecuta en una transacción y omite una segunda carga de la misma empresa. Ver [instrucciones y límites](../../database/demo/README.md). No es una migración de esquema.

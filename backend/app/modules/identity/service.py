@@ -12,14 +12,9 @@ from app.core.security import (
     verify_password,
 )
 from app.db.models import (
-    Branch,
-    Company,
     Membership,
-    MembershipBranch,
-    MembershipRole,
-    Permission,
-    Role,
-    RolePermission,
+    PlatformAccess,
+    PlatformAuditEvent,
     User,
 )
 from app.modules.identity.schemas import (
@@ -82,24 +77,6 @@ def create_initial_owners(payload: InitialSetupRequest, db: Session, settings: S
                 },
             )
 
-        company = Company(legal_name=payload.company_name)
-        db.add(company)
-        db.flush()
-        branch = Branch(
-            company_id=company.id,
-            code=payload.branch_code,
-            name=payload.branch_name,
-        )
-        role = Role(company_id=company.id, code="owner", name="Propietario")
-        db.add_all([branch, role])
-        db.flush()
-
-        permissions = list(db.scalars(select(Permission)))
-        db.add_all(
-            RolePermission(role_id=role.id, permission_id=permission.id)
-            for permission in permissions
-        )
-
         for owner in payload.owners:
             user = User(
                 email=str(owner.email).lower(),
@@ -108,20 +85,17 @@ def create_initial_owners(payload: InitialSetupRequest, db: Session, settings: S
             )
             db.add(user)
             db.flush()
-            membership = Membership(company_id=company.id, user_id=user.id)
-            db.add(membership)
-            db.flush()
             db.add_all(
                 [
-                    MembershipRole(
-                        membership_id=membership.id,
-                        role_id=role.id,
-                        company_id=company.id,
-                    ),
-                    MembershipBranch(
-                        membership_id=membership.id,
-                        branch_id=branch.id,
-                        company_id=company.id,
+                    PlatformAccess(user_id=user.id, role="administrator", is_active=True),
+                    PlatformAuditEvent(
+                        actor_user_id=None,
+                        source="api",
+                        action="access_granted",
+                        entity_type="platform_access",
+                        entity_id=user.id,
+                        reason="Configuración inicial de la plataforma",
+                        details={"role": "administrator", "is_active": True},
                     ),
                 ]
             )

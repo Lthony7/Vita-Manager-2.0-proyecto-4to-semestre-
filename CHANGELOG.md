@@ -1,5 +1,13 @@
 # Changelog
 
+## Separación de TraceFlow y negocios — 2026-12-04
+
+- El alta inicial protegida de una instalación vacía crea tres administradores de la plataforma, sin crear una empresa TraceFlow.
+- Se habilitó el acceso al registro de Negocios con sesión global independiente; cada negocio nuevo recibe propietario, sucursal y roles iniciales de administrador, vendedor y bodega.
+- Los propietarios de negocios conservan una sesión comercial limitada a sus membresías, sucursales y permisos; el acceso global se otorga explícitamente y queda auditado.
+- No se incluye migración de esquema ni se eliminan datos del tenant heredado.
+- Se añadió un comando de conversión con condiciones estrictas y ejecución reversible por defecto; su ensayo en Supabase con rollback pasó. La aplicación persistente quedó pendiente de autorización y no se publicó esta entrega.
+
 ## Minimarket de demostración — 2026-12-04
 
 - Se preparó un SQL optativo y transaccional para una empresa ficticia, una sucursal, 5 proveedores, 20 clientes y 80 productos con costos, precios y existencias iniciales trazadas en kardex. Requiere vincular un usuario activo existente; no crea contraseñas ni datos financieros históricos.

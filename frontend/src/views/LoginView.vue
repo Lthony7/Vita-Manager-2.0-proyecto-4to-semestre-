@@ -69,7 +69,10 @@
             class="setup-link"
             :to="{ name: 'initial-setup' }"
           >
-            Configurar las tres cuentas propietarias
+            Configurar las tres cuentas de plataforma
+          </RouterLink>
+          <RouterLink class="setup-link" :to="{ name: 'platform-login' }">
+            Registrar o administrar un negocio
           </RouterLink>
         </template>
 

@@ -38,7 +38,7 @@ def create_initial_setup(
     settings: Settings = Depends(get_settings),
 ) -> InitialSetupResponse:
     create_initial_owners(payload, db, settings)
-    return InitialSetupResponse(message="Se crearon los tres propietarios y el comercio inicial.")
+    return InitialSetupResponse(message="Se crearon las tres cuentas administradoras de TraceFlow.")
 
 
 @router.post("/token", response_model=TokenResponse | list[MembershipOption])

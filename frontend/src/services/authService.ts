@@ -40,9 +40,6 @@ export interface InitialOwnerInput {
 
 export interface InitialSetupInput {
   setup_key: string;
-  company_name: string;
-  branch_name: string;
-  branch_code: string;
   owners: [InitialOwnerInput, InitialOwnerInput, InitialOwnerInput];
 }
 

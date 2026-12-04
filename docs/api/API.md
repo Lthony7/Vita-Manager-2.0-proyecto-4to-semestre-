@@ -53,7 +53,7 @@ Las mutaciones de acceso se auditan y revocan tokens anteriores cuando cambia el
 
 La aplicación web ofrece el formulario `/iniciar-sesion`, selección del comercio y salida local. El token permanece en memoria de la pestaña; al recargar se solicita autenticarse de nuevo. El `POST /auth/token` recibe email y password, y opcionalmente `membership_id` al escoger comercio.
 
-El aprovisionamiento inicial está disponible una sola vez mediante `GET /auth/initial-setup` y `POST /auth/initial-setup`. Requiere `INITIAL_ADMIN_SETUP_KEY` (secreto de al menos 32 caracteres), y crea la empresa, sucursal y exactamente tres cuentas propietarias con claves individuales. Solo se habilita mientras no haya usuarios en la base y una vez completado queda cerrado. El secreto debe retirarse del entorno tras el alta. Esto no reemplaza la futura administración de usuarios/empresas desde el panel.
+El aprovisionamiento inicial está disponible una sola vez mediante `GET /auth/initial-setup` y `POST /auth/initial-setup`. Requiere `INITIAL_ADMIN_SETUP_KEY` (secreto de al menos 32 caracteres) y crea exactamente tres identidades con acceso global de administrador; no crea una empresa, sucursal ni membresía comercial. Solo se habilita mientras no haya usuarios en la base y una vez completado queda cerrado. El secreto debe retirarse del entorno tras el alta. Los administradores globales usan `/platform/auth/token` y registran negocios mediante `/platform/companies`; cada propietario comercial usa `/auth/token` y administra sus usuarios y roles dentro de su propio negocio.
 
 ## Selección tenant en login
 

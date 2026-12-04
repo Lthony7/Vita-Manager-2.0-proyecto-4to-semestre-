@@ -66,18 +66,7 @@ class InitialOwner(InputModel):
 
 class InitialSetupRequest(InputModel):
     setup_key: str = Field(min_length=32, max_length=256)
-    company_name: str = Field(min_length=2, max_length=180)
-    branch_name: str = Field(min_length=2, max_length=160)
-    branch_code: str = Field(min_length=1, max_length=40)
     owners: tuple[InitialOwner, InitialOwner, InitialOwner]
-
-    @field_validator("company_name", "branch_name", "branch_code")
-    @classmethod
-    def trim_fields(cls, value: str) -> str:
-        normalized = value.strip()
-        if not normalized:
-            raise ValueError("Este campo es obligatorio")
-        return normalized
 
 
 class InitialSetupStatus(BaseModel):

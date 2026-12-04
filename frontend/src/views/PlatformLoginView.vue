@@ -8,18 +8,17 @@
           alt="TraceFlow"
         />
         <div class="login-brand-copy">
-          <p class="eyebrow">ADMINISTRACIÓN DE PLATAFORMA</p>
-          <h1>Gestiona TraceFlow.</h1>
+          <p class="eyebrow">REGISTRO DE NEGOCIOS</p>
+          <h1>Administra los comercios de TraceFlow.</h1>
           <p>
-            Acceso reservado a las cuentas habilitadas para administrar o
-            auditar la plataforma.
+            Crea empresas y asigna a cada una su propietario y sucursal inicial.
           </p>
         </div>
       </div>
     </section>
     <section class="login-form-panel">
       <form class="login-card" @submit.prevent="submit">
-        <h2>Acceso global</h2>
+        <h2>Acceso al registro de negocios</h2>
         <p class="login-description">
           Los permisos de propietario de un comercio no habilitan este panel.
         </p>
@@ -49,7 +48,7 @@
           {{ error }}
         </p>
         <button class="login-submit" :disabled="auth.loading">
-          {{ auth.loading ? "Verificando…" : "Entrar a la plataforma" }}
+          {{ auth.loading ? "Verificando…" : "Gestionar negocios" }}
         </button>
         <RouterLink class="setup-link" :to="{ name: 'login' }"
           >Acceso a mi comercio</RouterLink
@@ -72,7 +71,7 @@ async function submit() {
   error.value = "";
   try {
     await auth.signIn(email.value, password.value);
-    await router.replace({ name: "platform-overview" });
+    await router.replace({ name: "platform-companies" });
   } catch (e) {
     error.value = e instanceof Error ? e.message : "No se pudo iniciar sesión.";
   } finally {

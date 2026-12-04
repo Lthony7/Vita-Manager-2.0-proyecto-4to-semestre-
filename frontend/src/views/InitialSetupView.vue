@@ -10,21 +10,21 @@
       </div>
       <div class="login-brand-copy">
         <p class="eyebrow">CONFIGURACIÓN INICIAL</p>
-        <h1>Prepara el espacio de trabajo de tu equipo.</h1>
+        <h1>Prepara la administración de TraceFlow.</h1>
         <p>
-          El alta crea un comercio y tres cuentas propietarias individuales.
+          El alta crea tres cuentas para registrar negocios en la plataforma.
         </p>
       </div>
-      <p class="login-brand-footer">TraceFlow · Acceso de propietarios</p>
+      <p class="login-brand-footer">TraceFlow · Administración de negocios</p>
     </section>
 
     <section class="login-form-panel setup-panel">
       <form class="login-card setup-card" @submit.prevent="submit">
         <p class="eyebrow login-eyebrow">ALTA PROTEGIDA · UN SOLO USO</p>
-        <h2>Crear propietarios</h2>
+        <h2>Crear administradores de plataforma</h2>
         <p class="login-description">
-          Completa los datos del comercio y registra los tres correos. Cada
-          propietario tendrá su propia contraseña.
+          Registra los tres correos del equipo. Los negocios y sus propietarios
+          se crean después en el módulo Negocios.
         </p>
 
         <template v-if="checking">
@@ -34,7 +34,7 @@
         </template>
         <template v-else-if="!available">
           <p class="form-message is-error" role="alert">
-            El alta inicial está cerrada. El propietario ya fue configurado o el
+            El alta inicial está cerrada. La plataforma ya fue configurada o el
             administrador del servicio aún debe habilitarla.
           </p>
           <RouterLink class="text-button setup-back" :to="{ name: 'login' }">
@@ -43,14 +43,14 @@
         </template>
         <template v-else-if="complete">
           <p class="form-message is-success" role="status">
-            El comercio y las tres cuentas se crearon correctamente. Ya pueden
-            iniciar sesión.
+            Las tres cuentas de plataforma se crearon correctamente. Ya pueden
+            registrar negocios.
           </p>
           <RouterLink
             class="login-submit setup-login-button"
-            :to="{ name: 'login', query: { setup: 'complete' } }"
+            :to="{ name: 'platform-login' }"
           >
-            Ir a iniciar sesión <span aria-hidden="true">→</span>
+            Ir a gestión de negocios <span aria-hidden="true">→</span>
           </RouterLink>
         </template>
         <template v-else>
@@ -68,51 +68,12 @@
             :disabled="loading"
           />
 
-          <div class="setup-fields-row">
-            <div class="setup-field">
-              <label class="field-label" for="company-name"
-                >Nombre del comercio</label
-              >
-              <input
-                id="company-name"
-                v-model.trim="companyName"
-                required
-                minlength="2"
-                maxlength="180"
-                :disabled="loading"
-              />
-            </div>
-            <div class="setup-field">
-              <label class="field-label" for="branch-name"
-                >Sucursal inicial</label
-              >
-              <input
-                id="branch-name"
-                v-model.trim="branchName"
-                required
-                minlength="2"
-                maxlength="160"
-                :disabled="loading"
-              />
-            </div>
-          </div>
-          <label class="field-label" for="branch-code"
-            >Código de sucursal</label
-          >
-          <input
-            id="branch-code"
-            v-model.trim="branchCode"
-            required
-            maxlength="40"
-            :disabled="loading"
-          />
-
           <section
             v-for="(owner, index) in owners"
             :key="index"
             class="owner-form-card"
           >
-            <h3>Propietario {{ index + 1 }}</h3>
+            <h3>Administrador {{ index + 1 }}</h3>
             <label class="field-label" :for="`owner-name-${index}`"
               >Nombre completo</label
             >
@@ -182,7 +143,7 @@
             {{
               loading
                 ? "Creando las tres cuentas…"
-                : "Crear comercio y propietarios"
+                : "Crear administradores de plataforma"
             }}
             <span aria-hidden="true">→</span>
           </button>
@@ -207,9 +168,6 @@ const available = ref(false);
 const loading = ref(false);
 const complete = ref(false);
 const setupKey = ref("");
-const companyName = ref("");
-const branchName = ref("Matriz");
-const branchCode = ref("MATRIZ");
 const errorMessage = ref("");
 const owners = reactive([
   { full_name: "", email: "", password: "", passwordConfirm: "" },
@@ -234,11 +192,12 @@ async function submit(): Promise<void> {
   );
   if (new Set(normalizedEmails).size !== 3) {
     errorMessage.value =
-      "Cada propietario debe tener un correo electrónico distinto.";
+      "Cada administrador debe tener un correo electrónico distinto.";
     return;
   }
   if (owners.some((owner) => owner.password !== owner.passwordConfirm)) {
-    errorMessage.value = "Las contraseñas de cada propietario deben coincidir.";
+    errorMessage.value =
+      "Las contraseñas de cada administrador deben coincidir.";
     return;
   }
 
@@ -246,9 +205,6 @@ async function submit(): Promise<void> {
   try {
     await createInitialOwners({
       setup_key: setupKey.value,
-      company_name: companyName.value,
-      branch_name: branchName.value,
-      branch_code: branchCode.value,
       owners: owners.map(({ full_name, email, password }) => ({
         full_name,
         email,

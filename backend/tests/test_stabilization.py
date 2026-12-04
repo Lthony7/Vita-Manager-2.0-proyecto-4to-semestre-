@@ -476,9 +476,6 @@ def test_non_ascii_initial_setup_key_returns_controlled_error(client, settings):
         "/api/v1/auth/initial-setup",
         json={
             "setup_key": "ñ" * 48,
-            "company_name": "Empresa",
-            "branch_name": "Principal",
-            "branch_code": "MAIN",
             "owners": [
                 {
                     "email": f"owner{index}@example.com",

@@ -28,7 +28,7 @@ El último esquema local es `20261130_0015`. Estos cambios no se han desplegado:
 - Verificación de API y base de datos: [/api/v1/system/health/ready](https://vita-manager-2-0.onrender.com/api/v1/system/health/ready)
 - Configuración, variables y publicación: [Guía de despliegue Render](docs/deployment/RENDER.md).
 
-El aprovisionamiento inicial permite crear un comercio y exactamente tres propietarios, una sola vez, usando una clave temporal definida en el entorno del backend. Consulta [los pasos de Render](docs/deployment/RENDER.md). La administración de usuarios y roles del comercio es independiente del acceso global. Este último se habilita explícitamente mediante la [CLI de plataforma](docs/development/FASE_4_SAAS.md); ser propietario de un comercio no otorga permisos globales.
+TraceFlow es la plataforma, no una empresa comercial. El alta inicial de una instalación vacía crea tres administradores globales, sin generar un comercio. Estos ingresan a `/plataforma/iniciar-sesion` y registran cada negocio con su propietario y sucursal en el módulo Negocios. El propietario entra por `/iniciar-sesion` y administra los usuarios y roles de su propio comercio. En instalaciones existentes, el acceso global se concede de forma explícita y auditada mediante la [CLI de plataforma](docs/development/FASE_4_SAAS.md); ser propietario comercial no lo concede automáticamente. Consulta [los pasos de Render](docs/deployment/RENDER.md).
 
 ## Inicio rápido
 

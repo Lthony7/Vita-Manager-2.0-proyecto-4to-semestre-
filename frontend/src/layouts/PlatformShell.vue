@@ -1,10 +1,10 @@
 <template>
   <div class="app-frame">
-    <aside class="sidebar" aria-label="Administración global">
+    <aside class="sidebar" aria-label="Registro de negocios">
       <div class="brand-lockup">
         <RouterLink
           class="brand-home"
-          to="/plataforma"
+          to="/plataforma/empresas"
           aria-label="TraceFlow, plataforma"
           ><img
             class="brand-logo"
@@ -12,43 +12,13 @@
             alt="TraceFlow"
         /></RouterLink>
       </div>
-      <p class="nav-caption">PLATAFORMA GLOBAL</p>
+      <p class="nav-caption">GESTIÓN DE NEGOCIOS</p>
       <nav class="main-nav">
-        <RouterLink
-          class="nav-link"
-          to="/plataforma"
-          exact-active-class="is-active"
-          >Resumen global</RouterLink
-        >
         <RouterLink
           class="nav-link"
           to="/plataforma/empresas"
           active-class="is-active"
-          >Empresas</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
-          to="/plataforma/planes"
-          active-class="is-active"
-          >Planes</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
-          to="/plataforma/suscripciones"
-          active-class="is-active"
-          >Suscripciones</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
-          to="/plataforma/accesos"
-          active-class="is-active"
-          >Accesos globales</RouterLink
-        >
-        <RouterLink
-          class="nav-link"
-          to="/plataforma/auditoria"
-          active-class="is-active"
-          >Auditoría</RouterLink
+          >Negocios</RouterLink
         >
       </nav>
       <div class="sidebar-bottom">
@@ -57,7 +27,7 @@
     </aside>
     <div class="main-column">
       <header class="topbar">
-        <div class="breadcrumb">TraceFlow / Administración global</div>
+        <div class="breadcrumb">TraceFlow / Negocios</div>
         <div class="topbar-meta">
           <span
             >{{ auth.profile?.full_name }} ·
@@ -72,7 +42,7 @@
             :disabled="leaving"
             @click="leave"
           >
-            {{ leaving ? "Cerrando…" : "Cerrar sesión global" }}
+            {{ leaving ? "Cerrando…" : "Cerrar sesión" }}
           </button>
         </div>
       </header>

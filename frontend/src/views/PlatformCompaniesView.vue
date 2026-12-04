@@ -2,11 +2,16 @@
   <section class="clients-page">
     <header class="clients-heading">
       <div>
-        <p class="eyebrow">ADMINISTRACIÓN GLOBAL</p>
-        <h1>Empresas y accesos</h1>
+        <p class="eyebrow">TRACEFLOW · NEGOCIOS</p>
+        <h1>Negocios registrados</h1>
+        <p class="clients-intro">
+          Crea cada negocio con su propietario y sucursal. Después, el
+          propietario entra a su comercio para asignar roles y usuarios de
+          ventas o bodega.
+        </p>
       </div>
       <button v-if="manage" class="clients-primary" @click="openCompany()">
-        Crear empresa
+        Crear negocio
       </button>
     </header>
     <p v-if="message" class="form-message is-success" role="status">
@@ -21,7 +26,7 @@
       "
     >
       <label class="client-field"
-        >Buscar empresa<input
+        >Buscar negocio<input
           v-model="search"
           maxlength="180"
           type="search" /></label
@@ -38,10 +43,9 @@
       <table class="clients-table">
         <thead>
           <tr>
-            <th>Empresa</th>
+            <th>Negocio</th>
             <th>Estado</th>
             <th>Sucursales</th>
-            <th>Suscripción</th>
             <th>Acción</th>
           </tr>
         </thead>
@@ -52,27 +56,14 @@
             </td>
             <td>{{ c.status === "active" ? "Activa" : "Suspendida" }}</td>
             <td>{{ c.branches }}</td>
-            <td>
-              <span v-if="c.subscription_status === 'unsubscribed'"
-                >Sin suscripción</span
-              ><span v-else
-                >{{ c.plan_name
-                }}<small
-                  >{{ statusLabel(c.subscription_status) }} · vence
-                  {{ c.ends_on }}</small
-                ></span
-              >
-            </td>
             <td class="client-actions">
-              <button @click="selectCompany(c.id)">
-                Administrar / consultar
-              </button>
+              <button @click="selectCompany(c.id)">Ver y administrar</button>
             </td>
           </tr>
         </tbody>
       </table>
       <p v-if="!companies.length" class="clients-state">
-        No hay empresas para esta consulta.
+        No hay negocios para esta consulta.
       </p>
     </div>
     <nav class="client-pagination" aria-label="Paginación de empresas">
@@ -112,9 +103,6 @@
         RUC: {{ selected.tax_id || "Sin registrar" }}. La suspensión bloquea el
         acceso comercial y conserva los documentos.
       </p>
-      <RouterLink :to="`/plataforma/suscripciones?company=${selected.id}`"
-        >Ver suscripción de esta empresa</RouterLink
-      >
       <header class="clients-heading">
         <h3>Sucursales</h3>
         <button v-if="manage" class="clients-primary" @click="openBranch()">
@@ -201,7 +189,6 @@
 </template>
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
-import { RouterLink } from "vue-router";
 import ActionForm, { type FormField } from "../components/ActionForm.vue";
 import {
   platformRequest,
@@ -245,21 +232,12 @@ interface Form {
 }
 const auth = usePlatformStore(),
   manage = computed(() => auth.profile?.role === "administrator");
-const statusLabels: Record<string, string> = {
-  unsubscribed: "Sin suscripción",
-  active: "Activa",
-  trial: "En prueba",
-  past_due: "Pago pendiente",
-  canceled: "Cancelada",
-  expired: "Vencida",
-};
-const statusLabel = (value: string) => statusLabels[value] ?? value;
 const companies = ref<PlatformCompany[]>([]),
   selected = ref<CompanyDetail | null>(null),
   page = ref(1),
   total = ref(0),
   search = ref(""),
-  state = ref("all"),
+  state = ref("active"),
   loading = ref(false),
   saving = ref(false),
   error = ref(""),
@@ -385,7 +363,7 @@ function openCompany(c?: CompanyDetail) {
       },
     );
   show(
-    c ? "Editar empresa" : "Crear empresa y propietario",
+    c ? "Editar negocio" : "Crear negocio y propietario",
     fields,
     c
       ? {

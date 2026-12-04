@@ -26,6 +26,8 @@ Monolito modular: Vue web consume FastAPI; FastAPI es el único cliente de Postg
 
 El panel `/plataforma` usa otro store Pinia en memoria y audiencia JWT derivada `JWT_AUDIENCE:platform`; los tokens globales y comerciales no son intercambiables. El servidor vuelve a consultar el acceso global en cada petición. La identidad `users` se comparte, pero `platform_access` no concede membresías ni acceso a documentos comerciales.
 
+TraceFlow representa el operador de la plataforma, no un registro en `companies`. En una instalación vacía, el alta protegida crea tres administradores globales sin un tenant. El módulo Negocios crea cada empresa, su sucursal inicial, una membresía propietaria y roles propios de la empresa (propietario, administrador, vendedor y bodega). La cuenta propietaria administra después usuarios y roles desde el ERP de su empresa. Los permisos comerciales siempre se resuelven en la membresía autenticada, y el JWT global no sirve para operar como comercio.
+
 ```mermaid
 flowchart LR
     Operator[Operador autorizado] --> CLI[CLI interactiva]

@@ -1,10 +1,17 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from test_platform_access import provision, sign_in
 from test_sales_cash_api import _headers
 
-from app.db.models import Membership, User
+from app.db.models import Membership, Permission, PlatformAccess, Role, RolePermission, User
+from app.modules.platform.context import PlatformContext
+from app.modules.platform.tenants import (
+    DEFAULT_BUSINESS_ROLES,
+    CompanyCreate,
+    create_business_roles,
+    create_company,
+)
 
 
 def company_payload(**changes):
@@ -20,6 +27,48 @@ def company_payload(**changes):
     }
 
 
+def test_business_role_templates_are_scoped_and_repeatable(db_factory, identity_data):
+    with db_factory() as db:
+        company_id = identity_data["company_a"]
+        owner = create_business_roles(db, company_id)
+        db.flush()
+        roles = list(db.scalars(select(Role).where(Role.company_id == company_id)))
+        assert {"owner", *DEFAULT_BUSINESS_ROLES}.issubset({role.code for role in roles})
+        assert owner.company_id == company_id
+        before = db.scalar(select(func.count()).select_from(RolePermission))
+        assert create_business_roles(db, company_id).id == owner.id
+        db.flush()
+        assert db.scalar(select(func.count()).select_from(RolePermission)) == before
+        permissions = {item.id: item.code for item in db.scalars(select(Permission))}
+        seller = next(role for role in roles if role.code == "seller")
+        seller_codes = {
+            permissions[link.permission_id]
+            for link in db.scalars(
+                select(RolePermission).where(RolePermission.role_id == seller.id)
+            )
+        }
+        assert seller_codes == DEFAULT_BUSINESS_ROLES["seller"][2]
+
+
+def test_platform_creates_a_separate_business_with_owner_and_branch(db_factory, identity_data):
+    with db_factory() as db:
+        db.add(PlatformAccess(user_id=identity_data["user_id"], role="administrator"))
+        db.commit()
+        result = create_company(
+            CompanyCreate.model_validate(company_payload()),
+            PlatformContext(user_id=identity_data["user_id"], role="administrator", version=1),
+            db,
+        )
+        company_id = result["id"]
+        assert company_id not in {identity_data["company_a"], identity_data["company_b"]}
+        member = db.scalar(select(Membership).where(Membership.company_id == company_id))
+        assert member is not None
+        assert member.user.email == "new-owner@example.com"
+        assert {
+            role.code for role in db.scalars(select(Role).where(Role.company_id == company_id))
+        } == {"owner", *DEFAULT_BUSINESS_ROLES}
+
+
 def test_company_lifecycle_and_explicit_owner(client, db_factory, identity_data, settings):
     provision(db_factory)
     headers = sign_in(client)
@@ -33,6 +82,23 @@ def test_company_lifecycle_and_explicit_owner(client, db_factory, identity_data,
         owner = db.scalar(select(User).where(User.email == "new-owner@example.com"))
         assert owner.password_hash != "isolated-owner-password"
         member = db.scalar(select(Membership).where(Membership.company_id == UUID(company_id)))
+        roles = list(db.scalars(select(Role).where(Role.company_id == UUID(company_id))))
+        assert {role.code for role in roles} == {"owner", *DEFAULT_BUSINESS_ROLES}
+        permissions = {item.id: item.code for item in db.scalars(select(Permission))}
+        for role in roles:
+            assigned = {
+                permissions[link.permission_id]
+                for link in db.scalars(
+                    select(RolePermission).where(RolePermission.role_id == role.id)
+                )
+            }
+            if role.code == "owner":
+                assert "users:manage" in assigned and "roles:manage" in assigned
+            else:
+                assert assigned == DEFAULT_BUSINESS_ROLES[role.code][2]
+        assert create_business_roles(db, UUID(company_id)).id == next(
+            role.id for role in roles if role.code == "owner"
+        )
         commercial = _headers(owner.id, member.id, settings)
     assert client.get("/api/v1/auth/me", headers=commercial).status_code == 200
     suspended = client.put(

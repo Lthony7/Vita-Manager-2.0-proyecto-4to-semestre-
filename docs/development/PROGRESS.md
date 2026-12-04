@@ -1,5 +1,11 @@
 # Progreso de desarrollo
 
+## Identidad de plataforma y negocios — 2026-12-04
+
+El flujo inicial de una instalación vacía quedó separado: crea tres administradores globales y ninguna empresa. El registro de Negocios permite que un administrador global cree cada PYME con propietario y sucursal; cada negocio nuevo recibe roles comerciales iniciales. El acceso de plataforma conserva JWT y permisos independientes del ERP comercial. En bases existentes, el acceso global de fundadores requiere otorgamiento explícito y auditado; el tenant heredado llamado TraceFlow no se borra automáticamente porque contiene datos. La verificación y el estado de publicación se registran al cerrar esta entrega.
+
+Verificación local: 3 pruebas directas aprobadas (alta inicial, plantillas de roles y creación de negocio), Ruff, formato y mypy de archivos Python afectados, TypeScript, compilación Vite con cargador nativo y Prettier aprobados. La suite HTTP iniciada no concluyó porque `TestClient` se detuvo en este Windows. Supabase confirmó dos empresas, tres propietarios comunes, ausencia de acceso global y ausencia de ventas/compras/movimientos en el registro heredado; el procedimiento completo pasó con rollback. La aplicación persistente en Supabase fue rechazada por la revisión automática de permisos; no hay cambios de datos ni publicación de esta entrega.
+
 ## Minimarket de demostración en Supabase — 2026-12-04
 
 La base remota ya estaba en la revisión Alembic `20261204_0017`. Se aplicó el insert de [database/demo](../../database/demo/README.md) tras una prueba transaccional con rollback. Se verificaron una empresa nueva con sucursal, los tres propietarios de la empresa original, 10 categorías, 5 proveedores, 20 clientes, 80 productos y 72 entradas iniciales de kardex. Stock: 56 disponibles, 16 bajos y 8 agotados. La API de Render siguió respondiendo `ready` con base conectada y esquema actual. Los registros de ventas y compras no se inventaron; sus reportes permanecen en cero hasta operaciones reales. Las secciones siguientes conservan los resultados históricos de otras entregas.
