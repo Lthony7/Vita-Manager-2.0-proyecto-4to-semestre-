@@ -1,5 +1,9 @@
 # Progreso de desarrollo
 
+## Minimarket de demostración en Supabase — 2026-12-04
+
+La base remota ya estaba en la revisión Alembic `20261204_0017`. Se aplicó el insert de [database/demo](../../database/demo/README.md) tras una prueba transaccional con rollback. Se verificaron una empresa nueva con sucursal, los tres propietarios de la empresa original, 10 categorías, 5 proveedores, 20 clientes, 80 productos y 72 entradas iniciales de kardex. Stock: 56 disponibles, 16 bajos y 8 agotados. La API de Render siguió respondiendo `ready` con base conectada y esquema actual. Los registros de ventas y compras no se inventaron; sus reportes permanecen en cero hasta operaciones reales. Las secciones siguientes conservan los resultados históricos de otras entregas.
+
 ## Navegación comercial — 2026-12-04
 
 La administración global se oculta de la web mientras se prioriza el ERP del comercio. El acceso a `/plataforma` redirige al login comercial; se conservan el código y las protecciones API para retomarlos al final.

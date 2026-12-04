@@ -1,5 +1,12 @@
 # Changelog
 
+## Minimarket de demostración — 2026-12-04
+
+- Se preparó un SQL optativo y transaccional para una empresa ficticia, una sucursal, 5 proveedores, 20 clientes y 80 productos con costos, precios y existencias iniciales trazadas en kardex. Requiere vincular un usuario activo existente; no crea contraseñas ni datos financieros históricos.
+- Los precios son orientativos y las identidades de clientes y proveedores no representan personas o empresas reales.
+- Validación en PostgreSQL 18 local temporal: migraciones hasta `0017`, primera y segunda ejecución del seed, 80 productos y 72 entradas de kardex; la segunda carga no duplicó registros. Entorno temporal eliminado.
+- Supabase confirmó que Alembic estaba en `20261204_0017`. La versión del seed con acceso para los tres propietarios se probó con rollback y luego se aplicó el 2026-12-04; se verificaron sus 80 productos y 72 entradas de kardex sin modificar la empresa anterior.
+
 ## Navegación del comercio — 2026-12-04
 
 - Se ocultó el enlace a la administración global en el acceso y las rutas `/plataforma` redirigen al inicio del comercio. Su implementación se conserva para una fase posterior; la API administrativa mantiene sus controles de autenticación y permisos.

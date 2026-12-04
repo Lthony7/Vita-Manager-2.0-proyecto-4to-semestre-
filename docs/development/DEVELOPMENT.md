@@ -1,5 +1,13 @@
 # Desarrollo local
 
+## Datos optativos del minimarket (2026-12-04)
+
+El archivo [database/demo/minimarket_la_esquina.sql](../../database/demo/minimarket_la_esquina.sql) prepara una empresa ficticia y una sucursal con 10 categorías, 5 proveedores, 20 clientes, 80 productos y entradas iniciales de kardex para los artículos con existencias. Vincula a los tres propietarios activos de la única empresa existente que cumpla esa condición; no genera usuarios ni contraseñas. Se ejecuta en una transacción y omite una segunda carga de la misma empresa. Ver [instrucciones y límites](../../database/demo/README.md). No es una migración de esquema.
+
+Supabase ya estaba en la revisión Alembic `20261204_0017`. El 2026-12-04 se probó la nueva carga con rollback y luego se confirmó una vez. La verificación de solo lectura encontró 3 propietarios vinculados a la nueva sucursal, 5 proveedores, 20 clientes, 80 productos y 72 movimientos de entrada; el panel dispone de 56 productos con stock mayor a 10, 16 con stock de 1 a 10 y 8 agotados. La API publicada siguió informando `ready`, base conectada y esquema actual. No se crearon ventas, compras ni saldos financieros.
+
+Validación real: PostgreSQL 18 local temporal, migraciones hasta `0017`, carga y repetición aprobadas; conteos verificados de 56 productos disponibles, 16 con stock bajo y 8 agotados. El intento inicial de prueba falló por sustituir el marcador de correo también en la condición de guarda; se corrigió únicamente la copia temporal y la carga posterior concluyó. El servidor de prueba y los archivos temporales se eliminaron.
+
 ## Enfoque en la plataforma comercial (2026-12-04)
 
 El acceso web a la administración global queda oculto durante el trabajo en el ERP del comercio: se retiró su enlace del login y el guard de Vue Router redirige cualquier ruta `/plataforma` a `/iniciar-sesion` (o al Home si la sesión comercial está activa). El código de sus pantallas y endpoints permanece para la etapa final. Este control es de navegación; la autorización de la API global sigue dependiendo de su propia sesión y permisos. No se alteran las funciones de usuarios y roles del comercio.

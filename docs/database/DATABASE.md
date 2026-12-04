@@ -2,11 +2,11 @@
 
 ## Alcance de las revisiones Alembic
 
-Las revisiones `20261128_0001` a `20261204_0017` crean identidad, clientes, catálogo, inventario, ventas, caja, compras, auditoría, devoluciones, acceso global, suscripciones y tipos de identificación de clientes. Ninguna altera ni importa el esquema `vita_manager_bd` del proyecto heredado. La revisión `0017` solo se aplicó a una base SQLite desechable de prueba.
+Las revisiones `20261128_0001` a `20261204_0017` crean identidad, clientes, catálogo, inventario, ventas, caja, compras, auditoría, devoluciones, acceso global, suscripciones y tipos de identificación de clientes. Ninguna altera ni importa el esquema `vita_manager_bd` del proyecto heredado. El 2026-12-04 se verificó que Supabase ya estaba en `20261204_0017`; el minimarket de demostración se cargó como datos optativos, no como revisión Alembic.
 
 La revisión `0015` añade `platform_access` (PK/FK usuario, rol global, estado, versión de sesión y bloqueo temporal) y `platform_audit_events` (actor, fuente, motivo y cambio). Son tablas de control de la plataforma, independientes del tenant y de sus documentos financieros. No generan cuentas automáticamente. La revisión `0016` añade los planes y suscripciones. La reversión automática de `0015` se rechaza para conservar el historial.
 
-La revisión `0017` añade `clients.document_type` nullable con valores Cédula, RUC, Pasaporte u Otro documento. Los clientes anteriores conservan su número y tipo nulo: no se adivina el tipo según longitud ni contenido. La restricción existente sigue impidiendo números duplicados dentro de la misma empresa. Esta migración debe aplicarse junto con la API y el frontend actualizados, después de ensayarla en una copia de PostgreSQL.
+La revisión `0017` añade `clients.document_type` nullable con valores Cédula, RUC, Pasaporte u Otro documento. Los clientes anteriores conservan su número y tipo nulo: no se adivina el tipo según longitud ni contenido. La restricción existente sigue impidiendo números duplicados dentro de la misma empresa. La revisión ya figura aplicada en Supabase junto con la API y el frontend actualizados.
 
 | Tabla | Propósito | Clave de aislamiento |
 |---|---|---|
@@ -59,10 +59,10 @@ Revisar cada migración generada manualmente. No ejecutar contra base heredada. 
 ## Sincronización con Supabase
 
 - Proyecto Supabase enlazado: `qtmgztvzczenzzwfdyge` (`TraceFlow`, producción).
-- El 28-11-2026 se aplicó la revisión `20261128_0001` al esquema `public`. Las revisiones `20261130_0002` a `20261130_0005` están versionadas localmente; deben aplicarse en orden en despliegues existentes para habilitar operaciones comerciales.
-- Alembic sigue siendo la fuente de verdad. La revisión quedó registrada en `public.alembic_version`; las siguientes migraciones deben agregarse en `backend/app/db/migrations/versions/` y aplicarse en orden.
-- La CLI de Supabase no reemplaza la variable `DATABASE_URL` de FastAPI. La contraseña de PostgreSQL no se almacena en este repositorio ni se copió a `backend/.env`.
-- El archivo raíz `.env` es local e ignorado por Git. Para que FastAPI opere contra Supabase, completar `DATABASE_URL` con la cadena PostgreSQL del proyecto. La conexión de FastAPI desde el entorno local aún no se ha probado.
+- La primera revisión se aplicó el 28-11-2026; el 2026-12-04 se verificó `20261204_0017` en `public.alembic_version`. Las revisiones intermedias ya forman parte de ese historial remoto.
+- Alembic sigue siendo la fuente de verdad del esquema. Las siguientes migraciones deben agregarse en `backend/app/db/migrations/versions/` y aplicarse en orden. El insert opcional del minimarket se documenta en [database/demo/README.md](../../database/demo/README.md) y no cambia el esquema.
+- La CLI de Supabase no reemplaza la variable `DATABASE_URL` de FastAPI. La contraseña de PostgreSQL no se almacena en archivos versionados.
+- El archivo raíz `.env` es local e ignorado por Git. El 2026-12-04 se verificó mediante una conexión de solo lectura desde este entorno que apuntaba al proyecto Supabase esperado, sin registrar la contraseña; después se probó y confirmó la carga del minimarket demo.
 - No hay Edge Functions que necesiten secretos propios; no se configuraron secretos de funciones.
 
 ## Pendientes antes de producción

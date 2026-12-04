@@ -29,13 +29,11 @@ La aplicación web utiliza la API mediante `/api/v1`. El endpoint `/api/v1/syste
 
 ## Cambios y verificación
 
-La entrega web actual oculta la administración global: el login comercial ya no enlaza a ella y las rutas `/plataforma` redirigen al acceso comercial. La API global conserva sus permisos y el código podrá retomarse en una fase posterior. La revisión Alembic nueva `20261204_0017` añade el tipo de identificación de clientes; verificar que el servicio API aplique `alembic upgrade head` y que readiness responda antes de probar los formularios actualizados. No se deben interpretar los pasos históricos de la revisión `0016` como confirmación del estado remoto actual.
+La entrega web actual oculta la administración global: el login comercial ya no enlaza a ella y las rutas `/plataforma` redirigen al acceso comercial. La API global conserva sus permisos y el código podrá retomarse en una fase posterior. La revisión Alembic `20261204_0017` añade el tipo de identificación de clientes; el 2026-12-04 se verificó directamente en Supabase que era la revisión vigente. Tras la carga del minimarket demo, readiness respondió `ready`, `database=connected` y `schema=current`. Los pasos históricos de la revisión `0016` se conservan como referencia, no como estado remoto vigente.
 
 Los servicios están conectados a la rama `main`. Al publicar un cambio de código en esa rama, Render puede construir y desplegar los servicios según la configuración del servicio. Tras cualquier cambio de variables de entorno, confirmar que el nuevo despliegue haya finalizado correctamente.
 
-El último intento antes de la corrección de conexión falló antes de iniciar FastAPI al ejecutar Alembic. La revisión actual preserva la contraseña al configurar Alembic; verificar en el nuevo despliegue que las migraciones terminen antes de declarar sincronizada la API.
-
-Los módulos comerciales y de administración SaaS requieren aplicar las revisiones Alembic `20261130_0002` a `20261130_0016` usando el mismo `DATABASE_URL` de la API, desde un entorno que tenga instaladas las dependencias del backend. Hacerlo antes de abrir las rutas nuevas; el proceso es aditivo y conserva las tablas existentes:
+El servicio API ejecuta `alembic upgrade head` antes de iniciar FastAPI. La revisión vigente en Supabase es `20261204_0017`; al publicar revisiones futuras, confirmar nuevamente el head y el health check. Desde un entorno con las dependencias del backend se puede comprobar con:
 
 ```powershell
 cd backend
@@ -43,7 +41,7 @@ alembic upgrade head
 alembic current
 ```
 
-No abrir los módulos nuevos ni el panel de planes/suscripciones en producción hasta confirmar que `alembic current` informa `20261130_0016`. Antes de aplicar, crear un respaldo revisado y comprobar que las empresas existentes quedarán sin suscripción y con acceso completo heredado hasta que se les asigne un plan.
+Antes de nuevas migraciones de esquema, revisar la revisión y preparar un respaldo. El SQL optativo del minimarket demo no forma parte de Alembic; su aplicación y verificación se documentan en [database/demo/README.md](../../database/demo/README.md).
 
 Comprobar:
 
@@ -52,7 +50,7 @@ Comprobar:
 3. Abrir <https://vita-manager-2-0.onrender.com/api/v1/system/health/live> para revisar liveness.
 4. Abrir <https://vita-manager-2-0.onrender.com/api/v1/system/health/ready> para revisar readiness y conectividad PostgreSQL.
 
-El acceso visual y readiness se verificaron previamente. Esta entrega local añade operaciones comerciales, administración global, planes y suscripciones; hace falta aplicar la migración hasta `20261130_0016` y publicar el código en Render antes de que estén disponibles en producción. La administración de usuarios/roles y empresas/sucursales, los reportes ampliados, las anulaciones y las suscripciones ya están implementados localmente; faltan invitaciones por correo, pasarela de cobros, tareas de vencimiento y verificación PostgreSQL/CI.
+La web y la API están publicadas. La administración global permanece oculta en la interfaz; las funciones comerciales usan la revisión actual. Siguen pendientes invitaciones por correo, pasarela de cobros y tareas programadas de vencimiento.
 
 ### Crear el primer comercio y sus tres propietarios
 
