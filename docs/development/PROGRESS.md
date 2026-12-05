@@ -1,5 +1,9 @@
 # Progreso de desarrollo
 
+## Separación aplicada en Supabase — 2026-12-04
+
+Con autorización expresa, se ejecutó el procedimiento protegido de separación tras un ensayo transaccional con rollback. Supabase confirmó el negocio heredado TraceFlow suspendido, el minimarket activo, tres administradores globales activos y cuatro roles comerciales en el minimarket. No se borraron documentos ni datos históricos. La plantilla del rol Administrador dejó de requerir `company:read`, que no existe en el catálogo migrado. Tres pruebas dirigidas, Ruff, formato y mypy pasaron; Render publicó `cd5d272` y la API respondió `ready` con base conectada y esquema actual. Falta comprobar el acceso de las cuentas fundadoras en navegador con sus credenciales individuales.
+
 ## Roles por negocio y latencia de Supabase — 2026-12-04
 
 Se corrigió el rol Administrador para que gestione empleados y roles y conserve acceso total comercial; los roles Vendedor y Bodega separan lectura y cambios de inventario. El editor agrupa permisos por módulo, permite adaptar plantillas comerciales y crear roles propios, y evita dependencias incompletas. Usuarios permite reasignar roles y sucursales existentes. La revisión local `20261204_0018` añade lectura independiente de clientes e inventario. El motor reutiliza un pool pequeño de conexiones al pooler de Supabase para reducir el costo de conexión en solicitudes sucesivas. Siete pruebas aisladas, Ruff, mypy y compilación Vue aprobadas; la suite completa se bloqueó en `TestClient` en Windows. La publicación se registrará al cerrar esta entrega.

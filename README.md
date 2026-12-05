@@ -19,7 +19,7 @@ La fase 3 consolida clientes/proveedores, catálogo, inventario por sucursal, ve
 
 La fase 4 comienza con administración global independiente: acceso de administrador/auditor, directorio de empresas, gestión de accesos globales e historial. Consulta la [primera entrega y los grupos pendientes](docs/development/FASE_4_SAAS.md). Planes, suscripciones y límites todavía no están implementados.
 
-El último esquema local es `20261130_0015`. Estos cambios no se han desplegado: las URLs públicas pueden ejecutar otra versión. Flutter e inteligencia artificial permanecen fuera del alcance actual.
+La revisión desplegada en Supabase es `20261204_0018`. El negocio heredado llamado TraceFlow está suspendido y las tres cuentas fundadoras tienen acceso global auditado; el minimarket permanece activo. Flutter e inteligencia artificial permanecen fuera del alcance actual.
 
 ## Despliegue público
 

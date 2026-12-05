@@ -1,5 +1,11 @@
 # Changelog
 
+## Separación de la plataforma aplicada — 2026-12-04
+
+- Con autorización expresa, se suspendió el comercio heredado llamado TraceFlow; sus datos permanecen guardados y deja de figurar entre los comercios activos.
+- Se otorgó acceso global auditado a las tres cuentas fundadoras y se prepararon los roles Propietario, Administrador, Vendedor y Bodega en el minimarket.
+- Se eliminó de la plantilla Administrador el permiso `company:read`, inexistente en las migraciones. Una prueba compara todos los permisos de las plantillas con el catálogo migrado.
+
 ## Permisos comerciales y conexión — 2026-12-04
 
 - El administrador de cada negocio puede gestionar usuarios y roles con acceso comercial completo; su rol protegido es asignable por el propietario o administrador.
