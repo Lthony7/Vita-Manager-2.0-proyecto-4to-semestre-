@@ -8,8 +8,9 @@ from sqlalchemy import func, select
 from test_platform_access import provision, sign_in
 from test_sales_cash_api import _headers
 
-from app.core.security import create_access_token, hash_password
+from app.core.security import create_access_token, decode_access_token, hash_password
 from app.db.models import (
+    Company,
     Membership,
     MembershipBranch,
     MembershipRole,
@@ -29,7 +30,14 @@ from app.modules.identity.context import (
     require_permission,
 )
 from app.modules.identity.management import create_membership, create_role, list_roles, update_role
-from app.modules.identity.schemas import MembershipCreate, RoleCreate, RoleUpdate
+from app.modules.identity.schemas import (
+    MembershipCreate,
+    RoleCreate,
+    RoleUpdate,
+    TokenRequest,
+    TokenResponse,
+)
+from app.modules.identity.service import issue_user_token
 from app.modules.platform.context import PlatformContext
 from app.modules.platform.tenants import (
     DEFAULT_BUSINESS_ROLES,
@@ -50,6 +58,28 @@ def company_payload(**changes):
         "reason": "Alta de empresa de prueba",
         **changes,
     }
+
+
+def test_suspended_business_is_excluded_from_commercial_login(db_factory, identity_data, settings):
+    with db_factory() as db:
+        company = db.get(Company, identity_data["company_a"])
+        assert company is not None
+        company.status = "suspended"
+        db.commit()
+        credentials = {"email": "owner@example.com", "password": "correct-horse-21"}
+        result = issue_user_token(TokenRequest(**credentials), db, settings)
+        assert isinstance(result, TokenResponse)
+        assert decode_access_token(result.access_token, settings) == (
+            identity_data["user_id"],
+            identity_data["membership_b"],
+        )
+        with pytest.raises(HTTPException) as denied:
+            issue_user_token(
+                TokenRequest(**credentials, membership_id=identity_data["membership_a"]),
+                db,
+                settings,
+            )
+        assert denied.value.status_code == 403
 
 
 def test_business_role_templates_are_scoped_and_repeatable(db_factory, identity_data):
