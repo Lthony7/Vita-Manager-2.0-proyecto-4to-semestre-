@@ -29,11 +29,11 @@ La aplicación web utiliza la API mediante `/api/v1`. El endpoint `/api/v1/syste
 
 ## Cambios y verificación
 
-El registro global de Negocios está habilitado con autenticación independiente; las secciones de planes, suscripciones y auditoría permanecen fuera de la navegación por ahora. La API global conserva sus permisos. La revisión Alembic `20261204_0017` añade el tipo de identificación de clientes; el 2026-12-04 se verificó directamente en Supabase que era la revisión vigente. Tras la carga del minimarket demo, readiness respondió `ready`, `database=connected` y `schema=current`. Los pasos históricos de la revisión `0016` se conservan como referencia, no como estado remoto vigente.
+El registro global de Negocios está habilitado con autenticación independiente; las secciones de planes, suscripciones y auditoría permanecen fuera de la navegación por ahora. La API global conserva sus permisos. El 2026-12-04 Render desplegó el commit `19afdbf` en la API y la web. Los registros de la API confirman la migración `20261204_0017` → `20261204_0018`, que separa permisos de consulta y modificación de clientes e inventario. El endpoint de readiness respondió `ready`, `database=connected` y `schema=current`, y la ruta directa `/iniciar-sesion` cargó en la web. Los pasos históricos de la revisión `0016` se conservan como referencia, no como estado remoto vigente.
 
 Los servicios están conectados a la rama `main`. Al publicar un cambio de código en esa rama, Render puede construir y desplegar los servicios según la configuración del servicio. Tras cualquier cambio de variables de entorno, confirmar que el nuevo despliegue haya finalizado correctamente.
 
-El servicio API ejecuta `alembic upgrade head` antes de iniciar FastAPI. La revisión vigente en Supabase es `20261204_0017`; al publicar revisiones futuras, confirmar nuevamente el head y el health check. Desde un entorno con las dependencias del backend se puede comprobar con:
+El servicio API ejecuta `alembic upgrade head` antes de iniciar FastAPI. La revisión desplegada es `20261204_0018`; al publicar revisiones futuras, confirmar nuevamente el head y el health check. Desde un entorno con las dependencias del backend se puede comprobar con:
 
 ```powershell
 cd backend
