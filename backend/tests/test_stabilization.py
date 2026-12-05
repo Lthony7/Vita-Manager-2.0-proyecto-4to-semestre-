@@ -377,6 +377,8 @@ def test_sqlite_migration_chain_and_cash_index():
     from database_support import migrate
     from sqlalchemy import create_engine, inspect
 
+    from app.modules.platform.tenants import DEFAULT_BUSINESS_ROLES
+
     engine = create_engine("sqlite+pysqlite:///:memory:")
     try:
         with engine.begin() as connection:
@@ -395,6 +397,13 @@ def test_sqlite_migration_chain_and_cash_index():
                 ).scalar_one()
                 == 2
             )
+            migrated_permissions = set(
+                connection.execute(text("SELECT code FROM permissions")).scalars()
+            )
+            required_business_permissions = set().union(
+                *(template[2] for template in DEFAULT_BUSINESS_ROLES.values())
+            )
+            assert required_business_permissions <= migrated_permissions
             index = next(
                 item
                 for item in inspect(connection).get_indexes("cash_sessions")

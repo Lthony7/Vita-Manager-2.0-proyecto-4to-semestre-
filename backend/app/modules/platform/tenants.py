@@ -41,7 +41,6 @@ DEFAULT_BUSINESS_ROLES = {
         "Gestión completa del negocio, incluidos usuarios y roles.",
         frozenset(
             {
-                "company:read",
                 "clients:manage",
                 "catalog:manage",
                 "inventory:manage",
