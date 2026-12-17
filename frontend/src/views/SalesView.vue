@@ -386,7 +386,11 @@ import DocumentOperations from "../components/DocumentOperations.vue";
 import { computed, onMounted, reactive, ref } from "vue";
 import { ApiError } from "../services/apiClient";
 import { listClients, type ClientRecord } from "../services/clientsService";
-import { listProducts, type ProductRecord } from "../services/catalogService";
+import {
+  listProducts,
+  type ProductPage,
+  type ProductRecord,
+} from "../services/catalogService";
 import {
   createSale,
   createSalePayment,
@@ -476,10 +480,17 @@ async function loadSales(): Promise<void> {
   if (!auth.accessToken) return;
   loading.value = true;
   try {
+    const productResult = await listProducts(
+      auth.accessToken,
+      "",
+      1,
+      15,
+      "all",
+    );
     [sales.value, clients.value, products.value] = await Promise.all([
       listSales(auth.accessToken, listQuery()),
       listClients(auth.accessToken).then((result) => result.items),
-      listProducts(auth.accessToken),
+      Promise.resolve(productResult.items),
     ]);
     loadError.value = "";
   } catch (error) {

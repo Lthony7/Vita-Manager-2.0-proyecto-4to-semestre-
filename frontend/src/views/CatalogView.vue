@@ -681,6 +681,7 @@ import {
   saveSupplier,
   type CategoryRecord,
   type ProductInput,
+  type ProductPage,
   type ProductRecord,
   type SupplierInput,
   type SupplierRecord,
@@ -725,7 +726,6 @@ const supplierPage = ref(1),
   supplierSearch = ref(""),
   supplierState = ref("active");
 const productPage = ref(1);
-const productPageCount = ref(1);
 const activeTab = ref<TabId>("products");
 const products = ref<ProductPage | null>(null);
 const categories = ref<CategoryRecord[]>([]);
@@ -795,7 +795,7 @@ const paginatedProducts = computed(() => {
   const term = search.value.trim().toLocaleLowerCase();
   const stateFilter = productState.value;
   return items.filter(
-    (item) =>
+    (item: ProductRecord) =>
       (stateFilter === "all" ||
         item.is_active === (stateFilter === "active")) &&
       (!term ||
@@ -868,7 +868,9 @@ function revealTarget(): void {
     id === revealedTarget.value
   )
     return;
-  const product = products.value?.items.find((item) => item.id === id);
+  const product = products.value?.items.find(
+    (item: ProductRecord) => item.id === id,
+  );
   if (!product) return;
   revealedTarget.value = id;
   activeTab.value = "products";

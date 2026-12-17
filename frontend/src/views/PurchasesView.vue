@@ -340,6 +340,7 @@ import { onMounted, reactive, ref } from "vue";
 import {
   listProducts,
   listSupplierOptions as listSuppliers,
+  type ProductPage,
   type ProductRecord,
   type SupplierRecord,
 } from "../services/catalogService";
@@ -404,9 +405,16 @@ async function load(): Promise<void> {
   loading.value = true;
   loadError.value = "";
   try {
+    const productResult = await listProducts(
+      auth.accessToken,
+      "",
+      1,
+      15,
+      "all",
+    );
     [purchases.value, products.value, suppliers.value] = await Promise.all([
       listPurchases(auth.accessToken, listQuery()),
-      listProducts(auth.accessToken),
+      Promise.resolve(productResult.items),
       listSuppliers(auth.accessToken),
     ]);
   } catch (error) {
