@@ -41,6 +41,13 @@ export interface ProductRecord extends ProductInput {
   created_at: string;
 }
 
+export interface ProductPage {
+  items: ProductRecord[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export interface MovementRecord {
   unit_cost: string | null;
   source_type: string | null;
@@ -120,8 +127,17 @@ export const deactivateSupplier = (token: string, id: string) =>
     accessToken: token,
   });
 
-export const listProducts = (token: string, search = "", state = "active") =>
-  allPages<ProductRecord>(token, "/products", state, search);
+export const listProducts = (
+  token: string,
+  search = "",
+  page = 1,
+  page_size = 15,
+  state = "active",
+) =>
+  apiRequest<ProductPage>(
+    `/products?${new URLSearchParams({ search, page: String(page), page_size: String(page_size), state })}`,
+    { accessToken: token },
+  );
 
 export const saveProduct = (token: string, input: ProductInput, id?: string) =>
   apiRequest<ProductRecord>(id ? `/products/${id}` : "/products", {

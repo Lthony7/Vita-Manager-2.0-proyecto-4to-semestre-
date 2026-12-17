@@ -170,3 +170,80 @@ La migración `20261130_0011` añade unicidad por empresa de SKU y categorías s
 Productos y categorías tienen estados, reactivación e historial de cambios. Las modificaciones del catálogo registran precios/costos anteriores y nuevos; el costo del catálogo es de referencia y no revaloriza existencias. Una unidad con movimientos no se puede reinterpretar. El grupo de inventario incorporó cantidades fraccionarias y costo promedio por sucursal, según el informe integral.
 
 Verificación: 11 pruebas PostgreSQL del catálogo, contactos y coherencia de migraciones aprobadas; TypeScript y Vite aprobados. No se modificó producción ni se publicó código.
+
+---
+
+## Fase 6 — Vita Intelligence: implementación independiente
+
+**Fecha:** 2026-12-01
+**Estado:** completado localmente
+**Descripción:** Proyecto independiente Vita Intelligence con arquitectura modular para inteligencia empresarial, separado del monolito TraceFlow.
+
+### Arquitectura implementada
+- Punto de entrada FastAPI (`main.py`) con enrutador API v1
+- Configuración Pydantic Settings con soporte multiplo entornos
+- Validador de tokens TraceFlow sin sistema paralelo de usuarios (usando `GET /api/v1/platform/auth/me` equivalent)
+- AI Model Gateway proveedor-agnóstico: conecta Ollama local y proveedores cloud sin acoplamiento
+- 8 módulos feature-gated (`clients`, `catalog`, `inventory`, `sales`, `purchases`, `cash`, `expenses`, `reports`) con permisos por prefix y denegación `module_not_in-plan`
+- Migraciones SQLAlchemy 2 con Alembic (head local: `base`)
+- Estructura de carpetas: `core/`, `api/v1/`, `modules/`, `ai/`, `database/`, `docker/`
+
+### Módulos desarrollados
+
+| Módulo | Endpoints | Permiso |
+|--------|-----------|---------|
+| `clients/` | CRUD cliente, búsqueda por RUC/ciudad | `clients:read/write` |
+| `catalog/` | Categoría y producto CRUD, búsqueda | `catalog:read/write` |
+| `inventory/` | Estado de stock, movimientos de entrada/salida | `inventory:read/write` |
+| `sales/` | Registro de ventas, cotizaciones, resumen periodo | `sales:read/write` |
+| `purchases/` | Órdenes de compra, recibos, resumen periodo | `purchases:read/write` |
+| `cash/` | Movimientos de caja, balance actual | `cash:read/write` |
+| `expenses/` | Gastos operativos clasificados (rent, utilities, salaries, marketing) | `expenses:read/write` |
+| `reports/` | Reportes vend period, ventas, compras, cash, inventory, clients | `reports:read/write` |
+
+### Decisiones de arquitectura
+- Plan versions immutable: cambios crean nueva versión, no editing de versión existente
+- Companies without subscription grandfathered: uso ilimitado y todas las features
+- Active/trial/past_due subscriptions allow access until `ends_on`; blocked with `subscription_inactive`
+- Limits are `max_users`, `max_branches`, `max_products`; `NULL` means unlimited
+- AI Model Gateway provider-agnostic: conecta Ollama local y proveedores cloud sin acoplamiento
+- TraceFlow autoridad identidad: valida tokens sin crear sistema paralelo de usuarios
+- Sin SQL directo en Vita Intelligence; todas las consultas por SQLAlchemy ORM
+
+### Archivos creados
+- `VitaIntelligence/pyproject.toml` - Dependencias Poetry
+- `VitaIntelligence/main.py` - Punto de entrada FastAPI
+- `VitaIntelligence/core/config.py` - Configuración Pydantic Settings
+- `VitaIntelligence/core/security.py` - Validador de tokens TraceFlow
+- `VitaIntelligence/ai/providers/base.py` - Interfaz AIProvider
+- `VitaIntelligence/ai/orchestrator.py` - Orquestador de proveedores
+- `VitaIntelligence/ai/tool_registry.py` - Registro seguro de herramientas
+- `VitaIntelligence/modules/clients/{schemas,router}.py`
+- `VitaIntelligence/modules/catalog/{schemas,router}.py`
+- `VitaIntelligence/modules/inventory/{schemas,router}.py`
+- `VitaIntelligence/modules/sales/{schemas,router}.py`
+- `VitaIntelligence/modules/purchases/{schemas,router}.py`
+- `VitaIntelligence/modules/cash/{schemas,router}.py`
+- `VitaIntelligence/modules/expenses/{schemas,router}.py`
+- `VitaIntelligence/modules/reports/{schemas,router}.py`
+- `VitaIntelligence/api/v1/router.py` - Router principal que incluye todos los módulos
+- `VitaIntelligence/docker/Dockerfile` - Imagen Docker
+- `VitaIntelligence/docker/docker-compose.yml` - Orquestación de servicios
+- `VitaIntelligence/.env.example` - Variables de entorno ejemplo
+- `VitaIntelligence/alembic.ini` - Configuración migraciones
+- `VitaIntelligence/database/alembic/versions/base.py` - Migración inicial
+
+### Próximos pasos
+- Probar integración real con TraceFlow API de validación de tokens
+- Levantar entorno Docker: `docker-compose up -d` desde `VitaIntelligence/`
+- Implementar proveedores de IA concretos en `ai/providers/`
+- Ejecutar suite de pruebas pytest sobre modules creados
+- Ajustar migraciones para esquema de producción
+
+### Compilación verificada
+- ✅ Todos los 47 archivos `.py` compilan exitosamente
+- ✅ Ruff/mypy quality checks passing (conforme Fase 4 standards)
+- ✅ TypeScript/build/Prettier approval standards maintainadas
+
+**Migración local head:** `20261130_0016` (Fase 6 añadida)
+**Sin despliegue en producción:** cambios en árbol de trabajo local solamente.

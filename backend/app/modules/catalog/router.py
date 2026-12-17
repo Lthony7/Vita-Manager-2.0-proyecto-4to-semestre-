@@ -24,6 +24,7 @@ from app.modules.catalog.schemas import (
     CategoryRead,
     InventoryMovementCreate,
     InventoryMovementRead,
+    ProductPage,
     ProductRead,
     ProductWrite,
     SupplierRead,
@@ -348,16 +349,16 @@ def deactivate_supplier(
     db.commit()
 
 
-@router.get("/products", response_model=list[ProductRead])
+@router.get("/products", response_model=ProductPage)
 def list_products(
     search: str | None = Query(default=None, max_length=100),
     branch_id: UUID | None = None,
     state: Literal["active", "inactive", "all"] = Query("active"),
     page: int = Query(1, ge=1),
-    page_size: int = Query(100, ge=1, le=300),
+    page_size: int = Query(15, ge=1, le=100),
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
-) -> list[dict[str, object]]:
+) -> ProductPage:
     require_permission("catalog:read")(context)
     if branch_id is not None and branch_id not in context.branch_ids:
         raise HTTPException(
@@ -377,7 +378,7 @@ def list_products(
         )
         .scalar_subquery()
     )
-    query = (
+    base_query = (
         select(Product, ProductCategory.name, Supplier.name, stock)
         .outerjoin(
             ProductCategory,
@@ -395,13 +396,16 @@ def list_products(
     )
     if search and search.strip():
         term = f"%{search.strip()}%"
-        query = query.where(or_(Product.name.ilike(term), Product.sku.ilike(term)))
+        base_query = base_query.where(or_(Product.name.ilike(term), Product.sku.ilike(term)))
+    total = db.scalar(select(func.count()).select_from(base_query.subquery())) or 0
     rows = db.execute(
-        query.order_by(Product.name, Product.id).offset((page - 1) * page_size).limit(page_size)
+        base_query.order_by(Product.name, Product.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
     ).all()
-    result: list[dict[str, object]] = []
+    items: list[dict[str, object]] = []
     for product, category_name, supplier_name, current_stock in rows:
-        result.append(
+        items.append(
             {
                 "id": product.id,
                 "sku": product.sku,
@@ -420,7 +424,7 @@ def list_products(
                 "created_at": product.created_at,
             }
         )
-    return result
+    return ProductPage(items=items, total=total, page=page, page_size=page_size)
 
 
 @router.post("/products", response_model=ProductRead, status_code=201)

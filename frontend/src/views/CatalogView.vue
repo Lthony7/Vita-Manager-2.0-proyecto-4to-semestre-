@@ -67,10 +67,10 @@
             placeholder="Buscar producto o código"
         /></label>
         <span class="client-count"
-          >{{ filteredProducts.length }} productos</span
+          >{{ paginatedProducts.length }} productos</span
         >
       </div>
-      <div v-if="!filteredProducts.length" class="clients-state clients-empty">
+      <div v-if="!paginatedProducts.length" class="clients-state clients-empty">
         <div class="empty-symbol" aria-hidden="true">▦</div>
         <h2>
           {{ search ? "No hay coincidencias" : "Todavía no hay productos" }}
@@ -106,7 +106,7 @@
           </thead>
           <tbody>
             <tr
-              v-for="item in filteredProducts"
+              v-for="item in paginatedProducts"
               :key="item.id"
               :class="{ 'catalog-target': route.query.product === item.id }"
             >
@@ -199,6 +199,33 @@
             </tr>
           </tbody>
         </table>
+        <nav
+          class="client-pagination"
+          aria-label="Paginación de productos"
+        >
+          <button
+            type="button"
+            :disabled="productPage === 1 || loading"
+            @click="
+              productPage--;
+              loadCatalog();
+            "
+          >
+            Anterior</button
+          ><span
+            >Página {{ productPage }} de {{ Math.max(1, productPageCount) }}</span
+          >
+          <button
+            type="button"
+            :disabled="productPage >= productPageCount || loading"
+            @click="
+              productPage++;
+              loadCatalog();
+            "
+          >
+            Siguiente
+          </button>
+        </nav>
       </div>
     </template>
 
@@ -697,8 +724,10 @@ const productState = ref("active"),
 const supplierPage = ref(1),
   supplierSearch = ref(""),
   supplierState = ref("active");
+const productPage = ref(1);
+const productPageCount = ref(1);
 const activeTab = ref<TabId>("products");
-const products = ref<ProductRecord[]>([]);
+const products = ref<ProductPage | null>(null);
 const categories = ref<CategoryRecord[]>([]);
 const suppliers = ref<SupplierRecord[]>([]);
 const supplierOptions = ref<SupplierRecord[]>([]);
@@ -761,16 +790,22 @@ const supplierForm = reactive({
   phone: "",
   address: "",
 });
-const filteredProducts = computed(() => {
+const paginatedProducts = computed(() => {
+  const items = products.value?.items ?? [];
   const term = search.value.trim().toLocaleLowerCase();
-  return products.value.filter(
+  const stateFilter = productState.value;
+  return items.filter(
     (item) =>
-      (productState.value === "all" ||
-        item.is_active === (productState.value === "active")) &&
+      (stateFilter === "all" ||
+        item.is_active === (stateFilter === "active")) &&
       (!term ||
         item.name.toLocaleLowerCase().includes(term) ||
         item.sku?.toLocaleLowerCase().includes(term)),
   );
+});
+const productPageCount = computed(() => {
+  const total = products.value?.total ?? 0;
+  return Math.ceil(total / 15);
 });
 const createLabel = computed(() =>
   activeTab.value === "products"
@@ -818,15 +853,22 @@ watch(
     revealTarget();
   },
 );
+watch(
+  [productState, search],
+  () => {
+    productPage.value = 1;
+    void loadCatalog();
+  },
+);
 function revealTarget(): void {
   const id = route.query.product;
   if (
     typeof id !== "string" ||
-    !products.value.length ||
+    !products.value?.items?.length ||
     id === revealedTarget.value
   )
     return;
-  const product = products.value.find((item) => item.id === id);
+  const product = products.value?.items.find((item) => item.id === id);
   if (!product) return;
   revealedTarget.value = id;
   activeTab.value = "products";
@@ -859,12 +901,13 @@ async function loadCatalog(): Promise<void> {
         supplierPage.value,
         supplierState.value,
       ),
-      listProducts(token, "", "all"),
+      listProducts(token, search.value, productPage.value, 15, productState.value),
       listSupplierOptions(token),
     ]);
     if (sequence !== loadSequence) return;
     [categories.value, suppliers.value, products.value, supplierOptions.value] =
       result;
+    productPage.value = Math.min(productPage.value, productPageCount.value || 1);
     loadFailed.value = false;
     revealTarget();
   } catch (error) {
@@ -893,6 +936,7 @@ function clearProductForm(): void {
   });
 }
 function startCreate(): void {
+  productPage.value = 1;
   formError.value = "";
   productEditing.value = null;
   supplierEditing.value = null;

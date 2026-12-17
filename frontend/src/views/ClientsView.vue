@@ -205,7 +205,7 @@
           <label class="client-field"
             >Tipo de identificación<select
               v-model="form.document_type"
-              :required="Boolean(form.document_number)"
+              @change="onDocumentTypeChange"
             >
               <option value="">Selecciona un tipo</option>
               <option value="cedula">Cédula</option>
@@ -214,38 +214,16 @@
               <option value="other">Otro documento</option>
             </select></label
           >
-          <label class="client-field"
+          <label
+            v-if="form.document_type === 'other'"
+            class="client-field"
             >Número de identificación<input
               v-model.trim="form.document_number"
-              :required="Boolean(form.document_type)"
-              :maxlength="
-                form.document_type === 'cedula'
-                  ? 10
-                  : form.document_type === 'ruc'
-                    ? 13
-                    : 32
-              "
-              :pattern="
-                form.document_type === 'cedula'
-                  ? '[0-9]{10}'
-                  : form.document_type === 'ruc'
-                    ? '[0-9]{13}'
-                    : undefined
-              "
-              :title="
-                form.document_type === 'cedula'
-                  ? 'Ingresa 10 dígitos'
-                  : form.document_type === 'ruc'
-                    ? 'Ingresa 13 dígitos'
-                    : undefined
-              "
+              required
+              maxlength="32"
               autocomplete="off"
-              :placeholder="
-                form.document_type === 'passport'
-                  ? 'Número de pasaporte'
-                  : 'Número de documento'
-              "
-          /></label>
+              placeholder="Número de documento"
+            /></label>
           <label class="client-field"
             >Teléfono<input
               v-model.trim="form.phone"
@@ -355,6 +333,13 @@ function documentTypeLabel(value: DocumentType | null): string {
         other: "Otro documento",
       }[value]
     : "Sin clasificar";
+}
+
+function onDocumentTypeChange(): void {
+  // Si no es "otro documento", limpiar el número ya que el campo no se muestra
+  if (form.document_type !== "other") {
+    form.document_number = "";
+  }
 }
 
 onMounted(() => void loadClients());

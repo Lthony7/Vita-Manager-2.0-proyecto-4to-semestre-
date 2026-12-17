@@ -122,6 +122,13 @@ class ProductRead(BaseModel):
     created_at: datetime
 
 
+class ProductPage(BaseModel):
+    items: list[ProductRead]
+    total: int
+    page: int
+    page_size: int
+
+
 class InventoryMovementCreate(InputModel):
     branch_id: UUID
     movement_type: Literal["entry", "exit", "adjustment"]

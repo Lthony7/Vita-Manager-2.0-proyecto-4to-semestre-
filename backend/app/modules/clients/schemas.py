@@ -40,14 +40,14 @@ class ClientFields(InputModel):
 
     @model_validator(mode="after")
     def validate_document(self) -> Self:
-        if bool(self.document_type) != bool(self.document_number):
-            raise ValueError("Selecciona el tipo de identificación e ingresa su número")
-        if self.document_type == "cedula" and not re.fullmatch(
-            r"[0-9]{10}", self.document_number or ""
+        if self.document_type == "other" and not self.document_number:
+            raise ValueError("Ingresa el número de documento para 'Otro documento'")
+        if self.document_type == "cedula" and self.document_number and not re.fullmatch(
+            r"[0-9]{10}", self.document_number
         ):
             raise ValueError("La cédula debe tener 10 dígitos")
-        if self.document_type == "ruc" and not re.fullmatch(
-            r"[0-9]{13}", self.document_number or ""
+        if self.document_type == "ruc" and self.document_number and not re.fullmatch(
+            r"[0-9]{13}", self.document_number
         ):
             raise ValueError("El RUC debe tener 13 dígitos")
         return self
