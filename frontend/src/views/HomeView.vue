@@ -35,8 +35,8 @@
         {{ dashboardError }}
         <button type="button" @click="loadDashboard">Reintentar</button>
       </p>
-      <template v-if="overview && summary">
-        <section
+      <template v-if="summary || overview">
+        <section v-if="summary"
           class="dashboard-metrics"
           aria-label="Indicadores del comercio"
         >
@@ -65,7 +65,7 @@
             ><strong>{{ summary.active_products }}</strong>
           </article>
         </section>
-        <section
+        <section v-if="overview"
           class="dashboard-chart-grid"
           aria-label="Tendencias comerciales"
         >
@@ -73,23 +73,26 @@
             eyebrow="VENTAS"
             title="Ventas netas"
             field="sales"
-            :total="overview.sales_total"
-            :points="overview.series"
+            :total="overview.sales_total ?? null"
+            :points="overview.series ?? []"
           />
           <DashboardChart
             eyebrow="RENTABILIDAD"
             title="Margen bruto"
             field="gross_margin"
-            :total="overview.gross_margin_total"
-            :points="overview.series"
+            :total="overview.gross_margin_total ?? null"
+            :points="overview.series ?? []"
           />
         </section>
-        <p class="dashboard-footnote">
+        <p v-if="overview" class="dashboard-footnote">
           Ventas agrupadas por fecha de factura y ajustadas por devoluciones
           acumuladas. Margen bruto antes de gastos e impuestos; no equivale a
           utilidad neta.
         </p>
-        <section class="workspace-section" aria-labelledby="stock-heading">
+        <section v-if="overview"
+          class="workspace-section"
+          aria-labelledby="stock-heading"
+        >
           <div class="section-heading">
             <div>
               <p class="eyebrow">INVENTARIO POR SUCURSAL</p>
@@ -122,7 +125,7 @@
             <h3>Alertas prioritarias</h3>
             <span>Primeras 10 alertas</span>
           </div>
-          <p v-if="!overview.stock_alerts.length" class="dashboard-empty">
+          <p v-if="overview.stock_alerts.length === 0" class="dashboard-empty">
             No hay productos agotados ni en el límite en las sucursales
             seleccionadas.
           </p>
@@ -255,23 +258,46 @@ async function loadDashboard(): Promise<void> {
   loading.value = true;
   dashboardError.value = "";
   try {
-    const [newSummary, newOverview] = await Promise.all([
+    const [newSummary, newOverview] = await Promise.allSettled([
       getDashboardSummary(token, branchId.value),
       getDashboardOverview(token, days.value, branchId.value),
     ]);
     if (sequence !== requestSequence) return;
-    summary.value = newSummary;
-    overview.value = newOverview;
+
+    const summaryResult = newSummary as PromiseSettledResult<DashboardSummary>;
+    const overviewResult = newOverview as PromiseSettledResult<DashboardOverview>;
+
+    if (summaryResult.status === "fulfilled") {
+      summary.value = summaryResult.value;
+    } else {
+      const summaryError = summaryResult.reason;
+      console.error("Dashboard summary error:", summaryError);
+      dashboardError.value =
+        summaryError instanceof ApiError && summaryError.status === 422
+          ? `Resumen: ${summaryError.message}`
+          : summaryError instanceof Error
+            ? `Resumen: ${summaryError.message}`
+            : "Resumen: error desconocido";
+    }
+
+    if (overviewResult.status === "fulfilled") {
+      overview.value = overviewResult.value;
+    } else {
+      const overviewError = overviewResult.reason;
+      console.error("Dashboard overview error:", overviewError);
+      if (!dashboardError.value) {
+        dashboardError.value =
+          overviewError instanceof ApiError && overviewError.status === 422
+            ? `Indicadores: ${overviewError.message}`
+            : overviewError instanceof Error
+              ? `Indicadores: ${overviewError.message}`
+              : "Indicadores: error desconocido";
+      }
+    }
   } catch (error) {
     if (sequence !== requestSequence) return;
-    if (error instanceof ApiError && error.status === 422 && error.code) {
-      dashboardError.value =
-        "La solicitud no cumple el formato esperado. Verifica los parámetros de consulta.";
-      console.error("Validation error details:", error);
-    } else {
-      dashboardError.value =
-        error instanceof Error ? error.message : "No se pudo cargar el panel.";
-    }
+    dashboardError.value =
+      error instanceof Error ? error.message : "No se pudo cargar el panel.";
     summary.value = null;
     overview.value = null;
   } finally {
@@ -280,6 +306,7 @@ async function loadDashboard(): Promise<void> {
 }
 watch([branchId, days], () => void loadDashboard());
 onMounted(() => {
+  console.log("HomeView: API base URL:", (import.meta as any).env.VITE_API_BASE_URL ?? "/api/v1");
   void system.refreshReadiness();
   void loadDashboard();
   if (auth.accessToken)
