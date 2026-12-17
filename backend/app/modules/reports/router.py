@@ -31,23 +31,30 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard y reportes"])
 
 @router.get("/overview", response_model=DashboardOverview)
 def dashboard_overview(
-    days: int = Query(7, ge=1, le=365),
-    branch_id: UUID | None = None,
+    days: str | None = Query(default="7"),
+    branch_id: str | None = Query(default=None),
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> DashboardOverview:
     require_permission("reports:read")(context)
-    if branch_id is not None and branch_id not in context.branch_ids:
+    try:
+        days_int = int(days or "7")
+    except (ValueError, TypeError):
+        days_int = 7
+    if days_int not in (7, 30):
+        days_int = 7
+    branch_uuid: UUID | None = None
+    if branch_id and branch_id.strip():
+        try:
+            branch_uuid = UUID(branch_id.strip())
+        except (ValueError, TypeError):
+            branch_uuid = None
+    if branch_uuid is not None and branch_uuid not in context.branch_ids:
         raise HTTPException(
             403,
             detail={"code": "branch_access_denied", "message": "No tienes acceso a esa sucursal."},
         )
-    if days not in (7, 30):
-        raise HTTPException(
-            400,
-            detail={"code": "invalid_period", "message": "El periodo debe ser 7 o 30 días."},
-        )
-    return build_overview(db, context, branch_id, days, datetime.now(BUSINESS_TIMEZONE))
+    return build_overview(db, context, branch_uuid, days_int, datetime.now(BUSINESS_TIMEZONE))
 
 
 def as_money(value: Decimal | int | float) -> Decimal:
