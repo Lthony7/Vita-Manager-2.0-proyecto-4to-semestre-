@@ -80,23 +80,11 @@ def as_money(value: Decimal | int | float) -> Decimal:
 
 @router.get("/summary")
 def dashboard_summary(
-    branch_id: str | None = Query(default=None),
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
-) -> dict[str, Decimal | int]:
+):
     require_permission("reports:read")(context)
-    branch_uuid: UUID | None = None
-    if branch_id and branch_id.strip():
-        try:
-            branch_uuid = UUID(branch_id.strip())
-        except (ValueError, TypeError):
-            branch_uuid = None
-    if branch_uuid is not None and branch_uuid not in context.branch_ids:
-        raise HTTPException(
-            403,
-            detail={"code": "branch_access_denied", "message": "No tienes acceso a esa sucursal."},
-        )
-    branch_ids = [branch_uuid] if branch_uuid else list(context.branch_ids)
+    branch_ids = list(context.branch_ids)
     now = datetime.now(BUSINESS_TIMEZONE)
     today_start = datetime.combine(now.date(), time.min, tzinfo=BUSINESS_TIMEZONE).astimezone(UTC)
     next_day = today_start + timedelta(days=1)
@@ -203,10 +191,10 @@ def dashboard_summary(
         or 0
     )
     return {
-        "today_sales": as_money(today_sales),
-        "month_sales": as_money(month_sales),
-        "receivables": as_money(receivables),
-        "payables": as_money(payables),
+        "today_sales": str(as_money(today_sales)),
+        "month_sales": str(as_money(month_sales)),
+        "receivables": str(as_money(receivables)),
+        "payables": str(as_money(payables)),
         "active_products": active_products,
         "low_stock_products": low_stock,
         "active_clients": clients,
