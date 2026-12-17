@@ -63,17 +63,23 @@ def as_money(value: Decimal | int | float) -> Decimal:
 
 @router.get("/summary")
 def dashboard_summary(
-    branch_id: UUID | None = None,
+    branch_id: str | None = Query(default=None),
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
 ) -> dict[str, Decimal | int]:
     require_permission("reports:read")(context)
-    if branch_id is not None and branch_id not in context.branch_ids:
+    branch_uuid: UUID | None = None
+    if branch_id and branch_id.strip():
+        try:
+            branch_uuid = UUID(branch_id.strip())
+        except (ValueError, TypeError):
+            branch_uuid = None
+    if branch_uuid is not None and branch_uuid not in context.branch_ids:
         raise HTTPException(
             403,
             detail={"code": "branch_access_denied", "message": "No tienes acceso a esa sucursal."},
         )
-    branch_ids = [branch_id] if branch_id else list(context.branch_ids)
+    branch_ids = [branch_uuid] if branch_uuid else list(context.branch_ids)
     now = datetime.now(BUSINESS_TIMEZONE)
     today_start = datetime.combine(now.date(), time.min, tzinfo=BUSINESS_TIMEZONE).astimezone(UTC)
     next_day = today_start + timedelta(days=1)
