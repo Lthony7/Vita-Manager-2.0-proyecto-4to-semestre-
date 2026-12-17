@@ -210,6 +210,7 @@ import DashboardChart from "../components/DashboardChart.vue";
 import ReadinessCard from "../components/ReadinessCard.vue";
 import { useAuthStore } from "../stores/authStore";
 import { useSystemStore } from "../stores/systemStore";
+import { ApiError } from "../services/apiClient";
 import {
   getDashboardOverview,
   getDashboardSummary,
@@ -263,8 +264,14 @@ async function loadDashboard(): Promise<void> {
     overview.value = newOverview;
   } catch (error) {
     if (sequence !== requestSequence) return;
-    dashboardError.value =
-      error instanceof Error ? error.message : "No se pudo cargar el panel.";
+    if (error instanceof ApiError && error.status === 422 && error.code) {
+      dashboardError.value =
+        "La solicitud no cumple el formato esperado. Verifica los parámetros de consulta.";
+      console.error("Validation error details:", error);
+    } else {
+      dashboardError.value =
+        error instanceof Error ? error.message : "No se pudo cargar el panel.";
+    }
     summary.value = null;
     overview.value = null;
   } finally {

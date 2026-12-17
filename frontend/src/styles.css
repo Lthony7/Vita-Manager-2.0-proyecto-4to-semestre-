@@ -351,6 +351,20 @@ a:focus-visible {
   font-size: 0.82rem;
   line-height: 1.5;
 }
+.dashboard-chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 190px;
+  color: var(--tf-muted);
+  font-size: 0.9rem;
+}
+.dashboard-chart-empty .empty-symbol {
+  font-size: 48px;
+  margin-bottom: 8px;
+  opacity: 0.5;
+}
 .dashboard-stock-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

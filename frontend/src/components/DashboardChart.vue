@@ -5,12 +5,12 @@
         <p class="eyebrow">{{ eyebrow }}</p>
         <h3>{{ title }}</h3>
       </div>
-      <strong>{{ total === null ? "Sin cálculo" : money(total) }}</strong>
+      <strong>{{ total === null || total === undefined ? "Sin cálculo" : money(total) }}</strong>
     </header>
     <p v-if="unknown" class="dashboard-chart-note">
       Hay ventas sin costo histórico; el margen no se puede calcular completo.
     </p>
-    <div class="dashboard-chart-canvas">
+    <div v-if="hasData" class="dashboard-chart-canvas">
       <svg
         viewBox="0 0 700 190"
         preserveAspectRatio="none"
@@ -40,7 +40,11 @@
         </rect>
       </svg>
     </div>
-    <div class="dashboard-chart-dates">
+    <div v-else class="dashboard-chart-empty">
+      <span class="empty-symbol" aria-hidden="true">—</span>
+      <p>Sin datos en el periodo</p>
+    </div>
+    <div v-if="hasData" class="dashboard-chart-dates">
       <span>{{ shortDate(points[0]?.date) }}</span>
       <span>{{ shortDate(points[Math.floor(points.length / 2)]?.date) }}</span>
       <span>{{ shortDate(points[points.length - 1]?.date) }}</span>
@@ -72,6 +76,11 @@ const shortDate = (value?: string) =>
     : "";
 const unknown = computed(
   () => props.field === "gross_margin" && props.total === null,
+);
+const hasData = computed(
+  () =>
+    props.points.length > 0 &&
+    props.points.some((point) => point[props.field] !== null && point[props.field] !== undefined),
 );
 const description = computed(
   () =>
