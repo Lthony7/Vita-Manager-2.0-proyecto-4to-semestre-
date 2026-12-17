@@ -29,32 +29,49 @@ from app.modules.reports.dashboard import DashboardOverview, build_overview
 router = APIRouter(prefix="/dashboard", tags=["Dashboard y reportes"])
 
 
-@router.get("/overview", response_model=DashboardOverview)
+@router.get("/overview")
 def dashboard_overview(
-    days: str | None = Query(default="7"),
-    branch_id: str | None = Query(default=None),
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
-) -> DashboardOverview:
+):
     require_permission("reports:read")(context)
-    try:
-        days_int = int(days or "7")
-    except (ValueError, TypeError):
-        days_int = 7
-    if days_int not in (7, 30):
-        days_int = 7
-    branch_uuid: UUID | None = None
-    if branch_id and branch_id.strip():
-        try:
-            branch_uuid = UUID(branch_id.strip())
-        except (ValueError, TypeError):
-            branch_uuid = None
-    if branch_uuid is not None and branch_uuid not in context.branch_ids:
-        raise HTTPException(
-            403,
-            detail={"code": "branch_access_denied", "message": "No tienes acceso a esa sucursal."},
-        )
-    return build_overview(db, context, branch_uuid, days_int, datetime.now(BUSINESS_TIMEZONE))
+    overview = build_overview(db, context, None, 7, datetime.now(BUSINESS_TIMEZONE))
+    return {
+        "period_days": overview.period_days,
+        "branch_id": str(overview.branch_id) if overview.branch_id else None,
+        "branches": [{"id": str(b.id), "name": b.name} for b in overview.branches],
+        "sales_total": str(overview.sales_total),
+        "gross_margin_total": str(overview.gross_margin_total) if overview.gross_margin_total else None,
+        "series": [
+            {
+                "date": str(p.date),
+                "sales": str(p.sales),
+                "gross_margin": str(p.gross_margin) if p.gross_margin else None,
+            }
+            for p in overview.series
+        ],
+        "stock_counts": {
+            "available": overview.stock_counts.available,
+            "low": overview.stock_counts.low,
+            "out": overview.stock_counts.out,
+        },
+        "stock_alerts": [
+            {
+                "product_id": str(a.product_id),
+                "product_name": a.product_name,
+                "sku": a.sku,
+                "unit": a.unit,
+                "branch_id": str(a.branch_id),
+                "branch_name": a.branch_name,
+                "quantity": str(a.quantity),
+                "minimum": str(a.minimum),
+                "status": a.status,
+                "supplier_id": str(a.supplier_id) if a.supplier_id else None,
+                "supplier_name": a.supplier_name,
+            }
+            for a in overview.stock_alerts
+        ],
+    }
 
 
 def as_money(value: Decimal | int | float) -> Decimal:
