@@ -31,7 +31,7 @@ router = APIRouter(prefix="/dashboard", tags=["Dashboard y reportes"])
 
 @router.get("/overview", response_model=DashboardOverview)
 def dashboard_overview(
-    days: Literal[7, 30] = Query(7),
+    days: int = Query(7, ge=1, le=365),
     branch_id: UUID | None = None,
     context: TenantContext = Depends(get_current_tenant_context),
     db: Session = Depends(get_db),
@@ -41,6 +41,11 @@ def dashboard_overview(
         raise HTTPException(
             403,
             detail={"code": "branch_access_denied", "message": "No tienes acceso a esa sucursal."},
+        )
+    if days not in (7, 30):
+        raise HTTPException(
+            400,
+            detail={"code": "invalid_period", "message": "El periodo debe ser 7 o 30 días."},
         )
     return build_overview(db, context, branch_id, days, datetime.now(BUSINESS_TIMEZONE))
 
