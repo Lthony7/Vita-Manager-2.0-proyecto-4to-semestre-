@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY backend/ .
 
-RUN pip install --no-cache-dir -r pyproject.toml
+RUN pip install --no-cache-dir -r requirements.txt
 
 EXPOSE 8000
 
