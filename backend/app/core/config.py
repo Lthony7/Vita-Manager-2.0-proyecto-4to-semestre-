@@ -26,7 +26,9 @@ class Settings(BaseSettings):
     jwt_issuer: str = Field(default="traceflow-api", min_length=1)
     jwt_audience: str = Field(default="traceflow-web", min_length=1)
     access_token_expire_minutes: int = Field(default=15, ge=1, le=120)
-    cors_origins: list[str] = Field(default_factory=list)
+    cors_origins: list[str] = Field(
+        default_factory=lambda: ["https://vita-manager-web.onrender.com"]
+    )
 
     @field_validator("jwt_secret_key", "initial_admin_setup_key", "database_url", mode="before")
     @classmethod
