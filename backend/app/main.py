@@ -24,6 +24,21 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+# CORS must be added BEFORE including routers so error responses also get CORS headers.
+allowed_origins = settings.cors_origins or [
+    "https://vita-manager-web.onrender.com",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Request-ID", "Idempotency-Key"],
+    expose_headers=["X-Request-ID"],
+)
+
 register_error_handlers(app)
 app.include_router(api_router)
 
@@ -61,16 +76,9 @@ async def log_request(request: Request, call_next: RequestResponseEndpoint) -> R
     return response
 
 
-# CORS wraps the error/logging middleware so sanitized 500 responses remain readable.
-if settings.cors_origins:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.cors_origins,
-        allow_credentials=False,
-        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-        allow_headers=["Authorization", "Content-Type", "X-Request-ID", "Idempotency-Key"],
-        expose_headers=["X-Request-ID"],
-    )
+@app.get("/health", include_in_schema=False)
+def health() -> dict[str, str]:
+    return {"status": "ok"}
 
 
 @app.get("/", include_in_schema=False)
